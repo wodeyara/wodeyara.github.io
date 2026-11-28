@@ -280,6 +280,7 @@ footer { padding: 28px var(--gutter) 40px var(--rail); color: var(--muted); }
 .post-card-summary { grid-column: 2; margin-top: 7px; opacity: 0.82; }
 .post-card:hover .post-card-title { color: var(--clay); }
 
+.page h1#post-title { font-size: clamp(32px, 3.1vw, 44px); line-height: 1.12; }
 .post-body { font-size: 18px; line-height: 1.62; max-width: 34em; }
 .post-body p, .post-body ul, .post-body ol { margin: 0 0 1.1em; }
 .post-body h2 { font-family: var(--display); font-weight: 400; font-size: 31px; line-height: 1.15; margin: 1.8em 0 0.5em; }

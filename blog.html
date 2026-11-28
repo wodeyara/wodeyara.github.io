@@ -1,97 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blog · Anirudh Wodeyar</title>
-  <meta name="description" content="Notes on neuroscience, signal processing, and brain oscillations by Anirudh Wodeyar." />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232f6fb0'/><text x='50' y='68' font-size='52' font-family='Georgia,serif' fill='white' text-anchor='middle'>AW</text></svg>" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Blog · Anirudh Wodeyar</title>
+<meta name="description" content="Notes on neuroscience, signal processing, and brain oscillations by Anirudh Wodeyar." />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#151513" />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23151513'/><text x='50' y='68' font-size='52' font-family='Georgia,serif' font-style='italic' fill='%23ece8df' text-anchor='middle'>AW</text></svg>" />
+<script src="site.js"></script>
 </head>
-<body>
-  <header class="site-header">
-    <nav class="nav-inner">
-      <a class="brand" href="index.html">Anirudh Wodeyar</a>
-      <input type="checkbox" id="nav-toggle" class="nav-toggle" />
-      <label for="nav-toggle" class="nav-toggle-label" aria-label="Toggle menu"><span></span></label>
-      <ul class="nav-links">
-        <li><a href="index.html#about">About</a></li>
-        <li><a href="index.html#research">Research</a></li>
-        <li><a href="index.html#publications">Publications</a></li>
-        <li><a href="blog.html" aria-current="page">Blog</a></li>
-        <li><a href="projects.html">Side Projects</a></li>
-        <li><a href="index.html#contact">Contact</a></li>
-        <li><a href="cv.pdf">CV</a></li>
-      </ul>
-    </nav>
-  </header>
+<body class="on-wall sub">
 
-  <main>
-    <section class="blog-index">
-      <h2>Blog</h2>
-      <p class="section-lead">Occasional notes on my research — oscillations, real-time methods, and whatever else I am thinking about.</p>
-      <div id="post-list" class="post-list">
-        <p class="muted">Loading posts…</p>
-      </div>
-    </section>
-  </main>
+<a class="skip mono" href="#main">Skip to the posts</a>
 
-  <footer class="site-footer">
-    <p>© <span id="year"></span> Anirudh Wodeyar · Built with plain HTML &amp; CSS, hosted on GitHub Pages.</p>
-  </footer>
+<nav class="rail" id="index" aria-label="Index">
+  <p class="name"><a href="index.html">Anirudh Wodeyar</a></p>
+  <p class="role mono">Assistant Professor of<br />Statistical Learning<br />Maastricht University</p>
+  <ol class="mono">
+    <li><a href="index.html#rhythms"><span>01</span><span>Rhythms in real time</span></a></li>
+    <li><a href="index.html#networks"><span>02</span><span>Brain networks</span></a></li>
+    <li><a href="index.html#sleep"><span>03</span><span>Sleep and epilepsy</span></a></li>
+    <li><a href="index.html#stroke"><span>04</span><span>Stroke</span></a></li>
+    <li class="gap"><a class="active" aria-current="true" href="index.html#writing"><span>05</span><span>Writing</span></a></li>
+    <li><a href="index.html#projects"><span>06</span><span>Side projects</span></a></li>
+    <li><a href="index.html#photographs"><span>07</span><span>Photographs</span></a></li>
+    <li class="gap"><a href="index.html#info"><span>08</span><span>Info, contact, CV</span></a></li>
+  </ol>
+</nav>
 
-  <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
+<div class="topbar"><b>Anirudh Wodeyar</b><a class="mono" href="#index">index &uarr;</a></div>
 
-    var listEl = document.getElementById('post-list');
+<main class="wall page" id="main">
+  <header class="page-head"><span class="mono">05</span><h1>Writing</h1></header>
+  <p class="lead">Occasional notes on my research — oscillations, real-time methods, and whatever else I am thinking about.</p>
+  <div id="post-list" class="post-list">
+    <p class="muted">Loading posts…</p>
+  </div>
+</main>
 
-    function fmtDate(iso) {
-      var d = new Date(iso + 'T00:00:00');
-      if (isNaN(d.getTime())) return iso;
-      return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    }
+<footer class="mono">&copy; <span id="year"></span> Anirudh Wodeyar · Built with plain HTML &amp; CSS, hosted on GitHub Pages.</footer>
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"]/g, function (c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
-      });
-    }
+<script>
+  var listEl = document.getElementById('post-list');
 
-    // Opening this file directly (file://) blocks loading the post list for
-    // security reasons. Show a friendly note instead of a confusing empty page.
-    if (location.protocol === 'file:') {
-      listEl.innerHTML =
-        '<div class="notice"><strong>Local preview note.</strong> You opened this page by double-clicking the file, ' +
-        'so the browser will not load the post list (it blocks local file reads). ' +
-        'To preview the blog locally, run the site through a small web server, or simply push to GitHub and view it live — ' +
-        'it works perfectly there. Your posts themselves are safe in the <code>posts/</code> folder.</div>';
-    } else {
-      fetch('posts/posts.json')
-        .then(function (r) { return r.json(); })
-        .then(function (posts) {
-          if (!posts || !posts.length) {
-            listEl.innerHTML = '<p class="muted">No posts yet.</p>';
-            return;
-          }
-          listEl.innerHTML = posts.map(function (p) {
-            return '<a class="post-card" href="post.html?p=' + encodeURIComponent(p.slug) + '">' +
-              '<span class="post-card-date">' + fmtDate(p.date) + '</span>' +
-              '<span class="post-card-title">' + escapeHtml(p.title) + '</span>' +
-              '<span class="post-card-summary">' + escapeHtml(p.summary || '') + '</span>' +
-              '</a>';
-          }).join('');
-        })
-        .catch(function () {
-          listEl.innerHTML = '<p class="muted">Could not load posts right now.</p>';
-        });
-    }
+  function fmtDate(iso) {
+    var d = new Date(iso + 'T00:00:00');
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
 
-    // Close the mobile menu after tapping a link.
-    document.querySelectorAll('.nav-links a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        document.getElementById('nav-toggle').checked = false;
-      });
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
-  </script>
+  }
+
+  // Opening this file directly (file://) blocks loading the post list for
+  // security reasons. Show a friendly note instead of a confusing empty page.
+  if (location.protocol === 'file:') {
+    listEl.innerHTML =
+      '<div class="notice"><strong>Local preview note.</strong> You opened this page by double-clicking the file, ' +
+      'so the browser will not load the post list (it blocks local file reads). ' +
+      'To preview the blog locally, run the site through a small web server, or simply push to GitHub and view it live — ' +
+      'it works perfectly there. Your posts themselves are safe in the <code>posts/</code> folder.</div>';
+  } else {
+    fetch('posts/posts.json')
+      .then(function (r) { return r.json(); })
+      .then(function (posts) {
+        if (!posts || !posts.length) {
+          listEl.innerHTML = '<p class="muted">No posts yet.</p>';
+          return;
+        }
+        listEl.innerHTML = posts.map(function (p) {
+          return '<a class="post-card" href="post.html?p=' + encodeURIComponent(p.slug) + '">' +
+            '<span class="post-card-date">' + fmtDate(p.date) + '</span>' +
+            '<span class="post-card-title">' + escapeHtml(p.title) + '</span>' +
+            '<span class="post-card-summary">' + escapeHtml(p.summary || '') + '</span>' +
+            '</a>';
+        }).join('');
+      })
+      .catch(function () {
+        listEl.innerHTML = '<p class="muted">Could not load posts right now.</p>';
+      });
+  }
+</script>
 </body>
 </html>
