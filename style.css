@@ -321,6 +321,8 @@ footer { padding: 28px var(--gutter) 40px var(--rail); color: var(--muted); }
   .info dl div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .info dt { padding-top: 0; }
   .page { padding-top: 40px; }
+  .page-head { flex-wrap: wrap; row-gap: 8px; }
+  .page-head #post-date { flex-basis: 100%; }
   .post-card { grid-template-columns: minmax(0, 1fr); }
   .post-card-date { grid-row: auto; padding: 0 0 4px; }
   .post-card-summary { grid-column: 1; }
