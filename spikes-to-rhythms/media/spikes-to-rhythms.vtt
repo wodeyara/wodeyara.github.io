@@ -1,0 +1,153 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:04.600
+A small simulated circuit. Each row is one cell, each tick a spike.
+
+2
+00:00:05.000 --> 00:00:09.200
+Fifty minutes in, the same cells fire together, 14 times a second.
+
+3
+00:00:09.600 --> 00:00:13.600
+Nobody told it to. And once the rhythm exists, it protects itself.
+
+4
+00:00:20.400 --> 00:00:27.600
+The model: eight populations of excitatory and inhibitory cells, joined by 24 contacts.
+
+5
+00:00:28.400 --> 00:00:36.400
+Kick it and it rings briefly, then falls silent. The contacts are too weak to carry a rhythm.
+
+6
+00:00:37.400 --> 00:00:45.400
+One rule: a contact grows when the populations it joins are active in step. Otherwise it relaxes back.
+
+7
+00:00:46.400 --> 00:00:51.600
+Now let it run on background noise alone, and watch the contacts.
+
+8
+00:00:52.000 --> 00:00:58.400
+Faint ripples strengthen the contacts a little. Stronger contacts make longer ripples.
+
+9
+00:00:58.800 --> 00:01:04.800
+After 380 seconds the circuit can hold a rhythm. By 454 it is doing so on its own.
+
+10
+00:01:05.400 --> 00:01:11.800
+Of 24 circuits wired at random, 20 got there unaided. A 30-second shared input tipped the rest.
+
+11
+00:01:12.400 --> 00:01:17.800
+Stuart Kauffman has a name for this: the adjacent possible. What already exists decides what can happen next.
+
+12
+00:01:18.200 --> 00:01:22.800
+But a new possibility can vanish after it happens once. Only what keeps itself going becomes ground for the next.
+
+13
+00:01:23.400 --> 00:01:28.400
+Strong contacts make the rhythm possible. That much is textbook.
+
+14
+00:01:28.800 --> 00:01:34.600
+The open question is the arrow back: does the rhythm keep its own contacts strong?
+
+15
+00:01:35.400 --> 00:01:41.000
+The test: take a circuit with a mature rhythm and make two copies. Leave one alone.
+
+16
+00:01:41.400 --> 00:01:46.600
+In the other, scramble only the timing between populations.
+
+17
+00:01:47.400 --> 00:01:52.800
+Each population keeps its average activity, its variability and its own 14 Hz rhythm.
+
+18
+00:01:53.200 --> 00:01:58.400
+Only their coordination is lost. The signal the learning rule reads falls to 1.4%.
+
+19
+00:01:58.800 --> 00:02:04.000
+With nothing to hold them up, the scrambled copy’s contacts fade, minute by minute.
+
+20
+00:02:04.400 --> 00:02:08.800
+After 200 seconds they are too weak to carry a rhythm.
+
+21
+00:02:09.400 --> 00:02:14.400
+Stop the scramble, and the rhythm does not come back.
+
+22
+00:02:15.000 --> 00:02:20.400
+Repeat with the contacts frozen: same scramble, and the rhythm returns at once.
+
+23
+00:02:20.800 --> 00:02:25.600
+So the scramble does no damage of its own. It only stops the upkeep.
+
+24
+00:02:26.400 --> 00:02:32.400
+Across 24 circuits, the longer the scramble lasts, the fewer can still hold a rhythm.
+
+25
+00:02:32.800 --> 00:02:37.200
+After 300 seconds, none can. With contacts frozen, all can.
+
+26
+00:02:37.800 --> 00:02:44.600
+Put the contacts back by hand, or replay the original timing for a minute, and the rhythm returns.
+
+27
+00:02:45.400 --> 00:02:51.000
+The loop is hard to break. Remove half of what it learned, and it grows back.
+
+28
+00:02:51.400 --> 00:02:54.600
+Scramble it half of the time, and nothing is lost.
+
+29
+00:02:55.000 --> 00:02:58.600
+Typically 15 of 24 contacts must be reset before it stops.
+
+30
+00:02:58.800 --> 00:03:06.000
+And it opens the next possibility. A weaker neighbouring patch grew a rhythm of its own in 33 of 34 pairs.
+
+31
+00:03:07.000 --> 00:03:12.200
+All along, one thing was imposed on the circuit: a ceiling on how strong a contact can get.
+
+32
+00:03:12.600 --> 00:03:19.800
+Without the ceiling the contacts keep climbing until activity is pinned at the top. The rhythm is gone within a minute.
+
+33
+00:03:21.400 --> 00:03:27.600
+So swap the ceiling for a brake: each population turns itself down when it fluctuates too much.
+
+34
+00:03:28.000 --> 00:03:34.000
+Now the contacts stop on their own, at a balance. The rhythm is weaker, and it holds.
+
+35
+00:03:34.900 --> 00:03:40.300
+Run the test again. With the brake, scrambling removes the rhythm and freezing saves it, as before.
+
+36
+00:03:40.700 --> 00:03:46.000
+Let the regulator turn activity up as well, and the rhythm survives the scramble. The limit decides.
+
+37
+00:03:47.000 --> 00:03:54.400
+A rhythm that builds itself is one picture of development. One that will not stop is one picture of disease.
+
+38
+00:03:54.800 --> 00:04:00.400
+This is a small rate model, not a brain. It shows that the logic can hold together.

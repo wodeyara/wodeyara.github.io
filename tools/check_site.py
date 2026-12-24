@@ -2,7 +2,7 @@
 """Static checks for the redesigned site.
 
 Usage:  python3 tools/check_site.py [group ...] [--release]
-Groups: fonts photos css index blog post projects   (none given = all)
+Groups: fonts photos css index blog post projects explainer   (none given = all)
 --release adds the go-live gate: photographs must be full size.
 """
 import html
@@ -37,7 +37,9 @@ PAPER_ROOMS = {'rhythms': 4, 'networks': 5, 'sleep': 4, 'stroke': 5}
 OLD_GROUPS = ['Tracking rhythms in real time', 'Inferring brain networks',
               'Sleep rhythms and epilepsy', 'Stroke injury and recovery']
 ALLOWED_HOSTS = {'projects.html': {'player.vimeo.com'}}
-PROJECT_LINKS = ['https://www.anirudhwodeyar.com/seizure-stimulation/',
+EXPLAINER = 'spikes-to-rhythms'  # an unedited copy of explainer/site in the SpikesToRhythms repository
+PROJECT_LINKS = ['https://www.anirudhwodeyar.com/spikes-to-rhythms/',
+                 'https://www.anirudhwodeyar.com/seizure-stimulation/',
                  'https://www.anirudhwodeyar.com/fertilityAcrossWorld/',
                  'https://vimeo.com/559961383']
 
@@ -313,6 +315,48 @@ def check_projects():
     check(all(a.get('title') for a, _ in p.find('iframe')), 'projects.html: the iframe needs a title')
 
 
+def spelled(rel):
+    """True if rel names a file with exactly this spelling: GitHub Pages tells a from A, a Mac does not."""
+    d = ROOT
+    for part in os.path.normpath(rel).split(os.sep):
+        if not os.path.isdir(d) or part not in os.listdir(d):
+            return False
+        d = os.path.join(d, part)
+    return os.path.isfile(d)
+
+
+def check_explainer():
+    """The explainer page keeps its own look, so only this: it is whole, and it loads nothing from elsewhere."""
+    for name in ('index.html', 'film/index.html'):
+        rel = f'{EXPLAINER}/{name}'
+        if not check(os.path.exists(path(rel)), f'{rel} is missing'):
+            continue
+        p = Page(rel)
+        for tag, attr in (('script', 'src'), ('link', 'href'), ('source', 'src'), ('video', 'poster'),
+                          ('img', 'src'), ('iframe', 'src'), ('a', 'href')):
+            for a, _ in p.find(tag):
+                v = a.get(attr) or ''
+                if not v or v.startswith(('#', 'data:', 'mailto:')):
+                    continue
+                if re.match(r'(https?:)?//', v):
+                    # A link may lead away, and the canonical address is only named: neither is fetched.
+                    fetched = tag != 'a' and a.get('rel') != 'canonical'
+                    check(not fetched, f'{rel}: loads from another site: {v}')
+                    continue
+                target = os.path.join(os.path.dirname(rel), re.split(r'[?#]', v)[0])
+                check(spelled(target), f'{rel}: missing file, or capitals differ: {v}')
+    for sheet in ('css/site.css', 'film/film.css', 'fonts/fonts.css'):
+        rel = f'{EXPLAINER}/{sheet}'
+        if not check(os.path.exists(path(rel)), f'{rel} is missing'):
+            continue
+        css = read(rel)
+        check(not re.search(r'url\(\s*["\']?(https?:)?//', css) and '@import' not in css,
+              f'{rel} loads something from another site')
+        for u in sorted(set(re.findall(r'url\(\s*["\']?([^"\')]+)', css))):
+            if not re.match(r'data:|(https?:)?//', u):
+                check(spelled(os.path.join(os.path.dirname(rel), u)), f'{rel}: missing file, or capitals differ: {u}')
+
+
 def main():
     release = '--release' in sys.argv
     groups = {
@@ -323,6 +367,7 @@ def main():
         'blog': check_blog,
         'post': check_post,
         'projects': check_projects,
+        'explainer': check_explainer,
     }
     chosen = [a for a in sys.argv[1:] if not a.startswith('--')] or list(groups)
     for g in chosen:

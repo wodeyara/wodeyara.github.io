@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A rhythm that keeps itself alive: the film</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The four-minute film of the SpikesToRhythms explainer, drawn live in the browser from the recorded simulations.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='13' fill='%230b0b0b'/><path d='M9 23V41M15 23V41M24 23V41' stroke='%235d9eec' stroke-width='3.6' stroke-linecap='round'/><path d='M31 32Q34.5 9 38 32T45 32T52 32T59 32' fill='none' stroke='%23f3f2ec' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="film.css">
+</head>
+<body>
+<main class="stage">
+  <canvas id="film" width="1920" height="1080" role="img" aria-label="Film: A rhythm that keeps itself alive. It has no sound. Its captions are listed as text on the explainer page."></canvas>
+  <div class="bar">
+    <button id="play" type="button">Play</button>
+    <input id="seek" type="range" min="0" max="247" step="0.05" value="0" aria-label="Position in the film">
+    <span id="time">0:00 / 4:07</span>
+    <a href="../index.html#film">Back to the explainer</a>
+  </div>
+</main>
+<script src="../data/networks.js"></script>
+<script src="../data/birth.js"></script>
+<script src="../data/windows.js"></script>
+<script src="../data/example.js"></script>
+<script src="../data/cf.js"></script>
+<script src="../data/limits.js"></script>
+<script src="../data/patchB.js"></script>
+<script src="../data/hold.js"></script>
+<script src="../data/brake.js"></script>
+<script src="../js/util.js"></script>
+<script src="../js/draw.js"></script>
+<script src="../js/model.js"></script>
+<script src="../js/captions.js"></script>
+<script src="film.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

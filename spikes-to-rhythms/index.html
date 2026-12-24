@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A rhythm that keeps itself alive</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="In a small simulated cortical circuit, a collective rhythm emerges from ordinary activity and then preserves the synapses that make it possible: a test case for Stuart Kauffman's adjacent possible. An explainer with the experiments, a live model and a four-minute film.">
+<meta name="author" content="Anirudh Wodeyar">
+<link rel="canonical" href="https://www.anirudhwodeyar.com/spikes-to-rhythms/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A rhythm that keeps itself alive">
+<meta property="og:description" content="In a small simulated cortical circuit, a collective rhythm emerges and then preserves the synapses that make it possible. The experiments, a live model and a four-minute film.">
+<meta property="og:url" content="https://www.anirudhwodeyar.com/spikes-to-rhythms/">
+<meta property="og:image" content="https://www.anirudhwodeyar.com/spikes-to-rhythms/media/poster.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='13' fill='%230b0b0b'/><path d='M9 23V41M15 23V41M24 23V41' stroke='%235d9eec' stroke-width='3.6' stroke-linecap='round'/><path d='M31 32Q34.5 9 38 32T45 32T52 32T59 32' fill='none' stroke='%23f3f2ec' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="#top"><b>Spikes</b><i>→</i><b>Rhythms</b></a>
+    <nav aria-label="Sections">
+      <a href="#idea">The idea</a>
+      <a href="#test">The test</a>
+      <a class="cta" href="#lab">Try it</a>
+      <a href="#film">Film</a>
+      <a href="#limits">Hard to break</a>
+      <a href="#hold">The limit</a>
+      <a href="#readings">Two readings</a>
+      <a href="#scope">Limits</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================================================================== hero -->
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">A simulation study of a small cortical circuit</p>
+    <h1>A rhythm that keeps itself <em>alive</em></h1>
+    <p class="lede">In a small simulated circuit, a collective rhythm emerges from ordinary activity. It then <strong>preserves the synapses that make it possible</strong>. Scramble its timing, change nothing else, and the circuit loses the ability to produce it.</p>
+    <p class="lede-frame">The study was built as a test case for an idea of Stuart Kauffman’s, the <em>adjacent possible</em>: what already exists decides what can happen next. A new possibility can vanish after it has happened once. One that keeps itself alive stays, and becomes ground for the next. <a href="#idea">The idea, in four questions</a>.</p>
+
+    <figure class="banner">
+      <canvas id="hero-cv" height="300" role="img" aria-label="Spike rasters of one simulated circuit at three moments: irregular firing at 100 seconds, the first sustained rhythmic bout at 453 seconds, and a steady rhythm at 3,000 seconds."></canvas>
+      <div class="banner-caps">
+        <div><b>100 s</b>Irregular firing. Contacts between populations are near their starting strength.</div>
+        <div><b>453 s</b>The first sustained bout. The contacts have grown just enough to carry a rhythm.</div>
+        <div><b>3,000 s</b>A steady rhythm near 14 cycles a second. The contacts sit at their ceiling.</div>
+      </div>
+      <p class="banner-note">One circuit at three moments of a single run. Each row is one cell: eight populations of excitatory (blue) and inhibitory (orange) cells, 0.9 s per panel. The line under each panel is the average excitatory activity. Nothing was added to the circuit along the way. The spikes are drawn from the model’s firing rates for display.</p>
+    </figure>
+
+    <div class="facts">
+      <div class="fact"><div class="big num">20<small>of 24</small></div><p>circuits acquire the rhythm with no instruction, from background activity alone. A 30 s shared input tips the rest.</p></div>
+      <div class="fact"><div class="big num">0<small>of 24</small></div><p><span class="key" style="background:var(--orange)"></span>can still produce it after 300 s of scrambled timing, when their synapses are free to change.</p></div>
+      <div class="fact"><div class="big num">24<small>of 24</small></div><p><span class="key" style="background:var(--aqua)"></span>produce it at once after the same scrambling, when their synapses are frozen meanwhile.</p></div>
+    </div>
+    <p class="banner-note">These counts are from the main model, in which no contact can grow past a fixed ceiling. That ceiling turns out to be what holds the strong state in place: without it the contacts run away and the rhythm is lost. With a brake on each population’s activity in its place, the same test comes out the same way: 23 of 24 circuits lose the rhythm and 24 of 24 keep it when frozen. With a regulator that pushes both ways, it does not. See <a href="#hold">the limit</a>.</p>
+  </div>
+</section>
+
+<!-- ================================================================== film -->
+<section class="band" id="film">
+  <div class="wrap">
+    <p class="eyebrow">The four-minute version</p>
+    <h2>Watch the circuit find its rhythm, lose it and get it back</h2>
+    <video controls preload="metadata" playsinline poster="media/poster.jpg" aria-describedby="film-note">
+      <source src="media/spikes-to-rhythms.mp4" type="video/mp4">
+      <a href="media/spikes-to-rhythms.mp4">Download the film (MP4)</a>
+    </video>
+    <p id="film-note">Every frame is drawn from the recorded simulations. The film has no narration and no sound, and its captions are part of the picture. It can also be <a href="film/index.html">drawn live in your browser</a>, where it stays sharp at any size. The captions are below as text and as a <a href="media/spikes-to-rhythms.vtt">WebVTT file</a>.</p>
+    <details>
+      <summary>Read the captions as text</summary>
+      <ol id="transcript"></ol>
+    </details>
+  </div>
+</section>
+
+<!-- ================================================================== 01 puzzle -->
+<section class="sec" id="puzzle">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">01 · The puzzle</p><h2>Two recordings of one circuit</h2></div>
+    <div class="prose">
+      <p>Imagine recording from a patch of cortex on two occasions. The first time, its neurons fire irregularly. The second time, whole populations fire together about fourteen times a second. Nothing was added to the circuit in between.</p>
+      <p>Something inside it must have changed, and the obvious candidate is the strength of its connections. Stronger recurrent connections can turn a quiet circuit into one that oscillates. That part is textbook dynamics.</p>
+      <p>The open question is what holds the new state in place. The rhythm could be a by-product of connections that became strong for their own reasons. Or the rhythm could be doing work. Its coordinated timing could be the very thing that keeps those connections strong, so that the rhythm helps maintain the conditions for its own existence.</p>
+      <p>This project builds a small circuit in which the second story is possible, and then tests whether it is true there.</p>
+    </div>
+
+    <figure class="fig" id="fig-regimes">
+      <figcaption class="fig-head">
+        <span class="fig-title">The same populations in three structural states</span>
+        <span class="fig-sub">Excitatory activity of all eight populations after a 10 ms kick at time zero, with background input switched off. The model runs in your browser.</span>
+      </figcaption>
+      <div class="regimes">
+        <div class="regime"><h4>Populations disconnected</h4><p>Each population is on its own.</p><canvas data-regime="isolated"></canvas><div class="verdict"></div></div>
+        <div class="regime"><h4>Connected, at starting strength</h4><p>The circuit before any learning.</p><canvas data-regime="baseline"></canvas><div class="verdict"></div></div>
+        <div class="regime"><h4>Connected, after learning</h4><p>Every contact at its ceiling.</p><canvas data-regime="mature"></canvas><div class="verdict"></div></div>
+      </div>
+      <div class="ctl" style="margin-top:1rem"><button class="btn primary" id="regime-pulse">Kick all three</button><span id="regime-note">One overshoot, a brief ring, or a rhythm that sustains itself.</span></div>
+    </figure>
+  </div>
+</section>
+
+<!-- ================================================================== 02 the idea -->
+<section class="sec" id="idea">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">02 · The idea</p><h2>What can happen next depends on what already exists</h2></div>
+    <div class="prose">
+      <p>The puzzle of the two recordings is a small case of a large idea. Stuart Kauffman calls it the <em>adjacent possible</em>. At any moment, what exists decides what can come to exist next. In the chemical example that he and Andrea Roli use, the molecules already present in a mixture decide which new kinds of molecule are one reaction away. Those not-yet-made molecules are the adjacent possible, and each one that gets made changes the list.</p>
+      <p>The idea carries a qualification that is easy to miss. A new possibility can vanish after it has happened once. For it to become part of what exists, and so a condition for what happens after it, something has to keep it going. Kauffman’s answer for living systems is organization that maintains itself: processes that rebuild the conditions they depend on.</p>
+      <p>That is easy to say about the biosphere and hard to test there. This project builds the smallest neural case it could, and turns the idea into four questions about the history of one circuit. Each is answered by an experiment, and each could have come out no.</p>
+    </div>
+
+    <div class="chain" role="img" aria-label="A chain of three boxes. What already exists, the contacts between populations, makes a collective rhythm possible. The rhythm, once actual, keeps the contacts in place. The rhythm in turn opens what becomes possible next: a rhythm in a second patch, and a handle to steer by.">
+      <div class="chain-box"><small>What already exists</small><b>Contacts between populations</b><span>24 synapses, changing over minutes</span></div>
+      <div class="chain-mid">
+        <div class="arr fwd">makes possible<em>question 1</em></div>
+        <div class="arr back">keeps in place<em>question 2</em></div>
+      </div>
+      <div class="chain-box"><small>What becomes possible, then actual</small><b>A collective rhythm</b><span>8 populations, 14 cycles a second</span></div>
+      <div class="chain-mid one">
+        <div class="arr fwd">opens<em>questions 3 and 4</em></div>
+      </div>
+      <div class="chain-box next"><small>What becomes possible next</small><b>A rhythm in a second patch, and a handle to steer by</b><span>neither was within reach before</span></div>
+    </div>
+
+    <div class="qs">
+      <div class="q">
+        <span class="n">Question 1</span>
+        <h3>Has something new become possible?</h3>
+        <p><b>The test.</b> Freeze the contacts at each moment of the circuit’s history, kick it, and see whether a rhythm holds.</p>
+        <p><b>Yes.</b> In the example circuit a rhythm is possible from 380 s. It first happens unaided 74 s later.</p>
+        <a href="#birth">Section 04 · Birth</a>
+      </div>
+      <div class="q">
+        <span class="n">Question 2</span>
+        <h3>Does it keep its own conditions in place?</h3>
+        <p><b>The test.</b> Scramble the rhythm’s timing and change nothing else, with the contacts free to change or frozen.</p>
+        <p><b>Yes, when what limits the loop leaves the loop in charge.</b> After 300 s of scrambling, 0 of 24 circuits can still produce the rhythm with free contacts, and 24 of 24 with frozen ones.</p>
+        <a href="#test">Sections 05 to 10 · The test, and what limits the loop</a>
+      </div>
+      <div class="q">
+        <span class="n">Question 3</span>
+        <h3>Has the adjacent possible expanded again?</h3>
+        <p><b>The test.</b> Join a second, weaker patch that cannot acquire a rhythm alone, and vary what it receives from the first.</p>
+        <p><b>Yes, by one step.</b> The second patch ends with a rhythm of its own in 33 of 34 pairs, and in none when the first patch has no rhythm.</p>
+        <a href="#spread">Section 11 · A second step</a>
+      </div>
+      <div class="q">
+        <span class="n">Question 4</span>
+        <h3>Has a new variable become relevant?</h3>
+        <p><b>The test.</b> Describe the circuit by two numbers, the amplitude and phase of its rhythm, and use them to predict its response and to steer it.</p>
+        <p><b>Yes, by degrees.</b> At maturity the two numbers explain 86% of the circuit’s response to a pulse, against 33% early on.</p>
+        <a href="#handle">Section 12 · A new coordinate</a>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>The second question is the one the idea turns on, and it takes up most of this page. <a href="#back">Section 14</a> comes back to the idea, and to what a simulation cannot say about it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 03 circuit -->
+<section class="sec" id="circuit">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">03 · The circuit</p><h2>Eight populations and one learning rule</h2></div>
+    <div class="prose">
+      <aside class="note"><b>About the spikes</b>The model computes firing rates, and every result here is about rates. The rasters are drawn from those rates as random spikes so that activity is easier to read. They are a picture of the model. The model is not a spiking simulation.</aside>
+      <p>The model is deliberately small. Eight populations sit on a sparse random graph. Each has an excitatory and an inhibitory pool, described by their average firing rates. Twenty-four directed excitatory contacts link the populations, each with a conduction delay of 1 to 4 ms, and every population receives its own fluctuating background input.</p>
+      <p>A population on its own settles to rest after a kick. Linked at their starting strength, the populations ring briefly and stop. The rhythm exists only as a collective state, and only when the contacts are strong enough.</p>
+      <p>The contacts can change. Each one follows a local rule with two terms. It grows when the fluctuations at its two ends coincide, once the conduction delay is allowed for. And it relaxes toward its starting strength with a time constant of 100 seconds, so a contact that stops receiving coordinated activity fades within minutes.</p>
+      <p>That gives two time scales. Activity moves in tens of milliseconds. Contacts move over minutes. The loop between them is the subject of every experiment below.</p>
+
+      <div class="loop" role="img" aria-label="A loop: strong contacts make the rhythm possible, and coordinated timing keeps the contacts strong. The decisive test cuts the second arrow.">
+        <div class="loop-box"><b>Contact strengths</b><span>24 synapses, changing over minutes</span></div>
+        <div class="loop-mid">
+          <div class="arr fwd">strong contacts make the rhythm possible</div>
+          <div class="arr back">coordinated timing keeps the contacts strong<em>the test cuts here</em></div>
+        </div>
+        <div class="loop-box"><b>Collective rhythm</b><span>8 populations, 14 cycles a second</span></div>
+      </div>
+    </div>
+
+    <figure class="fig" id="fig-circuit">
+      <figcaption class="fig-head">
+        <span class="fig-title">The circuit used in most examples, before and after it learns</span>
+        <span class="fig-sub">Each disc is one population, shaded by its excitatory activity at one instant. Each arrow is an excitatory contact. Thicker and darker means stronger.</span>
+      </figcaption>
+      <canvas class="cv" id="circuit-cv" height="330" role="img" aria-label="Network diagrams of the eight populations and twenty-four contacts at starting strength and after learning."></canvas>
+      <p class="fig-note">Network 6 of the 24 held-out networks. Starting strengths average 0.6. After learning every contact sits at the ceiling of 1.5.</p>
+    </figure>
+
+    <div class="prose">
+      <details class="more">
+        <summary>The equations and the numbers</summary>
+        <div>
+          <p>Each population <i>i</i> has an excitatory rate <i>E<sub>i</sub></i> and an inhibitory rate <i>I<sub>i</sub></i>. <i>S</i> is a logistic function. A slow running mean <i>m<sub>i</sub></i> defines the fluctuation <i>e<sub>i</sub></i> that the learning rule sees.</p>
+          <p class="eq"><i>τ<sub>E</sub></i> d<i>E<sub>i</sub></i>/d<i>t</i> = −<i>E<sub>i</sub></i> + <i>S</i>( <i>b<sub>i</sub></i> + <i>g<sub>E</sub>E<sub>i</sub></i> − <i>g<sub>I</sub>I<sub>i</sub></i> + Σ<sub><i>j</i></sub> <i>w<sub>ij</sub>E<sub>j</sub></i>(<i>t</i> − <i>d<sub>ij</sub></i>) + <i>ξ<sub>i</sub></i> )</p>
+          <p class="eq"><i>τ<sub>I</sub></i> d<i>I<sub>i</sub></i>/d<i>t</i> = −<i>I<sub>i</sub></i> + <i>S</i>( <i>c<sub>i</sub></i> + <i>hE<sub>i</sub></i> − <i>kI<sub>i</sub></i> )</p>
+          <p class="eq"><i>τ<sub>m</sub></i> d<i>m<sub>i</sub></i>/d<i>t</i> = <i>E<sub>i</sub></i> − <i>m<sub>i</sub></i>, &nbsp; <i>e<sub>i</sub></i> = <i>E<sub>i</sub></i> − <i>m<sub>i</sub></i></p>
+          <p class="eq"><i>τ<sub>w</sub></i> d<i>w<sub>ij</sub></i>/d<i>t</i> = <i>η</i> <i>e<sub>j</sub></i>(<i>t</i> − <i>d<sub>ij</sub></i>) <i>e<sub>i</sub></i>(<i>t</i>) − ( <i>w<sub>ij</sub></i> − <i>w</i><sup>0</sup><sub><i>ij</i></sub> ), &nbsp; 0 ≤ <i>w<sub>ij</sub></i> ≤ <i>w</i><sub>max</sub></p>
+          <p>Averaged over a cycle, the learning term for a contact is about ½<i>A<sub>i</sub>A<sub>j</sub></i> cos(<i>φ<sub>i</sub></i> − <i>φ<sub>j</sub></i> + <i>ωd<sub>ij</sub></i>), where <i>A</i> and <i>φ</i> are the amplitude and phase of each population’s oscillation. It depends on the timing between the two ends. Scrambling that timing sends it to zero and leaves each population’s own amplitude alone.</p>
+          <table class="ptable">
+            <tr><th>Time constants: excitatory, inhibitory</th><td>10 ms, 20 ms</td></tr>
+            <tr><th>Running mean, synaptic relaxation</th><td>0.5 s, 100 s</td></tr>
+            <tr><th>Contacts</th><td>24, in- and out-degree 2 to 4, delays 1–4 ms</td></tr>
+            <tr><th>Starting strength, ceiling</th><td>0.6 (10% spread), 1.5</td></tr>
+            <tr><th>Learning gain <i>η</i></th><td>600</td></tr>
+            <tr><th>Background input</th><td>Ornstein–Uhlenbeck, s.d. 0.2, correlation time 5 ms</td></tr>
+            <tr><th>Integration</th><td>Heun, step 0.2 ms</td></tr>
+            <tr><th>Networks</th><td>10 for development, 24 held out for testing</td></tr>
+          </table>
+          <p style="margin-top:1.2rem"><a href="#brake">Section 10</a> removes the ceiling and gives every population a brake: an offset <i>θ<sub>i</sub></i> that is subtracted from its tonic drive <i>b<sub>i</sub></i>, and that grows while the population’s fluctuation exceeds a set point <i>P</i>*.</p>
+          <p class="eq"><i>τ<sub>h</sub></i> d<i>θ<sub>i</sub></i>/d<i>t</i> = <i>e<sub>i</sub></i><sup>2</sup> / <i>P</i>* − 1, &nbsp; <i>θ<sub>i</sub></i> ≥ 0</p>
+          <p>Here <i>τ<sub>h</sub></i> is 20 s and <i>P</i>* is 0.8 of the mean squared fluctuation that a population shows at the old ceiling. Without the lower bound on <i>θ<sub>i</sub></i> the same equation is the two-sided regulator.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 04 birth -->
+<section class="sec" id="birth">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">04 · Birth</p><h2>The rhythm appears on its own</h2><p class="qtag"><b>Question 1 of 4</b>Has something new become possible?</p></div>
+    <div class="prose">
+      <p>Start the circuit at its starting strengths and leave it alone. Background input makes connected populations fluctuate together a little. The learning rule turns those shared fluctuations into slightly stronger contacts, and stronger contacts make the shared fluctuations larger. The climb is slow at first.</p>
+      <p>In network 6 the contacts cross a threshold after 380 seconds. From then on the circuit can hold a rhythm if it is kicked into one. Seventy seconds later the first sustained bout arrives without any kick, and from there the rhythm drives its own contacts to the ceiling.</p>
+      <p>Those two moments are the difference between possible and actual. At 380 seconds nothing has happened that a recording would show, and yet the circuit has changed: a rhythm is now one kick away. In the terms of <a href="#idea">the idea</a>, the rhythm has entered the circuit’s adjacent possible. At 454 seconds it becomes actual.</p>
+      <p>The ceiling is a fixed upper limit on contact strength, set at 1.5. It looks like a detail. <a href="#hold">Section 09</a> shows what it is doing there, and <a href="#brake">section 10</a> replaces it.</p>
+    </div>
+
+    <figure class="fig" id="fig-birth">
+      <figcaption class="fig-head">
+        <span class="fig-title">One circuit acquires the rhythm, unprompted</span>
+        <span class="fig-sub">Network 6, left alone with plasticity and background input on. The first 1,000 s of a 3,000 s run.</span>
+      </figcaption>
+      <div class="panels three">
+        <div class="panel"><h4>Contacts strengthen</h4><p class="psub">Mean strength of the 24 contacts, with single contacts in grey.</p><div data-fig="birth-w"></div></div>
+        <div class="panel"><h4>The rhythm takes over</h4><p class="psub">Share of each 20 s spent with the collective rhythm above threshold.</p><div data-fig="birth-frac"></div></div>
+        <div class="panel"><h4>The circuit can now hold it</h4><p class="psub">Freeze the contacts at each moment, kick the circuit, and see whether a rhythm persists.</p><div data-fig="birth-prec"></div></div>
+      </div>
+      <p class="fig-note">Dashed lines mark 380 s, when a rhythm first becomes available to the frozen circuit, and 454 s, when the first sustained bout begins in the running circuit.</p>
+    </figure>
+
+    <div class="prose">
+      <p>Across 24 circuits wired at random, 20 acquired the rhythm this way within 3,000 seconds. The fastest took 280 seconds and the slowest 2,520. The other four stayed quiet. A 30-second burst of input shared by all populations was enough to tip all 24, including those four.</p>
+      <p>Which circuits get there unaided is decided by their wiring. When the runs were repeated with five different noise histories, the answer was the same every time for every circuit: 20 always acquired the rhythm and 4 never did.</p>
+      <p>So chance decides less here than one might expect. From one noise history to the next, the moment of arrival typically moves by 7% of the waiting time. Whether a circuit gets there at all, and roughly when, is settled by what already exists: its wiring.</p>
+    </div>
+
+    <figure class="fig" id="fig-pop">
+      <figcaption class="fig-head">
+        <span class="fig-title">Most circuits get there alone, and a brief shared input tips the rest</span>
+        <span class="fig-sub">Mean contact strength of each of the 24 held-out networks. One line per network.</span>
+      </figcaption>
+      <div class="panels">
+        <div class="panel"><h4>Left alone</h4><p class="psub">20 of 24 reach the ceiling within 3,000 s.</p><div data-fig="pop-spont"></div></div>
+        <div class="panel"><h4>With a 30 s shared burst at 200 s</h4><p class="psub">All 24 reach the ceiling. First 600 s shown.</p><div data-fig="pop-induced"></div></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ================================================================== 05 the test -->
+<section class="sec" id="test">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">05 · The decisive test</p><h2>Scramble the timing and keep everything else</h2><p class="qtag"><b>Question 2 of 4</b>Does it keep its own conditions in place?</p></div>
+    <div class="prose">
+      <p>This is the question the idea turns on. A possibility that has become actual lasts only if something keeps its conditions in place, and here the candidate is the rhythm itself. Strong contacts and a strong rhythm arrive together, so watching them says nothing about which one holds the other up. The test has to pull them apart.</p>
+      <p>Take a circuit with a mature rhythm and make exact copies that share one background-noise history. Leave one copy alone. In another, give every population the input it would have received anyway, shifted in time by its own random offset, and re-draw the offsets every couple of seconds. Each population still receives its own real input. Its average activity, its variability and the strength of its own 14 Hz oscillation stay as they were. Only the timing <em>between</em> populations is gone.</p>
+    </div>
+
+    <figure class="fig" id="fig-match">
+      <figcaption class="fig-head">
+        <span class="fig-title">The scramble removes coordination and almost nothing else</span>
+        <span class="fig-sub">Each quantity in the scrambled copy, as a fraction of the same quantity in the untouched copy. One dot per network (24), black tick at the mean.</span>
+      </figcaption>
+      <div data-fig="match"></div>
+      <p class="fig-note">The first three rows are averages over a network’s eight populations. Single populations stay within −2% and +11% for variance. Coherence is the share of the 14 Hz activity that is collective: 0.96 intact, 0.34 scrambled.</p>
+    </figure>
+
+    <div class="prose">
+      <p>The learning rule only ever sees pairs of populations. With their relative timing scrambled, the signal that feeds the contacts falls to 1.4% of its usual size, while every single population looks the same as before.</p>
+      <p>What happens next depends on whether the contacts are allowed to change.</p>
+    </div>
+
+    <figure class="fig" id="fig-example">
+      <figcaption class="fig-head">
+        <span class="fig-title">Same scramble, opposite outcomes</span>
+        <span class="fig-sub">Network 9. Four copies of one mature circuit: excitatory activity of the eight populations when the intervention starts, and when it ends 200 s later. Aligned stripes mean the populations fire together.</span>
+      </figcaption>
+      <div class="strips" id="example-strips"></div>
+      <div class="scale"><span>activity 0</span><i></i><span>0.42</span></div>
+      <div class="panels" style="margin-top:1.8rem">
+        <div class="panel"><h4>The contacts during those 200 s</h4><p class="psub">Mean strength of the 24 contacts in each copy.</p><div data-fig="example-w"></div></div>
+        <div class="panel"><h4>What each population looked like meanwhile</h4><p class="psub">Variance of each population’s activity over a 20 s stretch, intact against scrambled.</p><div data-fig="example-var"></div></div>
+      </div>
+    </figure>
+
+    <div class="prose">
+      <p>With plastic contacts, the contacts relax toward their starting strength, as the rule says they must once their signal is gone. After 200 seconds the copy is released, and the rhythm does not return. The circuit that could hold it no longer exists.</p>
+      <p>With the contacts frozen through the same 200 seconds of scrambling, the rhythm is back the moment the scramble ends. The scramble did no damage of its own. It only stopped the upkeep.</p>
+    </div>
+
+    <figure class="fig" id="fig-dose">
+      <figcaption class="fig-head">
+        <span class="fig-title">The longer the timing stays scrambled, the less of the rhythm’s support is left</span>
+        <span class="fig-sub">24 networks. After each duration the contacts are frozen and tested in a fresh copy of the circuit. Bands are 95% bootstrap intervals across networks.</span>
+      </figcaption>
+      <div class="panels">
+        <div class="panel"><h4>Can the circuit still hold a rhythm?</h4><p class="psub">Probability that a kicked circuit with those contacts sustains a rhythm, over six starting states.</p><div data-fig="dose-p"></div></div>
+        <div class="panel"><h4>What happened to the contacts</h4><p class="psub">Mean contact strength at the end of each duration.</p><div data-fig="dose-w"></div></div>
+      </div>
+      <p class="fig-note">Durations run from 0.34 s (five cycles) to 300 s (three synaptic time constants) on a logarithmic axis. The intact, frozen, sham and whole-circuit-shift copies all stay at 1.00 and overlap.</p>
+    </figure>
+
+    <div class="prose">
+      <p>Two controls close the remaining shortcuts. An extra input with the same energy as the scramble’s disturbance, delivered to all populations alike, perturbs each population far more than the scramble does and costs nothing. Shifting the whole circuit by one common offset, which leaves the relative timing intact, costs nothing either.</p>
+      <p>The loss can also be undone from both sides. Put the decayed contacts back to their old values by hand, and the rhythm is available again in every circuit. Or leave them decayed and replay the original coordinated input for 60 seconds, and the contacts regrow by themselves. Replay the same input with its timing shuffled and they keep decaying.</p>
+    </div>
+
+    <figure class="fig" id="fig-rescue">
+      <figcaption class="fig-head">
+        <span class="fig-title">Rescue works through structure or through timing</span>
+        <span class="fig-sub">24 networks, starting from contacts that have decayed through 200 s of scrambling.</span>
+      </figcaption>
+      <div class="panels">
+        <div class="panel"><h4>Replay the timing</h4><p class="psub">Mean contact strength while the original input is replayed for 60 s, then with the circuit left alone.</p><div data-fig="rescue-replay"></div></div>
+        <div class="panel"><h4>Rearrange the structure</h4><p class="psub">Probability that the circuit holds a rhythm, for different contact patterns.</p><div data-fig="rescue-structure"></div></div>
+      </div>
+    </figure>
+
+    <p class="claim">In this circuit the rhythm’s coordinated timing is what keeps its own synaptic support in place. Take the coordination away and the support decays. Take away the possibility of decay and nothing is lost.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 06 lab -->
+<section class="sec" id="lab">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">06 · Try it</p><h2>Run the test yourself</h2></div>
+    <div class="prose">
+      <p>The same equations run in this page. Twin circuits share one noise history. The left twin is never touched. The right twin is yours.</p>
+    </div>
+    <div id="lab-root"><noscript><p class="fig-note">The live model needs JavaScript.</p></noscript></div>
+    <ol class="steps">
+      <li>Press <b>Run the test</b>. The right twin’s timing is scrambled for 200 simulated seconds, then released. Its contacts decay and its rhythm does not return.</li>
+      <li>Press <b>Repeat with synapses frozen</b>. Same scramble, contacts held fixed. The rhythm returns at once.</li>
+      <li>Switch to network 6 and run the test again, then wait. This circuit can find the rhythm unaided, so after a few hundred seconds it grows it back.</li>
+      <li>Or start from the beginning: choose <b>Before learning</b> and give both twins a burst.</li>
+      <li>Then change the limit, which is the subject of <a href="#hold">sections 09</a> and <a href="#brake">10</a>. <b>No limit</b> takes the ceiling away: the contacts run off and the rhythm is lost within a minute. <b>Brake</b> starts from a circuit that settled under a brake instead of a ceiling. Its guided test is longer, 300 seconds of scrambling and then 200 of watching, and it comes out the same way.</li>
+    </ol>
+    <p class="fig-note" style="max-width:42rem">The browser version uses the same equations, parameters and networks as the study, and is checked against the Python code. Its scramble reads the left twin’s recent input with a different lag for each population, which is the same manipulation in a form that can run live. The browser draws its own noise, not the study’s, so numbers differ slightly from the figures. The three numbers under each twin are averages over the last second. With the brake, the twins start from the circuit that the study grew over 1,600 seconds, and the guided test is judged as the study judged it: by the share of the time twin B spends in rhythm between 100 and 200 seconds after its release.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 07 limits -->
+<section class="sec" id="limits">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">07 · Resistance</p><h2>Hard to break</h2></div>
+    <div class="prose">
+      <p>A rhythm that maintains its own support should also resist being removed. It does, in four ways that can be measured.</p>
+    </div>
+
+    <figure class="fig" id="fig-limits">
+      <figcaption class="fig-head">
+        <span class="fig-title">The loop repairs losses, tolerates gaps and survives lesions</span>
+        <span class="fig-sub">34 networks: 27 that acquire the rhythm unaided and 7 that need the burst.</span>
+      </figcaption>
+      <div class="panels">
+        <div class="panel"><h4>It repairs a small loss</h4><p class="psub">Every contact is weakened by 0.05. Drift of the mean strength over the next 10 s, per 100 s, by time since the rhythm became available.</p><div data-fig="lim-renewal"></div></div>
+        <div class="panel"><h4>It repairs a large loss</h4><p class="psub">Share of circuits back at full strength within 600 s, after part of what they learned is removed.</p><div data-fig="lim-basin"></div></div>
+        <div class="panel"><h4>It tolerates scrambling part of the time</h4><p class="psub">Timing scrambled for a share of every 10 s, for 300 s. The shaded range is the threshold predicted from the learning signal’s surplus.</p><div data-fig="lim-duty"></div></div>
+        <div class="panel"><h4>It tolerates lesions</h4><p class="psub">Contacts reset to starting strength one at a time in random order. How many it takes before the rhythm is lost.</p><div data-fig="lim-lesion"></div></div>
+      </div>
+    </figure>
+
+    <div class="prose">
+      <p>After a small loss the intact circuit grows its contacts back, and it does so at every one of 495 checkpoints. With its timing scrambled, the same circuit lets them fall. After losing half of everything it learned, every circuit climbs back. Scrambling up to half of the time costs nothing, and the rhythm gives way only when coordination is absent about three quarters of the time, close to where the surplus of its learning signal says it should. That surplus comes from where the ceiling sits, as <a href="#hold">section 09</a> shows, so the three-quarters figure belongs to this ceiling and not to the circuit. A typical circuit keeps its rhythm until 15 of its 24 contacts have been reset.</p>
+      <p>Even a full collapse is often temporary. Circuits that first acquired the rhythm unaided grow it back unaided.</p>
+    </div>
+
+    <figure class="fig" id="fig-follow">
+      <figcaption class="fig-head">
+        <span class="fig-title">After a collapse, circuits that could start the rhythm alone start it again</span>
+        <span class="fig-sub">Mean contact strength through 200 s of scrambling and the 1,000 s after release. One line per network.</span>
+      </figcaption>
+      <div data-fig="follow"></div>
+      <p class="fig-note" id="follow-note"></p>
+    </figure>
+
+    <div class="prose">
+      <p>So removing such a rhythm for good takes desynchronization that is nearly continuous and that outlasts the synapses’ own memory, and even then it stays gone only in circuits that could never have started it alone.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 08 loop -->
+<section class="sec" id="loop">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">08 · What the loop adds</p><h2>An ordinary transition, plus a loop</h2></div>
+    <div class="prose">
+      <p>None of this needs exotic dynamics. Switch learning off and move the contacts by hand, and the rhythm appears at a standard Hopf bifurcation. Moving the contacts up and back down traces the same curve in all 34 circuits, with no memory of direction. Feeding a circuit the recorded contact strengths of its own learning run reproduces the rhythm on schedule, even under different noise.</p>
+      <p>What the learning rule adds is the loop. With the loop closed, the circuit has two stable states across a range of learning gains: quiet with weak contacts, or rhythmic with strong ones. Which one it sits in depends on its history. And only the closed loop can be derailed. Scramble the timing while a circuit is crossing the transition, and the transition fails in every circuit whose contacts follow the rule, and in none whose contacts are imposed from the recording.</p>
+      <p>One ingredient of the strong state has gone unexamined so far: the ceiling that the contacts rest against. The next two sections take it apart.</p>
+    </div>
+    <figure class="fig" id="fig-bif">
+      <figcaption class="fig-head">
+        <span class="fig-title">The bifurcation explains how the rhythm becomes available. The loop decides whether the circuit gets there and stays.</span>
+        <span class="fig-sub">34 networks.</span>
+      </figcaption>
+      <div class="panels">
+        <div class="panel"><h4>Learning off: no memory</h4><p class="psub">Size of the rhythm as contacts are moved by hand toward their learned values and back, aligned at the onset.</p><div data-fig="bif-path"></div></div>
+        <div class="panel"><h4>Loop closed: two states</h4><p class="psub">Mean contact strength as the learning gain is stepped up, then down, waiting 1,000 s at each step.</p><div data-fig="bif-hyst"></div></div>
+        <div class="panel span2"><h4>Only the closed loop derails</h4><p class="psub">Mean contact strength after 200 s of scrambling that starts 100 s before the rhythm would have become available. One dot per network, black tick at the mean, dashed line at the mean level a rhythm needs.</p><div data-fig="bif-derail"></div></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ================================================================== 09 what holds the strong state -->
+<section class="sec" id="hold">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">09 · The limit</p><h2>What stops the climb</h2></div>
+    <div class="prose">
+      <p>Every circuit so far had one thing imposed on it: a ceiling. No contact could grow stronger than 1.5. That invites a blunt question. Is the result anything more than contacts reaching their maximum, with a rhythm as a side effect?</p>
+      <p>To find out, the pull of the learning rule was measured directly. Every contact was frozen at one common strength and the circuit was run on its background input. Two rates were then compared: what the rule would add to a contact, and what relaxation would take away.</p>
+    </div>
+
+    <figure class="fig" id="fig-pull">
+      <figcaption class="fig-head">
+        <span class="fig-title">Once a rhythm is possible, the rule adds more than relaxation removes, all the way up</span>
+        <span class="fig-sub">Eight held-out networks. Every contact is frozen at the strength on the horizontal axis, with background input on. Both vertical axes are logarithmic.</span>
+      </figcaption>
+      <div class="panels">
+        <div class="panel"><h4>Growth against decay</h4><p class="psub">Change in strength per 100 s that each term would cause. Thin lines are single networks.</p><div data-fig="hold-pull"></div></div>
+        <div class="panel"><h4>What the rhythm changes, and what it leaves alone</h4><p class="psub">Three quantities, each relative to its value in the starting circuit.</p><div data-fig="hold-rate"></div></div>
+      </div>
+      <p class="fig-note" id="pull-note"></p>
+    </figure>
+
+    <div class="prose">
+      <p>The rule wins everywhere. From just above the starting strength to about 3.6, it adds more than relaxation removes. The margin is thinnest near 0.85, just before a rhythm becomes possible, and widens from there. At the ceiling the rule adds four times what relaxation removes.</p>
+      <p>So the strong state of the main model is not a point of balance. It is the place where a bound stops a runaway. The rhythm’s coordinated timing still does the pushing, which is why the contacts fall when the timing is scrambled. But the ceiling decides where they stop, and with that the frequency of the rhythm, its size, and the fourfold surplus that made it so <a href="#limits">hard to break</a>.</p>
+      <p>Take the ceiling away, and nothing stops them until the populations reach the top of their range.</p>
+    </div>
+
+    <figure class="fig" id="fig-free">
+      <figcaption class="fig-head">
+        <span class="fig-title">Without a ceiling, the rhythm is a stage the circuit passes through</span>
+        <span class="fig-sub">Eight networks, each given the 30 s burst at 200 s and followed for 3,000 s, with the ceiling and without it.</span>
+      </figcaption>
+      <div class="panels">
+        <div class="panel"><h4>The contacts keep growing</h4><p class="psub">Mean contact strength. One line per network.</p><div data-fig="hold-loop"></div></div>
+        <div class="panel">
+          <h4>Twelve seconds of one circuit without its ceiling</h4><p class="psub">Network 6 from 226 s to 238 s: activity of its eight populations. The darkest blue is the top of the range.</p>
+          <canvas class="cv" id="hold-through" height="120" role="img" aria-label="Activity of the eight populations of network 6 over twelve seconds without a ceiling: a rhythm that grows, slows, and gives way to populations held at the top of their range."></canvas>
+          <h4 style="margin-top:1.3rem">The same circuit 2,750 s later</h4><p class="psub" style="min-height:0">Two seconds at the end of the run.</p>
+          <canvas class="cv" id="hold-end" height="74" role="img" aria-label="Activity of network 6 at the end of the run without a ceiling: six populations held at the top of their range and two at a moderate level."></canvas>
+          <div class="scale"><span>activity 0</span><i></i><span>1</span></div>
+        </div>
+      </div>
+      <p class="fig-note" id="free-note"></p>
+    </figure>
+
+    <div class="prose">
+      <p>Without the ceiling the contacts cross the whole rhythmic range in about 40 seconds. The rhythm grows, slows, and then populations reach the top of their range. None of the eight circuits keeps a 14 Hz rhythm. They end with most populations held at full activity and one to three left near their resting level. That end state is set by the saturation built into the model’s populations, so it shows the absence of a limit and should not be read as physiology.</p>
+      <p>For <a href="#idea">the idea</a>, this is a caution about what it takes to last. A possibility that feeds its own growth, with nothing to stop it, does not endure. It passes.</p>
+      <p>The obvious repair is homeostasis. The plainest kind makes each population hold its average firing rate at its starting value by turning its own excitability up or down. Here it fails, for a reason that is specific to rhythms. Between the starting circuit and the ceiling the learning signal grows 40-fold and each population’s fluctuations nearly threefold, while its average activity changes by 2%. A rhythm changes when cells fire, and hardly how much.</p>
+      <p>A regulator that watches the rate therefore notices nothing until the contacts have left the rhythmic range. With the ceiling in place it barely acts, and every circuit keeps its rhythm. Without the ceiling it does not save the rhythm at any of three speeds. A slow one lets activity saturate and then shuts the circuit down until the contacts have relaxed back to near their starting strength. Faster ones hold the long-run average rate at its target, by alternating a few seconds of full activity with tens of seconds of silence.</p>
+    </div>
+
+    <figure class="fig" id="fig-ratereg">
+      <figcaption class="fig-head">
+        <span class="fig-title">A regulator of the average rate cannot do the ceiling’s job</span>
+        <span class="fig-sub">Eight networks in six versions of the circuit. The regulator holds each population’s average activity at its starting value, with a time constant of 5, 20 or 100 s.</span>
+      </figcaption>
+      <div class="panels">
+        <div class="panel"><h4>Where each version spends its time</h4><p class="psub">Share of the time after 1,000 s spent in each state, averaged over the networks.</p><div data-fig="hold-states"></div></div>
+        <div class="panel">
+          <h4>The rate is held and the rhythm is gone</h4><p class="psub">Network 6 with no ceiling and the fastest rate regulator: the last 200 s of its run.</p>
+          <canvas class="cv" id="hold-bursts" height="120" role="img" aria-label="Activity of network 6 over 200 seconds with no ceiling and a fast rate regulator: long silences broken by a few brief episodes in which every population is fully active."></canvas>
+          <div class="scale"><span>activity 0</span><i></i><span>1</span></div>
+          <p class="fig-note" id="bursts-note"></p>
+        </div>
+      </div>
+    </figure>
+
+    <p class="claim">A limit that works has to read something the rhythm changes. That rules out the average rate. It leaves the size of each population’s fluctuations, or the coordination between populations.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 10 a brake -->
+<section class="sec" id="brake">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">10 · A brake</p><h2>Swap the ceiling for a brake</h2></div>
+    <div class="prose">
+      <p>So the ceiling was replaced by a mechanism. The contacts have no upper bound at all. Instead, each population keeps track of how strongly it fluctuates, which is the quantity the learning rule already reads, and lowers its own excitability whenever that exceeds a set point. It is a brake. It can turn a population down and never up.</p>
+      <p>With the brake, all 24 circuits acquire a rhythm after the burst, and their contacts stop growing on their own. The mean strength settles at 1.87 and changes by 1% over the last 500 seconds of the run. This time the state is a balance. Across the contacts, what the rule adds equals what relaxation removes: the ratio is 1.00 once the 9% of contacts that have fallen to zero are set aside. In the main model it is 4.07.</p>
+    </div>
+
+    <figure class="fig" id="fig-brake">
+      <figcaption class="fig-head">
+        <span class="fig-title">With a brake the contacts stop on their own, each at its own level</span>
+        <span class="fig-sub">24 held-out networks with no ceiling, each population braking its own fluctuations. The 30 s burst arrives at 200 s.</span>
+      </figcaption>
+      <div class="panels">
+        <div class="panel"><h4>The climb ends without a ceiling</h4><p class="psub">Mean contact strength of each network, against the main model.</p><div data-fig="brake-lines"></div></div>
+        <div class="panel"><h4>Each contact follows its own signal</h4><p class="psub">How far each contact has strengthened, against the learning gain times its own learning signal. One dot per contact.</p><div data-fig="brake-scatter"></div></div>
+        <div class="panel span2">
+          <h4>One circuit under the ceiling and under the brake</h4><p class="psub" style="min-height:0">Network 6 at 1,600 s. Thicker arrows are stronger contacts, and a green ring marks a population that is braking. Beside each diagram are two seconds of its activity.</p>
+          <div class="netcmp" id="brake-cmp"></div>
+          <div class="scale"><span>activity 0</span><i></i><span>0.42</span></div>
+        </div>
+      </div>
+    </figure>
+
+    <div class="prose">
+      <p>The balanced state looks different from the one under the ceiling. The contacts are uneven. Two thirds end above the old ceiling, the strongest near 3.7, and about one in eight ends below where it started. Each contact settles where its own learning signal puts it. About half of the populations brake, 4 of 8 on average, and those sit at the set point while the others fluctuate at half of it. The rhythm is weaker and a little slower: 12.7 cycles a second against 13.5, with the populations less tightly in step.</p>
+
+      <h3>Is it still self-maintaining?</h3>
+      <p>The decisive test was run again on three kinds of circuit, with the timing scrambled for 100, 200 or 300 seconds. Any regulator stays switched on throughout.</p>
+      <p>With the brake, every circuit that is left alone has its rhythm afterwards, and so does every circuit scrambled with its contacts frozen: 24 of 24 at every duration. Scrambled with plastic contacts, 24 still have a rhythm after 100 seconds, 7 after 200 and 1 after 300. The loss takes longer than in the main model because there is more strength to lose. The stragglers are all circuits that can start a rhythm unaided, so they lost it and found it again. Tested as they stand at the moment the scramble ends, none of the scrambled plastic copies holds a rhythm, at any duration.</p>
+      <p>The other marks of the loop are there too. The scramble removes 94% of the learning signal while every population’s average activity stays within 1%. After losing half of what it learned, the circuit returns to its mature state in 23 of 24 networks. And there are still two states: stepping the learning gain up, the rhythm appears between 500 and 700, as in the main model, and stepping back down it survives to 300.</p>
+    </div>
+
+    <figure class="fig" id="fig-upkeep">
+      <figcaption class="fig-head">
+        <span class="fig-title">The same test under three kinds of limit</span>
+        <span class="fig-sub">Share of networks with a rhythm between 100 and 200 s after the scramble ends. 24 networks with the ceiling and with the brake, and the 19 that had a mature rhythm with the two-sided regulator.</span>
+      </figcaption>
+      <div class="panels three">
+        <div class="panel"><h4>Ceiling at 1.5</h4><p class="psub">The main model.</p><div data-fig="upkeep-ceil"></div></div>
+        <div class="panel"><h4>Brake, no ceiling</h4><p class="psub">Excitability can only be turned down.</p><div data-fig="upkeep-brake"></div></div>
+        <div class="panel"><h4>Two-sided regulator, no ceiling</h4><p class="psub">Excitability is turned down or up.</p><div data-fig="upkeep-two"></div></div>
+      </div>
+      <p class="fig-note" id="upkeep-note"></p>
+    </figure>
+
+    <div class="prose">
+      <h3>The kind of limit decides</h3>
+      <p>The third circuit shows what the test is able to detect. Its regulator works in both directions: it lowers a population’s excitability when the population fluctuates too much and raises it when the population fluctuates too little. This circuit has a rhythm as well, a weaker one, in 19 of 24 networks. But scrambling does nothing to it. After 300 seconds with plastic contacts the contacts have fallen to 0.68, and the rhythm is there all the same, in 19 of 19. Stepping the learning gain up and down traces a single curve.</p>
+      <p>Here the regulator holds the circuit near the onset of the rhythm whatever the contacts do. The rhythm is real, and the learning loop is not what keeps it. So whether a rhythm maintains itself depends on the form of its limit. A brake leaves the loop in charge of whether the rhythm exists. A regulator with a target in both directions takes that job over.</p>
+    </div>
+
+    <figure class="fig" id="fig-gain">
+      <figcaption class="fig-head">
+        <span class="fig-title">Two states under a ceiling or a brake, one under a two-sided regulator</span>
+        <span class="fig-sub">Learning gain stepped from 200 up to 800 and back down, 1,000 s a step, with no burst. Share of 24 networks with a rhythm at the end of each step.</span>
+      </figcaption>
+      <div class="panels three">
+        <div class="panel"><h4>Ceiling at 1.5</h4><div data-fig="gain-ceil"></div></div>
+        <div class="panel"><h4>Brake, no ceiling</h4><div data-fig="gain-brake"></div></div>
+        <div class="panel"><h4>Two-sided regulator, no ceiling</h4><div data-fig="gain-two"></div></div>
+      </div>
+    </figure>
+
+    <div class="prose">
+      <h3>What the brake leaves behind</h3>
+      <p>In the main model every mature circuit looks the same, with all contacts at the ceiling. With the brake the contacts carry a pattern. At the balance, how far a contact has strengthened equals the learning gain times its own learning signal, contact by contact, except for the few contacts at zero. The pattern holds still: 1,400 seconds later it correlates 0.99 with itself, and the same populations are braking.</p>
+      <p>It is not the only pattern available. Grown again on a different noise history, 13 of 24 networks arrive at the same pattern and 5 arrive at a clearly different one, with nearly the same average strength. Those five have more than one self-maintaining state, and their history decides which one they are in. Under the ceiling every history ended in the same state. Under the brake the path leaves a trace in what exists, and what exists is what the next step starts from.</p>
+    </div>
+
+    <figure class="fig" id="fig-patterns">
+      <figcaption class="fig-head">
+        <span class="fig-title">One wiring, two noise histories, two stable patterns</span>
+        <span class="fig-sub">Left: network 6 grown twice with the brake. Right: how closely each network’s pattern of contact strengths matches the same pattern later on, and the pattern it reaches on other noise.</span>
+      </figcaption>
+      <div class="panels">
+        <div class="panel"><h4>The same circuit after two histories</h4><p class="psub">Contacts and braking populations of network 6 at 1,600 s.</p><canvas class="cv" id="brake-two" height="270" role="img" aria-label="Two diagrams of network 6 with the brake, grown on two different noise histories. The strong contacts and the braking populations differ between the two."></canvas></div>
+        <div class="panel"><h4>Stable over time, not unique</h4><p class="psub">Correlation between two patterns of contact strength in one network. One dot per network, black tick at the mean.</p><div data-fig="brake-patterns"></div></div>
+      </div>
+    </figure>
+
+    <div class="prose">
+      <h3>What the brake holds back</h3>
+      <p>The balance exists only while the brake works. Switch the brake off and clear its offsets, and in all 24 circuits a population reaches the top of its range within seconds: 2.3 at the median, 7.3 at most. The contacts then run from 1.88 to 3.27. If the offsets are frozen where they were instead, 13 circuits run away after about a minute and a half and 11 drift back down. The brake had been holding back contacts that the circuit cannot carry without it.</p>
+      <p>The set point of the brake is a chosen number: 0.8 of the fluctuation that a population shows at the old ceiling. A rhythm is present in all 24 networks for set points from 0.4 to 1.0, and in 16 at 1.2, where populations approach the top of their range and the rhythm slows to 10 cycles a second. Inside that window the set point decides how strong the contacts get.</p>
+    </div>
+
+    <figure class="fig" id="fig-brakeoff">
+      <figcaption class="fig-head">
+        <span class="fig-title">The brake hides strength, and its set point decides how much</span>
+        <span class="fig-sub">24 networks with a mature rhythm under the brake.</span>
+      </figcaption>
+      <div class="panels">
+        <div class="panel"><h4>Brake switched off</h4><p class="psub">Seconds until a population reaches the top of its range. One dot per network that got there, black tick at the median, logarithmic axis.</p><div data-fig="brake-off"></div></div>
+        <div class="panel"><h4>The set point sets the contacts</h4><p class="psub">Mean contact strength across networks, with the spread across contacts shaded.</p><div data-fig="brake-setpoint"></div></div>
+      </div>
+    </figure>
+
+    <p class="claim">The result does not need a ceiling. It needs a limit that leaves the loop in charge. A brake does. A regulator that pushes both ways does not.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 11 spread -->
+<section class="sec" id="spread">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">11 · A second step</p><h2>One rhythm makes the next one possible</h2><p class="qtag"><b>Question 3 of 4</b>Has the adjacent possible expanded again?</p></div>
+    <div class="prose">
+      <p>Connect the circuit to a second, weaker patch that cannot acquire a rhythm by itself. Once the first patch is rhythmic, its organized output teaches the second. After 600 seconds the second patch could hold a rhythm of its own in 33 of 34 pairs, tested with the connection cut. A recording of the first patch’s output works just as well. The same recording with each source shifted by its own offset works in 1 of 34. A connected first patch with no rhythm works in none.</p>
+      <p>The second patch then owns its rhythm. It keeps it after the bridge is cut, in 33 of 33. And it maintains it the same way: scramble the timing inside the second patch, and the rhythm is lost in all 33 when its contacts are plastic and in none when they are frozen.</p>
+      <p>This answers the third question, by one step. A rhythm in patch B was not possible before patch A had one: joined to an A without a rhythm, B acquires nothing. Once A’s rhythm exists and lasts, B’s is within reach, and B then holds it without A. One self-maintaining pattern has become ground for another. Whether the step repeats, patch after patch, was not tested. This is a second step into the adjacent possible, and not yet a sequence.</p>
+    </div>
+    <figure class="fig" id="fig-patch">
+      <figcaption class="fig-head">
+        <span class="fig-title">A weaker patch acquires a rhythm only from coordinated input</span>
+        <span class="fig-sub">34 pairs of patches. Patch B starts at strength 0.45 and receives one fixed contact per population from patch A.</span>
+      </figcaption>
+      <div class="panels">
+        <div class="panel"><h4>Does B end up with a rhythm of its own?</h4><p class="psub">Pairs in which B, standing alone afterwards, holds a rhythm.</p><div data-fig="patch-bars"></div></div>
+        <div class="panel"><h4>B’s contacts along the way</h4><p class="psub">Mean strength of B’s own contacts, averaged over the 34 pairs.</p><div data-fig="patch-w"></div></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ================================================================== 12 handle -->
+<section class="sec" id="handle">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">12 · A new coordinate</p><h2>The rhythm becomes a handle on the circuit</h2><p class="qtag"><b>Question 4 of 4</b>Has a new variable become relevant?</p></div>
+    <div class="prose">
+      <p>The fourth question is about description. In Kauffman’s account, what changes when new things come to exist is not only which states occur. It is also which variables are worth tracking. Here the candidate is concrete.</p>
+      <p>As the rhythm matures, the circuit becomes describable by two numbers: the amplitude and phase of its collective oscillation. Early in the history those two numbers say little about how the circuit will respond to a weak pulse. At maturity they predict the response almost as well as the recent history of every population.</p>
+      <p>The same two numbers become a way to steer. A pulse timed by the collective phase triggers a large burst 88% of the time in the mature circuit. A pulse at a random moment does so about 30% of the time. Meanwhile the activity collapses from about six independent dimensions to fewer than two.</p>
+      <p>So the circuit has produced, and by maintaining its rhythm retains, a variable that its earlier description could do without. It does not arrive at one instant. The phase can be used whenever the collective rhythm is above threshold, which is 21% of the time early on and all of the time at maturity.</p>
+    </div>
+    <figure class="fig" id="fig-handle">
+      <figcaption class="fig-head">
+        <span class="fig-title">Two numbers come to stand for the circuit’s recent past</span>
+        <span class="fig-sub">24 networks at five stages of their own learning history, with contacts frozen at each stage and background input on.</span>
+      </figcaption>
+      <div class="panels">
+        <div class="panel"><h4>Predicting the response to a weak pulse</h4><p class="psub">Share of variance explained in networks left out of the fit, for five descriptions of the circuit’s state.</p><div data-fig="handle-r2"></div></div>
+        <div class="panel"><h4>Steering with one pulse</h4><p class="psub">Probability of a large collective burst after one pulse of fixed energy.</p><div data-fig="handle-ctrl"></div></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ================================================================== 13 robustness -->
+<section class="sec" id="robust">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">13 · Robustness</p><h2>Where it holds and where it fails</h2></div>
+    <div class="prose">
+      <p>These checks keep the ceiling and change one other parameter at a time, in 12 held-out networks. The effect counts as present when the rhythm can be induced, is kept by the intact and frozen copies, and is lost by the scrambled copy with plastic contacts.</p>
+    </div>
+    <figure class="fig" id="fig-robust">
+      <figcaption class="fig-head">
+        <span class="fig-title">The effect survives most changes and fails for stated reasons</span>
+        <span class="fig-sub">Each bar is one setting: the share of 12 networks that show the full effect. The underlined value is the one used everywhere else.</span>
+      </figcaption>
+      <div id="robust-table"></div>
+    </figure>
+    <div class="prose">
+      <p>Apart from a limit on the contacts, the one firm requirement is that conduction delays be short compared with the rhythm’s period. With delays tripled, a rhythm still exists when the contacts are placed at the ceiling by hand, but the circuit does not keep it. The learning signal falls to about half of what relaxation removes, and some contacts receive a negative signal. That is a rhythm that is available and does not maintain itself, and it makes the whole effect conditional on a measurable property of the wiring.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 14 back to the idea -->
+<section class="sec" id="back">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">14 · Back to the idea</p><h2>What the circuit says about the adjacent possible</h2></div>
+    <div class="prose">
+      <p>The four questions of <a href="#idea">section 02</a> now have answers, and each answer comes with a condition.</p>
+    </div>
+    <table class="rtable atable">
+      <thead><tr><th>Question</th><th>Answer</th><th>What shows it</th><th>The condition</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1 · Has something new become possible?</th><td class="ans">Yes.</td><td>In the example circuit a rhythm is possible from 380 s and actual at 454 s. It becomes possible in 20 of 24 circuits left alone, and in all 24 after a 30 s shared input.</td><td class="say">The step itself is an ordinary bifurcation: stronger contacts, then a rhythm.</td></tr>
+        <tr><th scope="row">2 · Does it keep its own conditions in place?</th><td class="ans">Yes, conditionally.</td><td>After 300 s of scrambled timing, 0 of 24 circuits can still produce the rhythm with free contacts and 24 of 24 with frozen ones. With a brake in place of the ceiling, 23 of 24 lose it and 24 of 24 keep it.</td><td class="say">It needs a limit that leaves the loop in charge, and conduction delays that are short against the rhythm’s period.</td></tr>
+        <tr><th scope="row">3 · Has the adjacent possible expanded again?</th><td class="ans">Yes, by one step.</td><td>A weaker patch gains a rhythm of its own in 33 of 34 pairs, in 1 of 34 when the first patch’s timing is shifted, and in none when the first patch has no rhythm. It then keeps it alone in 33 of 33.</td><td class="say">One further step. A sequence of steps was not tested.</td></tr>
+        <tr><th scope="row">4 · Has a new variable become relevant?</th><td class="ans">Yes, by degrees.</td><td>Amplitude and phase explain 86% of the response to a pulse at maturity, against 33% early on. A pulse timed by the phase evokes a burst 88% of the time, against about 30% at a random moment.</td><td class="say">The phase can already be used 21% of the time early on, before a rhythm can be held.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="prose">
+      <h3>What the idea gains from the test</h3>
+      <p>The idea says that what exists decides what is possible. These experiments add how one new thing came to count as existing: by maintaining the contacts it depends on. Without that step the rhythm is an event. With it, the rhythm is part of the circuit, and the next step can build on it.</p>
+      <p>The sections on the limit sharpen this twice. A possibility that feeds its own growth with nothing to stop it does not last: without a ceiling the rhythm was gone within a minute. And whatever stops it must leave it in charge of itself. Under a two-sided regulator there is a rhythm, and scrambling it removes nothing, because the regulator and not the rhythm is doing the keeping.</p>
+
+      <h3>Where chance comes in</h3>
+      <p>The design expected chance to decide when a possibility is taken up. In this circuit it decides little. Across noise histories a circuit either always acquires its rhythm or never does, and at nearly the same time. History matters later, and in another way. Under the brake, 5 of 24 circuits settle into different self-maintaining patterns on different noise histories. What exists then depends on the path taken, and what exists is what the next possibility starts from.</p>
+
+      <h3>What a simulation cannot say</h3>
+      <p>Kauffman’s larger claim is that the possibilities of the living world cannot be listed in advance: new functions, and the variables needed to describe them, come into being along with the things that have them. Nothing here bears on that claim. Every state this circuit can reach was fixed when its equations were written. Its rhythm begins at an ordinary bifurcation. And the investigator had named the rhythm before the first run.</p>
+      <p>What changes in the model is narrower. What the circuit can do, and which variables describe it best, are altered by the circuit’s own activity and then held in place by it. The fair name for that is an operational model of enablement and self-maintenance. It is not a simulation of the adjacent possible.</p>
+
+      <h3>What would bring it closer</h3>
+      <p>A sequence of steps where there is now one: a third patch, or the second patch’s rhythm changing what the first can do. And closure in the stricter sense used in theoretical biology, which asks for at least two constraints that depend on each other for their upkeep. Here there is one constraint, the contacts, and one process, the rhythm.</p>
+
+      <h3>Sources for the idea</h3>
+      <ol class="refs">
+        <li>Kauffman SA (2000). <i>Investigations</i>. Oxford University Press. The book that sets out the adjacent possible.</li>
+        <li>Kauffman SA, Roli A (2025). Is the emergence of life and of agency expected? <i>Philosophical Transactions of the Royal Society B</i> 380:20240283. The chemical example: an existing network makes a new molecule reachable, and self-sustaining organization can keep it.</li>
+        <li>Longo G, Montévil M, Kauffman S (2012). No entailing laws, but enablement in the evolution of the biosphere. <i>GECCO Companion</i>, 1379–1392. The argument that the space of biological possibilities cannot be stated in advance.</li>
+        <li>Kauffman SA, Roli A (2021). The world is not a theorem. <i>Entropy</i>. Why a system with a state space fixed beforehand does not capture the adjacent possible.</li>
+        <li>Montévil M, Mossio M (2015). Biological organisation as closure of constraints. <i>Journal of Theoretical Biology</i>. Slow constraints that are maintained by the fast processes they channel.</li>
+      </ol>
+      <p class="fig-note">How the study sits beside formal models of the adjacent possible and of closure is set out in <code>docs/prior_work.md</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 15 readings -->
+<section class="sec" id="readings">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">15 · Why it matters</p><h2>Two ways to read it</h2></div>
+    <div class="prose">
+      <p>The adjacent possible is the frame the study was built in. Two narrower readings concern what such a loop would mean in a brain.</p>
+    </div>
+    <div class="duo">
+      <div>
+        <h3>A rhythm that builds itself</h3>
+        <p>Nothing in the circuit is told to oscillate. Background activity is enough in most wirings, a brief shared input is enough in the rest, and a patch that has the rhythm passes the capacity to a weaker neighbour, which then keeps it alone.</p>
+        <p>A developing network could use rhythms this way, as scaffolding that raises and then holds up its own support. The model also says what to expect of it. Whether and when a circuit gets there is set by the wiring it happens to have, and hardly at all by the luck of its noise.</p>
+        <p>What the scaffolding leaves behind depends on what limits it. Under a brake every contact settles at a strength set by its own share of the coordination, and some circuits can settle into more than one such pattern. In those, history decides which.</p>
+      </div>
+      <div>
+        <h3>A rhythm that will not stop</h3>
+        <p>The loop cannot tell a useful rhythm from a harmful one. Once established, a self-maintaining rhythm repairs damage to its own support, survives the loss of most of its contacts and outlasts desynchronization that is too brief or too intermittent.</p>
+        <p>That is one concrete picture of an oscillopathy: a rhythm that sustains itself beyond what is good for the network, and that does not break even when the network is pushed to stop it, because it rebuilds whatever is taken away. In the model, ending it takes sustained loss of coordination for longer than the synapses remember.</p>
+        <p>The limit adds two cautions. A network that regulates its average firing rate does not see such a rhythm at all, because the rhythm changes timing and leaves the rate alone. And a rhythm held in check by a brake sits on contacts that have grown stronger than the circuit can carry: take the brake away and populations reach the top of their range within seconds.</p>
+      </div>
+    </div>
+    <div class="prose" style="margin-top:2rem">
+      <p>These are readings of a model. The nearest clinical ideas are desynchronizing stimulation designed to make a network unlearn pathological synchrony, and secondary epileptic foci that become independent of the activity that created them. The model shows that the logic holds together in a minimal circuit. It does not show that any rhythm in a brain works this way. It also shows that the answer turns on what limits the loop: where a two-sided regulator holds a circuit near the onset of its rhythm, scrambling the timing removes nothing for good.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 16 scope -->
+<section class="sec" id="scope">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">16 · Scope</p><h2>What is known, what is new, what this does not show</h2></div>
+    <div class="cols3">
+      <div>
+        <h3>Known</h3>
+        <p>The ingredients are established. Delayed recurrent excitation produces rhythms through a Hopf bifurcation. Hebbian plasticity is sensitive to the relative timing of activity. Synchrony and plasticity can stabilize each other, and in models, desynchronizing input can make a network unlearn a synchronized state. Hebbian growth needs a limit to be stable, and homeostasis that is slower than the plasticity it opposes gives runaway and oscillation. A regulator that parks a circuit at the edge of oscillation, whatever its weights do, has been described as well.</p>
+      </div>
+      <div>
+        <h3>Apparently new</h3>
+        <p>The set of tests applied to one circuit: a counterfactual that removes coordination while matching each population’s own statistics, a frozen-synapse control, an assay of the contacts in a fresh copy of the circuit, rescue from both the structural and the timing side, and a second patch. A literature sweep did not find this combination. Nor did it find a neural-circuit model worked through as a concrete instance of the adjacent possible: the formal models it found are combinatorial. A sweep cannot prove absence.</p>
+      </div>
+      <div>
+        <h3>Not shown</h3>
+        <ul>
+          <li>It is a rate model of eight populations. The spikes are a rendering.</li>
+          <li>In the main model the strong state is held by an imposed ceiling on contact strength. Sections 04 to 08 and 11 to 13 all use it.</li>
+          <li>The brake is one mechanism, with a chosen set point. Only the central tests were repeated with it: upkeep, repair, the two states and unaided acquisition. The shams, the rescues, the lesions, the second patch and the collective coordinate were not.</li>
+          <li>The alternative self-maintaining states were found by changing the noise history. They have not been mapped, and nothing was designed to switch a circuit between them.</li>
+          <li>The learning gain was tuned so that the starting circuit sits near the edge of acquiring the rhythm.</li>
+          <li>The scramble is idealized. It replaces a population’s whole input, which no experiment can do.</li>
+          <li>The shams match the energy of the scramble’s disturbance. They do not match its local statistics.</li>
+          <li>The main runs use one noise history per network.</li>
+          <li>The bridge to the second patch does not learn.</li>
+          <li>Every state the system can reach was in its equations from the start. This is an operational model of a rhythm maintaining its own conditions. It is not a model of open-ended novelty (<a href="#back">section 14</a>).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="prose" style="margin-top:2.4rem">
+      <h3>Closest prior work</h3>
+      <ol class="refs">
+        <li>Wakhloo AJ, Clark DG, Abbott LF (2026). Associative synaptic plasticity creates dynamic persistent activity. <i>PNAS</i>. A rate network with Hebbian plasticity keeps oscillating long after an oscillatory input ends.</li>
+        <li>Tass PA, Majtanik M (2006). Long-term anti-kindling effects of desynchronizing brain stimulation: a theoretical study. <i>Biological Cybernetics</i> 94:58–66. Synchrony learned and unlearned by stimulation in plastic oscillator networks.</li>
+        <li>Zeitler M, Tass PA (2018). Computationally developed sham stimulation protocol for multichannel desynchronizing stimulation. <i>Frontiers in Physiology</i> 9:512. Stimulation protocols that differ in timing across sites, with similar basic parameters.</li>
+        <li>Köksal-Ersöz E, Benquet P, Wendling F (2024). Expansion of epileptogenic networks via neuroplasticity in neural mass models. <i>PLoS Computational Biology</i> 20:e1012666. A second region turned into an independent generator by the first.</li>
+        <li>Khalilov I, Holmes GL, Ben-Ari Y (2003). In vitro formation of a secondary epileptogenic mirror focus by interhippocampal propagation of seizures. <i>Nature Neuroscience</i> 6:1079–1085.</li>
+        <li>Zenke F, Hennequin G, Gerstner W (2013). Synaptic plasticity in neural networks needs homeostasis with a fast rate detector. <i>PLoS Computational Biology</i> 9:e1003330. Why Hebbian growth runs away when the homeostasis opposing it is slow.</li>
+        <li>Bienenstock E, Lehmann D (1998). Regulated criticality in the brain? <i>Advances in Complex Systems</i> 1:361–384. A covariance rule that parks a circuit at the edge of its oscillatory region, which is the outcome of the two-sided regulator here.</li>
+      </ol>
+      <p class="fig-note">The full comparison, with 43 references and what each one did and did not test, is in <code>docs/prior_work.md</code> in the repository.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 17 reproduce -->
+<section class="sec" id="reproduce">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">17 · Reproduce</p><h2>Everything here can be rerun</h2></div>
+    <div class="prose">
+      <p>The simulation, the eight experiments and their figures live in the repository. The whole set runs in about an hour on a laptop. Every choice the design note left open is logged with its reason in <code>DECISIONS.md</code>.</p>
+<pre class="cmd">python -m pytest -q tests
+python experiments/exp01_birth.py test
+python experiments/exp02_counterfactual.py test
+python experiments/exp03_renewal.py all
+# ... exp04 to exp07, then the figure scripts
+python dev/dev03_no_ceiling.py            # section 09
+python experiments/exp08_brake.py test    # section 10
+
+# this page: data, model check, film
+python explainer/build/export_data.py
+python explainer/build/check_model.py
+node explainer/build/render_video.mjs</pre>
+      <p>The charts on this page are drawn from the stored results of those runs. The film is rendered from the same data. The live model is a JavaScript port of the simulation kernel that is checked against the Python code step by step.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Spikes to rhythms.</b> A simulation of a small cortical circuit in which an emergent collective rhythm helps preserve the synapses that make it possible, built as a test case for the adjacent possible.</p>
+    <p>All results are from a rate model with stated limits. Nothing on this page is a clinical claim.</p>
+    <p>By <a href="https://www.anirudhwodeyar.com/">Anirudh Wodeyar</a>, 2026.</p>
+  </div>
+</footer>
+
+<script src="data/networks.js"></script>
+<script src="data/birth.js"></script>
+<script src="data/windows.js"></script>
+<script src="data/example.js"></script>
+<script src="data/cf.js"></script>
+<script src="data/limits.js"></script>
+<script src="data/bif.js"></script>
+<script src="data/patchB.js"></script>
+<script src="data/collective.js"></script>
+<script src="data/robust.js"></script>
+<script src="data/hold.js"></script>
+<script src="data/brake.js"></script>
+<script src="js/util.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/model.js"></script>
+<script src="js/captions.js"></script>
+<script src="js/figures.js"></script>
+<script src="js/lab.js"></script>
+</body>
+</html>
