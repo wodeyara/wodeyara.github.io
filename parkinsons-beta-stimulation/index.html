@@ -1,0 +1,1750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parkinson's beta stimulation</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='13' fill='%231c2733'/><path d='M33 8V56' stroke='%23ee7443' stroke-width='5' stroke-linecap='round'/><path d='M5 32Q8.500 4 12 32T19 32T26 32T33 32Q35.500 22 38 32T43 32T48 32T53 32H59' fill='none' stroke='white' stroke-width='4.500' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<meta name="description" content="Three models of subthalamic beta, based on published work, run in the browser; stimulate them with single pulses, phase-timed pulses, continuous or adaptive deep brain stimulation and see what happens to the beta.">
+<style>
+:root {
+  --bg: #ffffff; --ink: #1f1f1e; --muted: #5d5c56; --faint: #9b9a92; --grid: #e9e8e2; --panel: #f7f7f4;
+  --border: #dddcd5; --truth: #7d7c75; --trk: #2a78d6; --stim: #eb6834; --ok: #008300; --bad: #e34948;
+  --trk-soft: rgba(42, 120, 214, 0.18); --stim-soft: rgba(235, 104, 52, 0.22);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141413; --ink: #ebeae4; --muted: #b3b2aa; --faint: #7a7972; --grid: #2a2a27; --panel: #1c1c1a;
+    --border: #3a3a35; --truth: #a6a49c; --trk: #5d9eec; --stim: #ee7443; --ok: #3cb43c; --bad: #f36563;
+    --trk-soft: rgba(93, 158, 236, 0.25); --stim-soft: rgba(238, 116, 67, 0.28);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141413; --ink: #ebeae4; --muted: #b3b2aa; --faint: #7a7972; --grid: #2a2a27; --panel: #1c1c1a;
+  --border: #3a3a35; --truth: #a6a49c; --trk: #5d9eec; --stim: #ee7443; --ok: #3cb43c; --bad: #f36563;
+  --trk-soft: rgba(93, 158, 236, 0.25); --stim-soft: rgba(238, 116, 67, 0.28);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-block: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: 20px; font-weight: 600; margin: 4px 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; text-transform: none; color: var(--ink); }
+p { margin: 0 0 8px; }
+.lede { color: var(--muted); max-width: 900px; }
+.small { font-size: 12.5px; color: var(--muted); }
+.def { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+.def b { color: var(--ink); font-weight: 600; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 0; border-bottom: 1px solid var(--border); margin: 0 0 8px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { padding: 5px 12px; cursor: pointer; user-select: none; color: var(--muted); }
+.seg label ~ label { border-left: 1px solid var(--border); }
+.seg input:checked + label { background: var(--ink); color: var(--bg); }
+.seg input:focus-visible + label { outline: 2px solid var(--trk); outline-offset: -2px; }
+button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 11px; cursor: pointer; }
+button:hover { border-color: var(--faint); }
+button:focus-visible, select:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--trk); outline-offset: 1px; }
+button.primary { background: var(--stim); border-color: var(--stim); color: #fff; font-weight: 600; }
+button:disabled { opacity: 0.45; cursor: default; }
+select, input[type=number], input.num { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; }
+input[type=number], input.num { width: 5.5em; }
+input[type=range] { width: 100%; accent-color: var(--ink); margin: 2px 0; }
+.status { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.status b { color: var(--ink); font-weight: 600; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+@media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } .status { margin-left: 0; width: 100%; } }
+.fig { margin: 0 0 14px; }
+.fig .cap { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); margin: 0 0 4px; }
+.key { display: inline-flex; align-items: center; gap: 5px; }
+.sw { flex: none; display: inline-block; width: 14px; height: 0; border-top: 2px solid; }
+.sw.dot { width: 8px; height: 8px; border: 0; border-radius: 50%; }
+#lfp { height: 250px; } #env { height: 190px; } #spec { height: 170px; }
+@media (max-width: 600px) { #lfp { height: 220px; } #env { height: 170px; } }
+canvas { display: block; width: 100%; }
+#dial { touch-action: none; cursor: pointer; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.trio canvas { aspect-ratio: 1 / 1; }
+@media (max-width: 760px) { /* two in a row; the bursts and the effect by phase over the full width */
+  .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); } .trio .fig:nth-child(2), .trio .fig:nth-child(4) { grid-column: 1 / -1; }
+  .trio .fig:nth-child(2) canvas, .trio .fig:nth-child(4) canvas { aspect-ratio: 8 / 5; } }
+@media (max-width: 330px) { .trio { grid-template-columns: minmax(0, 1fr); } }
+.result { padding: 8px 10px; border-left: 3px solid var(--border); background: var(--panel); margin: 2px 0 14px; min-height: 2.6em; font-variant-numeric: tabular-nums; }
+.result.ok { border-left-color: var(--ok); } .result.bad { border-left-color: var(--bad); } .result.wait { border-left-color: var(--stim); }
+.panel { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin: 0 0 12px; background: var(--bg); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; }
+.row label { color: var(--ink); }
+.lab { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-top: 6px; }
+.lab output { font-variant-numeric: tabular-nums; color: var(--ink); }
+.ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--faint); margin: 0 2px; font-variant-numeric: tabular-nums; }
+.msg { min-height: 1.4em; font-size: 12.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); }
+th { font-weight: 600; color: var(--muted); background: var(--panel); position: sticky; top: 0; }
+td:nth-child(-n+2), th:nth-child(-n+2) { text-align: left; }
+td:nth-child(2) { white-space: normal; min-width: 150px; }
+tbody tr:last-child td { border-bottom: 0; }
+kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
+footer { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--border); }
+.headline { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+.guidelink { color: var(--trk); font-size: 13px; white-space: nowrap; }
+.stim { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); padding: 10px 12px; margin: 10px 0 0; }
+.stimrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+button.big { font-size: 15px; padding: 9px 16px; }
+button.primary kbd { border-color: rgba(255, 255, 255, 0.65); color: #fff; margin-left: 6px; }
+.modes { display: flex; flex-wrap: wrap; gap: 6px; }
+.modes input { position: absolute; opacity: 0; pointer-events: none; }
+.modes label { display: flex; align-items: center; padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--muted); cursor: pointer; user-select: none; }
+.modes label:hover { border-color: var(--faint); }
+.modes input:checked + label { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.modes input:focus-visible + label { outline: 2px solid var(--trk); outline-offset: 1px; }
+#go { min-width: 13.5em; }
+.knob { flex: 1 1 150px; min-width: 0; max-width: 260px; }
+.knob .lab { margin-top: 0; }
+button.off { background: var(--bg); border-color: var(--ink); color: var(--ink); }
+button.primary.off kbd { border-color: var(--border); color: var(--muted); }
+.fig .cap b { color: var(--ink); font-weight: 600; }
+.panel .cap { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); margin: 0 0 4px; }
+.sw.dash { border-top-style: dashed; border-color: var(--ink); }
+.sw.dia { width: 7px; height: 7px; border: 1.5px solid var(--ink); transform: rotate(45deg); }
+.hero { margin: 0 0 8px; color: var(--muted); }
+.hero span:first-child { font-size: 34px; line-height: 1.1; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; }
+.stats { display: grid; grid-template-columns: 1fr max-content; gap: 3px 12px; margin: 0; font-size: 13px; }
+.stats dt { color: var(--muted); } .stats dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.compare { margin: 8px 0 14px; }
+.compare > .def { margin: 0 0 6px; max-width: 900px; }
+.refs { padding-left: 1.2em; margin: 0; } .refs li { margin-bottom: 3px; }
+#preset { flex: 0 1 270px; min-width: 0; } #clock { min-width: 0; max-width: calc(100vw - 110px); } .bar > .row { min-width: 0; max-width: 100%; }
+.nowrap { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.stim .msg { margin: 0; }
+#preset { max-width: min(100%, 270px); }
+#presetText { min-height: 1.4em; margin: 0 0 8px; }
+.guide { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border); scroll-margin-top: 8px; }
+.guide > h2 { font-size: 17px; margin-bottom: 12px; }
+.guide h3 { font-size: 13.5px; font-weight: 600; margin: 0 0 6px; }
+.guide p + h3 { margin-top: 14px; }
+.gcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 18px 28px; }
+.gcols > div { min-width: 0; }
+.flow { columns: 3 290px; column-gap: 28px; }
+.flow > div { margin-bottom: 16px; }
+.flow h3, .flow dt { break-after: avoid; } .flow dd, .flow p, .flow li { break-inside: avoid; }
+.guide p, .guide li, .guide dd { color: var(--muted); }
+.guide b, .guide dt { color: var(--ink); font-weight: 600; }
+.guide dl { margin: 0; }
+.guide dt { margin-top: 7px; }
+.guide dd { margin: 0; }
+.guide ol { margin: 0; padding-left: 1.3em; }
+.guide li { margin-bottom: 4px; }
+.guide a { color: var(--trk); }
+.eqs { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border); scroll-margin-top: 8px; }
+.eqs > h3 { font-size: 15px; }
+.eqs > p { max-width: 900px; }
+.eqs .gcols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); margin-top: 12px; }
+.eqs h4 { font-size: 13.5px; font-weight: 600; margin: 0 0 6px; }
+.eq { display: grid; grid-template-columns: max-content max-content; column-gap: 0.35em; row-gap: 3px; align-items: baseline;
+      margin: 8px 0 10px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      font: 16px/1.5 "STIX Two Text", "Cambria", "Iowan Old Style", Georgia, "Times New Roman", serif; color: var(--ink);
+      white-space: nowrap; overflow-x: auto; }
+.eq > :nth-child(odd) { text-align: right; }
+.eq .sp { padding-top: 9px; }
+.eq .cond { color: var(--muted); font-size: 14px; margin-left: 1.2em; font-style: normal; }
+.eq sub, .eq sup, .eqs p sub, .eqs p sup { font-size: 0.7em; line-height: 0; font-style: normal; }
+.eq .u, .eqs i.u { color: var(--stim); font-weight: 700; }
+.eqs p i { font-family: "STIX Two Text", "Cambria", "Iowan Old Style", Georgia, "Times New Roman", serif; font-size: 1.08em; color: var(--ink); }
+i.dot { position: relative; display: inline-block; font-style: italic; }
+i.dot::after { content: ""; position: absolute; top: 0.2em; left: 50%; width: 0.15em; height: 0.15em; border-radius: 50%; background: currentColor; }
+i.dot::after { margin-left: -0.02em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (pointer: coarse) {
+  button, select, input[type=number], input.num { min-height: 40px; }
+  .seg label { display: inline-flex; align-items: center; min-height: 40px; }
+  input[type=range] { height: 30px; }
+}
+[hidden] { display: none !important; }
+.fab { display: none; }
+@media (max-width: 600px) {
+  /* phones: the traces come first and the floating button stimulates; the settings follow */
+  .wrap { display: flex; flex-direction: column; padding-bottom: 84px; }
+  .layout, .layout > main { display: contents; }
+  #figLfp { order: 1; } .result { order: 2; } main > .fig:not(#figLfp) { order: 3; }
+  .stim { order: 4; margin-top: 0; } .bar { order: 5; margin-top: 10px; } #presetText { order: 6; }
+  .trio { order: 7; } aside { order: 8; } .compare { order: 9; } .guide { order: 10; } footer { order: 11; }
+  #go { display: none; } .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .modes label { width: 100%; height: 100%; }
+  .eq { font-size: 15px; padding: 10px 8px; }
+  .fab { display: block; position: fixed; z-index: 5; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+         font-size: 16px; padding: 12px 22px; border-radius: 26px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="headline">
+    <h1>Parkinson's beta stimulation</h1>
+    <a class="guidelink" href="#guide">New here? Read the guide ↓</a>
+  </div>
+  <p class="lede">A model of the subthalamic nucleus (STN) is running below. It produces beta, the 13–30 Hz rhythm that is too strong in Parkinson's disease. Stimulate it with single pulses, with pulses timed to the wave, or with continuous or adaptive deep brain stimulation (DBS), and compare its beta with the same run left alone. This is a simulation for research, not a clinical tool.</p>
+</header>
+
+<section class="stim" aria-label="Stimulation">
+  <div class="modes" role="radiogroup" aria-label="Kind of stimulation">
+    <span><input type="radio" name="mode" id="d-single" value="single"><label for="d-single">Single pulses</label></span>
+    <span><input type="radio" name="mode" id="d-timed" value="timed"><label for="d-timed">Phase-timed pulses</label></span>
+    <span><input type="radio" name="mode" id="d-continuous" value="continuous" checked><label for="d-continuous">Continuous DBS</label></span>
+    <span><input type="radio" name="mode" id="d-one" value="one"><label for="d-one">Adaptive DBS, one threshold</label></span>
+    <span><input type="radio" name="mode" id="d-two" value="two"><label for="d-two">Adaptive DBS, two thresholds</label></span>
+  </div>
+  <div class="stimrow">
+    <button class="primary big" id="go"></button>
+    <div class="knob" data-for="single timed continuous">
+      <div class="lab"><label for="amp">Current</label><output id="ampOut" for="amp"></output></div>
+      <input type="range" id="amp" min="0" max="5" step="0.1">
+    </div>
+    <div class="knob" data-for="one two">
+      <div class="lab"><label for="lower">Lower limit</label><output id="lowerOut" for="lower"></output></div>
+      <input type="range" id="lower" min="0" max="5" step="0.1">
+    </div>
+    <div class="knob" data-for="one two">
+      <div class="lab"><label for="upper">Upper limit</label><output id="upperOut" for="upper"></output></div>
+      <input type="range" id="upper" min="0" max="5" step="0.1">
+    </div>
+    <div class="knob" data-for="continuous one two">
+      <div class="lab"><label for="freq">Frequency</label><output id="freqOut" for="freq"></output></div>
+      <input type="range" id="freq" min="5" max="185" step="5">
+    </div>
+    <span class="nowrap"><label for="pw">Pulse width</label><select id="pw"><option value="30">30 µs</option><option value="60">60 µs</option><option value="90">90 µs</option><option value="120">120 µs</option></select></span>
+  </div>
+  <div class="stimrow" data-for="timed">
+    <div class="seg" role="radiogroup" aria-label="Timing of the pulses">
+      <input type="radio" name="when" id="w-phase" value="phase" checked><label for="w-phase">One pulse per wave, at the target phase</label>
+      <input type="radio" name="when" id="w-random" value="random"><label for="w-random" title="Control: as many pulses, each delayed by a random part of a wave">Same number, at random times</label>
+    </div>
+    <span class="nowrap"><label for="target">target phase</label><input type="number" id="target" min="0" max="359" step="5"><span>°</span></span>
+  </div>
+  <div class="stimrow" data-for="one two">
+    <span class="nowrap" data-for="one"><label for="thr">Threshold</label><input type="text" inputmode="decimal" class="num" id="thr" autocomplete="off"><span>µV</span></span>
+    <span class="nowrap" data-for="two"><label for="hi">Upper threshold</label><input type="text" inputmode="decimal" class="num" id="hi" autocomplete="off"><span>µV</span></span>
+    <span class="nowrap" data-for="two"><label for="lo">Lower threshold</label><input type="text" inputmode="decimal" class="num" id="lo" autocomplete="off"><span>µV</span></span>
+    <button id="measure" title="Set the thresholds from the average beta at fixed currents, off medication, as in the ADAPT-PD trial">Use measured</button>
+    <span class="nowrap" data-for="two"><label for="clock">Ramps</label><select id="clock"><option value="20">20 times faster (7.5 s up, 15 s down)</option><option value="1">as in patients (2.5 min up, 5 min down)</option></select></span>
+  </div>
+  <p class="msg" id="modeMsg"></p>
+</section>
+
+<button class="primary fab" id="fab"></button>
+
+<div class="bar" role="group" aria-label="Model and run controls">
+  <div class="seg" role="radiogroup" aria-label="Model">
+    <input type="radio" name="model" id="m-loop" value="loop" checked><label for="m-loop" title="Firing-rate model of the STN, the GPe and the motor cortex (Pavlides et al. 2015)">STN–GPe loop</label>
+    <input type="radio" name="model" id="m-osc" value="osc"><label for="m-osc" title="600 STN units that pull each other into step (Weerasinghe et al. 2019, 2021)">Coupled oscillators</label>
+    <input type="radio" name="model" id="m-net" value="net"><label for="m-net" title="1,000 STN and 2,000 GPe spiking cells (Kumar et al. 2011)">Spiking network</label>
+  </div>
+  <div class="row" style="margin:0">
+    <label for="preset">Example</label>
+    <select id="preset"><option value="">Choose a worked example…</option></select>
+  </div>
+  <div class="row" style="margin:0">
+    <button id="pause" aria-pressed="false">Pause</button>
+    <button id="step" title="Pause, then advance the model by 5 ms per press">Step 5 ms</button>
+    <button id="reset" title="Start the run again from the beginning. The random input is the same every time, so the unstimulated beta is too">Restart</button>
+    <label for="speed">Speed</label>
+    <select id="speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1× (real time)</option><option value="2">2×</option><option value="4">4×</option><option value="10">10×</option><option value="20">20×</option></select>
+  </div>
+  <div class="status" id="status"></div>
+</div>
+<p class="small" id="presetText"></p>
+
+<div class="layout">
+<main>
+  <div class="fig" id="figLfp">
+    <div class="cap">
+      <b>Last 1.5 s</b>
+      <span class="key"><span class="sw" style="border-color:var(--ink)"></span>LFP, as an electrode in the STN records it</span>
+      <span class="key"><span class="sw" style="border-color:var(--trk)"></span>beta in the model, stimulated</span>
+      <span class="key"><span class="sw" style="border-color:var(--truth)"></span>the same run left alone</span>
+      <span class="key"><span class="sw" style="border-color:var(--stim)"></span><span id="stimKey"></span></span>
+    </div>
+    <canvas id="lfp" role="img" aria-label="Scrolling recording, last 1.5 seconds: LFP, beta in the model with and without stimulation, and the stimulation"></canvas>
+  </div>
+  <div class="result" id="result"></div>
+  <div class="fig">
+    <div class="cap">
+      <b id="envTitle"></b>
+      <span class="key"><span class="sw" style="border-color:var(--trk)"></span>size of beta, from the tracker</span>
+      <span class="key"><span class="sw" style="border-color:var(--truth)"></span>the same run left alone</span>
+      <span class="key" data-for="one two"><span class="sw dash"></span><span id="thrKey"></span></span>
+      <span class="key"><span class="sw" style="border-color:var(--stim)"></span><span id="envKey"></span></span>
+    </div>
+    <canvas id="env" role="img" aria-label="Size of beta over a longer time, with the thresholds and the current"></canvas>
+  </div>
+
+  <div class="trio">
+    <div class="fig" data-for="single timed">
+      <div class="cap"><span class="key"><span class="sw" style="border-color:var(--trk)"></span>tracked phase ± SD</span><span class="key" data-for="timed"><span class="sw" style="border-color:var(--stim)"></span>target</span><span class="key"><span class="sw dot" style="background:var(--stim)"></span>phase your pulses hit</span></div>
+      <canvas id="dial"></canvas>
+      <p class="def"><b>Phase</b>: position within the current beta wave, 0° at its peak and 180° at its trough. The tracker estimates it from the LFP as a device would. <span data-for="timed">Click or drag the dial to set the target.</span></p>
+    </div>
+    <div class="fig" data-for="continuous one two">
+      <div class="cap"><span class="key"><span class="sw" style="border-color:var(--trk)"></span>stimulated</span><span class="key"><span class="sw" style="border-color:var(--truth)"></span>left alone</span></div>
+      <canvas id="bursts" role="img" aria-label="Beta bursts per minute by duration, with and without stimulation"></canvas>
+      <p class="def"><b>Beta bursts</b> per minute, by how long they last. A burst is a stretch of at least 0.1 s in which beta is above the 75th percentile of the unstimulated, unmedicated model.</p>
+    </div>
+    <div class="fig">
+      <div class="cap" id="modelCap"></div>
+      <canvas id="model" role="img"></canvas>
+      <p class="def" id="modelDef"></p>
+    </div>
+    <div class="fig" data-for="single timed">
+      <div class="cap" id="phaseCap"></div>
+      <canvas id="phase" role="img" aria-label="Effect of pulses by the phase they hit"></canvas>
+      <p class="def" id="phaseDef"></p>
+    </div>
+    <div class="fig" data-for="continuous one two">
+      <div class="cap"><span class="key"><span class="sw" style="border-color:var(--ink)"></span>continuous DBS, 0–4 mA</span><span class="key"><span class="sw dia"></span>adaptive</span><span class="key"><svg width="11" height="10" aria-hidden="true"><path d="M5.5 1L10 9H1Z" fill="none" stroke="var(--ink)" stroke-width="1.5"/></svg>timed pulses</span><span class="key"><span class="sw dot" style="background:var(--stim)"></span>your run</span></div>
+      <canvas id="trade" role="img" aria-label="Beta left against energy used"></canvas>
+      <p class="def"><b>Beta left against energy.</b> Below the line: less beta than continuous DBS leaves for the same energy. Energy is relative to continuous DBS at 3 mA, 130 Hz and 60 µs. Line and open marks were recorded off medication.</p>
+    </div>
+  </div>
+
+  <section class="compare" aria-labelledby="cmpH">
+    <h2 id="cmpH">Compare the modes</h2>
+    <p class="def" id="cmpText"></p>
+    <div class="row"><button id="cmp">Run with my settings</button><button id="cmpBack" hidden>Show the recorded results</button><span class="small" id="cmpMsg" aria-live="polite"></span></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Mode</th><th>Settings</th><th>Beta left</th><th>Bursts over 0.4 s, per min</th><th>Mean current</th><th>Energy</th></tr></thead>
+        <tbody id="cmpRows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<aside aria-label="Results and settings">
+  <section class="panel">
+    <h2>Effect so far</h2>
+    <p class="hero"><span id="heroNum"></span> <span id="heroText"></span></p>
+    <dl class="stats" id="stats"></dl>
+  </section>
+  <section class="panel">
+    <h2>Spectrum of the LFP</h2>
+    <div class="cap"><span class="key"><span class="sw" style="border-color:var(--trk)"></span>stimulated</span><span class="key" data-for="timed continuous one two"><span class="sw" style="border-color:var(--truth)"></span>left alone</span></div>
+    <canvas id="spec" role="img" aria-label="Power spectrum of the LFP, last 10 seconds, with and without stimulation"></canvas>
+  </section>
+  <section class="panel">
+    <h2>Medication</h2>
+    <div class="lab"><label for="med">Dopaminergic medication</label><output id="medOut" for="med"></output></div>
+    <input type="range" id="med" min="0" max="100" step="5">
+    <div class="ticks"><span>off</span><span>on</span></div>
+    <div class="row"><button id="wear">Let a dose wear off</button></div>
+    <p class="small" id="medText"></p>
+  </section>
+</aside>
+</div>
+
+<section class="guide" id="guide" aria-labelledby="guideH">
+  <h2 id="guideH">Guide</h2>
+  <div class="flow">
+    <div>
+      <h3>What this page is</h3>
+      <p>In Parkinson's disease, cells of the subthalamic nucleus (STN) tend to fire in step, 13 to 30 times a second. An electrode in the STN records this as a beta rhythm. Levodopa and deep brain stimulation (DBS) both lower it, and adaptive stimulators use its size as their signal. The models on this page produce such a rhythm, so you can stimulate them and see what each kind of stimulation does to it.</p>
+      <p>The <b>STN–GPe loop</b> (Pavlides et al. 2015), which the page starts on, describes the average firing of four groups of cells: the STN, the external globus pallidus (GPe) and two in the motor cortex. The <b>Coupled oscillators</b> (after Weerasinghe et al. 2019, 2021) are 600 STN units that each cycle at their own pace and pull each other into step. The <b>Spiking network</b> (Kumar et al. 2011) simulates 3,000 nerve cells of the STN and the GPe, spike by spike. Their <a href="#equations">equations</a> are at the end of this guide.</p>
+      <h3>Try this first</h3>
+      <ol>
+        <li>Watch the second lane of the top figure. Beta swells and fades by itself, in bursts.</li>
+        <li>Press <kbd>Space</kbd>. Continuous DBS comes on: 130 pulses a second at 3 mA. Blue is now the stimulated model. Grey is the same run, with the same random input, left alone. After half a minute <b>Effect so far</b> settles near 56% of beta left.</li>
+        <li>Drag <b>Frequency</b> down to 20 Hz. Most of the beta comes back (about 87% is left): the same current does little at a low rate.</li>
+        <li>Choose <b>Adaptive DBS, one threshold</b>. In the second figure, the current now goes up and down with beta.</li>
+        <li>In the <b>Example</b> menu choose “Oscillators: pulses timed to lower beta”, then “Oscillators: pulses timed to raise it”. Give each about 15 s. The pulses are the same; only the moment they arrive differs.</li>
+        <li>Choose “Oscillators: two thresholds while a dose wears off” and watch the current climb as the medication fades.</li>
+      </ol>
+    </div>
+
+    <div>
+      <h3>Stimulation (top box)</h3>
+      <dl>
+        <dt>Single pulses</dt><dd>One pulse each time you press the button or <kbd>Space</kbd>. The page compares the beta of the next 100 ms with a copy of the model that starts from the same state and does not get the pulse.</dd>
+        <dt>Phase-timed pulses</dt><dd>One pulse per beta wave, when the tracked phase passes the target. Waves in which the tracker is unsure of the phase (SD of 40° or more) are skipped. <b>At random times</b> is the control: as many pulses, each delayed by a random part of a wave.</dd>
+        <dt>Continuous DBS</dt><dd>Pulses at a fixed rate and current, as most stimulators work today.</dd>
+        <dt>Adaptive DBS, one threshold</dt><dd>The current ramps to its upper limit when beta has been above the threshold for 0.2 s, and back to its lower limit when beta has been below it for as long. Each ramp takes 0.25 s. This follows single bursts of beta.</dd>
+        <dt>Adaptive DBS, two thresholds</dt><dd>The current rises slowly while beta is above the upper threshold, falls slowly while it is below the lower one, and holds in between. This follows changes over minutes, such as a dose wearing off. In patients the full range takes 2.5 minutes up and 5 minutes down; the page runs these ramps 20 times faster unless you change <b>Ramps</b>.</dd>
+        <dt>Thresholds</dt><dd>Both adaptive modes follow the ADAPT-PD trial (Stanslaski et al. 2024; Bronte-Stewart et al. 2025), and so does the way the thresholds are set: from the average beta at fixed currents, off medication. When you change the limits, the frequency or the pulse width, the page measures them again in the background. You can also type your own.</dd>
+        <dt>Current, frequency, pulse width</dt><dd>A wider pulse does more at the same current. How much more follows the strength–duration curve measured for rigidity (chronaxie 225 µs, Reich et al. 2015).</dd>
+      </dl>
+    </div>
+
+    <div>
+      <h3>Running the model</h3>
+      <dl>
+        <dt>STN–GPe loop / Coupled oscillators / Spiking network</dt><dd>Switches the model. All three are scaled to the same average beta, 2 µV, off medication.</dd>
+        <dt>Example</dt><dd>Worked cases, with what to expect.</dd>
+        <dt>Pause, Step 5 ms, Restart</dt><dd>Restart begins the run again with the same random input, so that you can try another setting on the same stretch of beta.</dd>
+        <dt>Speed</dt><dd>Single pulses start at a quarter of real time, timed pulses at half, continuous and one-threshold DBS at real time, and two-threshold DBS at four times real time. All times quoted on the page are model time. The spiking network is heavy to compute; if your device cannot keep up, the status line says how fast it runs.</dd>
+        <dt>Medication</dt><dd>Moves the model from the state off medication (left) to one on medication (right), in which about a fifth of the beta power remains. <b>Let a dose wear off</b> moves it back slowly.</dd>
+        <dt>Compare the modes</dt><dd>Runs every mode on the same three stretches of beta, in the background.</dd>
+      </dl>
+      <h3 style="margin-top:14px">Reading the displays</h3>
+      <dl>
+        <dt>Last 1.5 s</dt><dd>Top: the LFP with its noise. Middle: beta in the model without the noise, which only a simulation can show. Bottom: the pulses, or the current of DBS.</dd>
+        <dt>Second figure</dt><dd>The size of beta as the tracker estimates it from the LFP. This is what the adaptive modes act on.</dd>
+        <dt>Middle panel</dt><dd>The inside of the model: the firing of STN and GPe plotted against each other, the 600 units on their circle, or the spikes of 250 of the 3,000 cells.</dd>
+        <dt>Beta left</dt><dd>The 13–30 Hz power of the model's beta, divided by that of the run left alone, since you last changed a setting. It needs some seconds to settle, because beta varies.</dd>
+      </dl>
+    </div>
+
+    <div>
+      <h3>What the models show</h3>
+      <p>All numbers come from recorded runs of the page's own code.</p>
+      <dl>
+        <dt>High rates suppress beta, low rates hardly do</dt><dd>At 3 mA, 130 Hz leaves 53 to 56% of the beta power. The current was scaled to give this, as in patients (Eusebio et al. 2011). The rest follows from the models: 20 Hz leaves 84 to 93% at the same current, and going from 130 to 180 Hz changes little.</dd>
+        <dt>One pulse acts for a few waves at most</dt><dd>It lowers beta by up to 14% if it lands between about 180° and 330°, and changes it by 5% or less elsewhere. In the loop and the network the effect is gone after 0.1 s, in the oscillators after 0.3 s.</dd>
+        <dt>Timing matters most in the oscillators</dt><dd>In the oscillators, pulses at 270° leave 67% of beta, pulses at 45° raise it to 113%, and random ones leave 87%. In the loop and the network the best phase leaves 88% and 79%, and no phase raises beta by more than 1%. In patients, timed pulses lowered beta by up to 40% and raised it only weakly (Holt et al. 2019).</dd>
+        <dt>Good timing saves energy, in the oscillators</dt><dd>There, pulses at 270° leave 66% of beta for 8% of the energy of continuous DBS at 3 mA. Continuous DBS with as little energy leaves 85%. In the loop (88% against 89%) and the network (80% against 77%) timing brings no such gain.</dd>
+        <dt>Adaptive DBS saves energy but gains no beta</dt><dd>With limits of 1.5 and 3 mA, both adaptive modes use 41 to 65% of the energy of continuous DBS at 3 mA, and leave more beta. Continuous DBS turned down to the same energy leaves as much beta or slightly less. Switching fully off between bursts leaves 9 to 11 percentage points more beta than spreading the same energy evenly, because energy grows with the square of the current. In a first trial, patients moved better on adaptive than on continuous DBS (Little et al. 2013), and adaptive DBS cut long bursts short (Tinkhauser et al. 2017). These models do not explain that advantage.</dd>
+        <dt>Two thresholds follow the medication</dt><dd>The current stays at its lower limit of 1.5 mA while medication works. Once it has worn off, the current climbs and averages 2.1 to 2.2 mA.</dd>
+      </dl>
+    </div>
+
+    <div>
+      <h3>What is simplified</h3>
+      <dl>
+        <dt>How DBS works is disputed</dt><dd>In the loop and the network, a pulse inhibits the STN cells it reaches for about 17 ms, as single stimuli did in patients (Filali et al. 2004). At 130 Hz these cells fall silent, as cells near the electrode did at 100 Hz (Milosevic et al. 2018). But another study in patients, with clinical electrodes and settings, found that STN cells kept their firing rate during DBS (Carlson et al. 2010). In the oscillators a pulse does not inhibit; it shifts the units in their cycle.</dd>
+        <dt>What a milliampere does</dt><dd>A pulse reaches a share of the STN that grows in proportion to the current. The share is set for each model so that 130 Hz at 3 mA leaves 54% of beta, the median in patients at 3 V. At 3 mA it comes to 31% of the STN in the loop, 13% of the units and 6% of the STN cells in the network.</dd>
+        <dt>The cortex of the loop model</dt><dd>In this model DBS lowers beta in the STN and the GPe but not in the cortex. A silenced STN also stops restraining the cortex, which then keeps up a rhythm of its own.</dd>
+        <dt>The recording</dt><dd>The LFP is the model's beta plus 1/<i>f</i> noise. It has no stimulation artefact, which real devices must remove.</dd>
+        <dt>The tracker</dt><dd>It was fitted once to each model, unstimulated and off medication, and is not updated. Its phase is off by 30°, 28° and 26° (SD) in the three models when it is sure enough to stimulate.</dd>
+        <dt>Medication</dt><dd>It weakens the connections between the nuclei (loop), the pull between the units (oscillators) or the inhibition of the GPe by the striatum (network). Its wear-off is an illustration, not a model of the drug.</dd>
+        <dt>Symptoms</dt><dd>The page shows beta, not movement. Less beta does not have to mean fewer symptoms.</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="eqs" id="equations">
+    <h3>The model equations</h3>
+    <p>These are the equations the page integrates. Stimulation is <i class="u">u</i>, in orange. A dot over a variable is its rate of change in time. In all three models a pulse reaches a share <i>q</i> of the STN, and <i>q</i> grows in proportion to the current.</p>
+    <div class="gcols">
+      <div>
+        <h4>STN–GPe loop (Pavlides et al. 2015)</h4>
+        <p><i>S</i>, <i>G</i>, <i>E</i> and <i>I</i> are the mean firing rates of the STN, the GPe, and the excitatory and inhibitory cells of the motor cortex, in spikes per second. A <i>T</i> is the time a signal needs to get from one population to the next.</p>
+        <div class="eq" role="group" aria-label="Loop equations">
+          <span><i>τ</i><sub>S</sub> <i class="dot">S</i></span><span>= <i>F</i><sub>S</sub>(<i>w</i><sub>CS</sub> <i>E</i>(<i>t</i> − <i>T</i><sub>CS</sub>) − <i>w</i><sub>GS</sub> <i>G</i>(<i>t</i> − <i>T</i><sub>GS</sub>) − <i class="u">u</i>) − <i>S</i></span>
+          <span><i>τ</i><sub>G</sub> <i class="dot">G</i></span><span>= <i>F</i><sub>G</sub>(<i>w</i><sub>SG</sub> <i>S</i>(<i>t</i> − <i>T</i><sub>SG</sub>) − <i>w</i><sub>GG</sub> <i>G</i>(<i>t</i> − <i>T</i><sub>GG</sub>) − Str) − <i>G</i></span>
+          <span><i>τ</i><sub>E</sub> <i class="dot">E</i></span><span>= <i>F</i><sub>E</sub>(<i>C</i> − <i>w</i><sub>SC</sub> <i>S</i>(<i>t</i> − <i>T</i><sub>SC</sub>) − <i>w</i><sub>CC</sub> <i>I</i>(<i>t</i> − <i>T</i><sub>CC</sub>)) − <i>E</i></span>
+          <span><i>τ</i><sub>I</sub> <i class="dot">I</i></span><span>= <i>F</i><sub>I</sub>(<i>w</i><sub>CC</sub> <i>E</i>(<i>t</i> − <i>T</i><sub>CC</sub>)) − <i>I</i></span>
+          <span class="sp"><i>F</i><sub>X</sub>(<i>x</i>)</span><span class="sp">= <i>M</i><sub>X</sub> / (1 + (<i>M</i><sub>X</sub>/<i>B</i><sub>X</sub> − 1) <i>e</i><sup>−4<i>x</i>/<i>M</i><sub>X</sub></sup>)</span>
+          <span><i class="u">u</i></span><span>jumps by 600 at each pulse and decays in 10 ms</span>
+        </div>
+        <p>Two copies of the <i>S</i> equation run side by side: the share <i>q</i> that the pulses reach, and the rest with <i class="u">u</i> = 0. The STN's rate is their weighted mean. White noise of 3 spikes/s per √ms is added to every population.</p>
+        <p>The parameters are the authors' fit of their feedback model, from their published code: <i>w</i><sub>SG</sub> = 4.87, <i>w</i><sub>GS</sub> = 1.33, <i>w</i><sub>GG</sub> = 0.53, <i>w</i><sub>CS</sub> = 9.97, <i>w</i><sub>SC</sub> = 8.93, <i>w</i><sub>CC</sub> = 6.17, <i>C</i> = 172, Str = 8.5. The page runs the model 1.465 times faster than published, which moves its rhythm from 12 to 16.6 Hz. Medication lowers <i>w</i><sub>SG</sub>, <i>w</i><sub>GS</sub>, <i>w</i><sub>CS</sub> and <i>w</i><sub>SC</sub> to as little as 77%, and <i>C</i> with them, so that the average input of the cortex stays the same.</p>
+      </div>
+      <div>
+        <h4>Coupled oscillators (after Weerasinghe et al. 2019, 2021)</h4>
+        <p>Each of the 600 units is described only by its phase <i>θ</i>: where it is in its own cycle. <i>ρ</i> and <i>ψ</i> are the length and the direction of the units' average. <i>ρ</i> is 1 when all are in step and near 0 when they are scattered.</p>
+        <div class="eq" role="group" aria-label="Oscillator equations">
+          <span>d<i>θ</i><sub>n</sub></span><span>= [<i>ω</i><sub>n</sub> + <i>k</i> <i>ρ</i> sin(<i>ψ</i> − <i>θ</i><sub>n</sub>)] d<i>t</i> + <i>s</i> d<i>W</i><sub>n</sub> + <i>Z</i>(<i>θ</i><sub>n</sub>) <i>c</i> d<i>W</i></span>
+          <span><i>ρ</i> <i>e</i><sup><i>iψ</i></sup></span><span>= mean of <i>e</i><sup><i>iθ</i><sub>n</sub></sup></span>
+          <span class="sp"><i>θ</i><sub>n</sub></span><span class="sp">→ <i>θ</i><sub>n</sub> + <i class="u">u</i> <i>Z</i>(<i>θ</i><sub>n</sub>)<span class="cond">at a pulse, <i class="u">u</i> = 1, units reached</span></span>
+          <span><i>Z</i>(<i>θ</i>)</span><span>= 1 − sin <i>θ</i></span>
+        </div>
+        <p>The first term is the unit's own pace, the second the pull of the others, the third its private noise and the last an input shared by all units, which makes beta swell and fade. <i>Z</i> says how far a kick moves a unit at each point of its cycle. The published model was fitted to tremor. Here its spread of frequencies and its noise are scaled from 3.92 to 20 Hz, and the shared input (<i>c</i> = 2 rad/√s) is an addition. Medication lowers the coupling <i>k</i> to a fifth.</p>
+        <p>The electrode records the average of cos <i>θ</i>.</p>
+      </div>
+      <div>
+        <h4>Spiking network (Kumar et al. 2011)</h4>
+        <p>Every cell has a membrane potential <i>V</i>, an excitatory conductance <i>g</i><sub>E</sub> and an inhibitory one <i>g</i><sub>I</sub>. When <i>V</i> reaches the cell's threshold (between −59 and −49 mV) the cell spikes, and <i>V</i> is held at −70 mV for 2 ms.</p>
+        <div class="eq" role="group" aria-label="Spiking network equations">
+          <span><i>C</i> <i class="dot">V</i></span><span>= <i>G</i><sub>L</sub>(−70 − <i>V</i>) + <i>g</i><sub>E</sub>(0 − <i>V</i>) + (<i>g</i><sub>I</sub> + <i class="u">u</i>)(−80 − <i>V</i>)</span>
+          <span><i class="dot">g</i><sub>E</sub></span><span>= −<i>g</i><sub>E</sub> / 1 ms + 6.5 nS per arriving spike</span>
+          <span><i class="dot">g</i><sub>I</sub></span><span>= −<i>g</i><sub>I</sub> / 10 ms + 1.68 (STN) or 1.08 nS (GPe)</span>
+          <span><i class="dot u">u</i></span><span>= −<i class="u">u</i> / 10 ms + 30 nS per pulse<span class="cond">STN cells reached</span></span>
+        </div>
+        <p><i>C</i> = 300 pF and <i>G</i><sub>L</sub> = 15 nS. 1,000 STN cells excite each other (each receives 20) and the GPe (50 per cell); 2,000 GPe cells inhibit each other (100 per cell) and the STN (40 per cell). Spikes take 2 ms within a nucleus and 5 ms between the two. Random spikes from outside arrive at 1,500 per second at each STN cell and 3,000 per second at each GPe cell.</p>
+        <p>The striatum inhibits each GPe cell through 500 fibres that fire 2.25 times a second off medication and 1.58 on it. This one number starts and stops the rhythm. Its strength drifts by ±25% over about 200 ms, an addition that makes beta swell and fade. The electrode records the spike count of the STN, smoothed over 5 ms.</p>
+      </div>
+      <div>
+        <h4>Recording, tracker and adaptive algorithms</h4>
+        <div class="eq" role="group" aria-label="Tracker equations">
+          <span><i>x</i>(<i>t</i>+1)</span><span>= <i>a</i> <i>R</i>(2π<i>f</i> / 1000) <i>x</i>(<i>t</i>) + noise<span class="cond">beta, two numbers</span></span>
+          <span><i>s</i><sub>i</sub>(<i>t</i>+1)</span><span>= <i>φ</i><sub>i</sub> <i>s</i><sub>i</sub>(<i>t</i>) + noise<span class="cond">1/<i>f</i> background, <i>i</i> = 1…3</span></span>
+          <span>LFP(<i>t</i>)</span><span>= <i>x</i><sub>1</sub> + <i>s</i><sub>1</sub> + <i>s</i><sub>2</sub> + <i>s</i><sub>3</sub> + noise</span>
+          <span class="sp">phase</span><span class="sp">= angle of <i>x</i><span class="cond">size of beta = length of <i>x</i></span></span>
+        </div>
+        <p><i>R</i> turns the two numbers by one millisecond's worth of the wave. A Kalman filter estimates <i>x</i> and <i>s</i> from the LFP every millisecond, together with how sure it is. This is the state-space tracker of Wodeyar et al. (2021) with a 1/<i>f</i> background added. It ignores the LFP for 2 ms after each pulse and predicts instead.</p>
+        <p><b>One threshold.</b> The size of beta is averaged over 0.1 s. After 0.2 s on the other side of the threshold the current ramps to the other limit within 0.25 s, and for 0.55 s the algorithm makes no new decision. The threshold lies three quarters of the way from the average beta at 0 mA down to that at the upper limit.</p>
+        <p><b>Two thresholds.</b> The size of beta is averaged over 1 s, five times a second. After 1.2 s above the upper threshold the current rises, after 1.2 s below the lower one it falls. The upper threshold is the average beta at the lower limit of the current, the lower threshold that at the upper limit. The averaging time is not published; 1 s is this page's choice.</p>
+        <p><b>Energy</b> is proportional to current squared × pulse width × rate (Koss et al. 2005).</p>
+      </div>
+    </div>
+    <h4 style="margin-top:14px">References</h4>
+    <ul class="refs small">
+      <li>Bronte-Stewart HM, Beudel M, Ostrem JL, et al. (2025). Long-term personalized adaptive deep brain stimulation in Parkinson disease: a nonrandomized clinical trial. <em>JAMA Neurol</em> 82: 1171–1180. <a href="https://doi.org/10.1001/jamaneurol.2025.2781">doi</a></li>
+      <li>Carlson JD, Cleary DR, Cetas JS, Heinricher MM, Burchiel KJ (2010). Deep brain stimulation does not silence neurons in subthalamic nucleus in Parkinson's patients. <em>J Neurophysiol</em> 103: 962–967. <a href="https://doi.org/10.1152/jn.00363.2009">doi</a></li>
+      <li>Eusebio A, Thevathasan W, Doyle Gaynor L, et al. (2011). Deep brain stimulation can suppress pathological synchronisation in parkinsonian patients. <em>J Neurol Neurosurg Psychiatry</em> 82: 569–573. <a href="https://doi.org/10.1136/jnnp.2010.217489">doi</a></li>
+      <li>Filali M, Hutchison WD, Palter VN, Lozano AM, Dostrovsky JO (2004). Stimulation-induced inhibition of neuronal firing in human subthalamic nucleus. <em>Exp Brain Res</em> 156: 274–281. <a href="https://doi.org/10.1007/s00221-003-1784-y">doi</a></li>
+      <li>Holt AB, Kormann E, Gulberti A, et al. (2019). Phase-dependent suppression of beta oscillations in Parkinson's disease patients. <em>J Neurosci</em> 39: 1119–1134. <a href="https://doi.org/10.1523/JNEUROSCI.1913-18.2018">doi</a></li>
+      <li>Koss AM, Alterman RL, Tagliati M, Shils JL (2005). Calculating total electrical energy delivered by deep brain stimulation systems. <em>Ann Neurol</em> 58: 168. <a href="https://doi.org/10.1002/ana.20525">doi</a></li>
+      <li>Kumar A, Cardanobile S, Rotter S, Aertsen A (2011). The role of inhibition in generating and controlling Parkinson's disease oscillations in the basal ganglia. <em>Front Syst Neurosci</em> 5: 86. <a href="https://doi.org/10.3389/fnsys.2011.00086">doi</a></li>
+      <li>Little S, Pogosyan A, Neal S, et al. (2013). Adaptive deep brain stimulation in advanced Parkinson disease. <em>Ann Neurol</em> 74: 449–457. <a href="https://doi.org/10.1002/ana.23951">doi</a></li>
+      <li>Milosevic L, Kalia SK, Hodaie M, et al. (2018). Neuronal inhibition and synaptic plasticity of basal ganglia neurons in Parkinson's disease. <em>Brain</em> 141: 177–190. <a href="https://doi.org/10.1093/brain/awx296">doi</a></li>
+      <li>Pavlides A, Hogan SJ, Bogacz R (2015). Computational models describing possible mechanisms for generation of excessive beta oscillations in Parkinson's disease. <em>PLoS Comput Biol</em> 11: e1004609. <a href="https://doi.org/10.1371/journal.pcbi.1004609">doi</a></li>
+      <li>Reich MM, Steigerwald F, Sawalhe AD, et al. (2015). Short pulse width widens the therapeutic window of subthalamic neurostimulation. <em>Ann Clin Transl Neurol</em> 2: 427–432. <a href="https://doi.org/10.1002/acn3.168">doi</a></li>
+      <li>Stanslaski S, Summers RLS, Tonder L, et al. (2024). Sensing data and methodology from the Adaptive DBS Algorithm for Personalized Therapy in Parkinson's Disease (ADAPT-PD) clinical trial. <em>NPJ Parkinsons Dis</em> 10: 174. <a href="https://doi.org/10.1038/s41531-024-00772-5">doi</a></li>
+      <li>Tinkhauser G, Pogosyan A, Little S, et al. (2017). The modulatory effect of adaptive deep brain stimulation on beta bursts in Parkinson's disease. <em>Brain</em> 140: 1053–1067. <a href="https://doi.org/10.1093/brain/awx010">doi</a></li>
+      <li>Weerasinghe G, Duchet B, Cagnan H, Brown P, Bick C, Bogacz R (2019). Predicting the effects of deep brain stimulation using a reduced coupled oscillator model. <em>PLoS Comput Biol</em> 15: e1006575. <a href="https://doi.org/10.1371/journal.pcbi.1006575">doi</a></li>
+      <li>Weerasinghe G, Duchet B, Bick C, Bogacz R (2021). Optimal closed-loop deep brain stimulation using multiple independently controlled contacts. <em>PLoS Comput Biol</em> 17: e1009281. <a href="https://doi.org/10.1371/journal.pcbi.1009281">doi</a></li>
+      <li>Wodeyar A, Schatza M, Widge AS, Eden UT, Kramer MA (2021). A state space modeling approach to real-time phase estimation. <em>eLife</em> 10: e68803. <a href="https://doi.org/10.7554/eLife.68803">doi</a></li>
+    </ul>
+  </div>
+</section>
+
+<footer class="small">
+  Everything runs in your browser; nothing is sent anywhere. One LFP sample per millisecond; the loop advances in steps of 0.25 ms, the oscillators 0.5 ms and the network 0.2 ms. The README and DECISIONS files in the project repository say what is exact, what is approximate and why each number was chosen.
+</footer>
+</div>
+<script>
+"use strict";
+const CONST = {"loop":{"params":{"T_SG":6,"T_GS":6,"T_GG":4,"T_CS":5.5,"T_SC":21.5,"tau_S":12.8,"tau_G":20,"M_S":300,"B_S":10,"M_G":400,"B_G":20,"w_GS":1.328992,"w_SG":4.874546,"w_GG":0.5252,"C":172.178694,"Str":8.459061,"w_CS":9.970869,"w_SC":8.925853,"w_CC":6.168702,"T_CC":4.650666,"tau_E":11.587633,"tau_I":13.017333,"B_E":17.846468,"B_I":9.868224,"M_E":75.763395,"M_I":205.719787},"mean":36.3074,"scale":0.0426506,"sharePerMA":0.1017,"burst":1.712,"thresholds":{"thr":1.2515,"hi":1.332,"lo":1.177,"off":1.475},"tracker":{"f":16.7668,"a":0.99053383,"q":0.0468584,"phi":[0.9999,0.969497504,0.784769172],"qs":[0.018776,0.253463,0.40172],"r":0.15103,"offset":0.0336798,"sdScale":0.834315},"tracking":{"phaseSd":49.5,"phaseSdGated":29.9,"gated":0.43,"ampCorr":0.42},"recorded":{"pulse":[[15,-0.004,0.003,0.018],[45,-0.001,0.004,0.018],[75,-0.001,0.005,0.023],[105,-0.008,0,0.019],[135,-0.011,-0.003,0.017],[165,-0.034,-0.018,-0.002],[195,-0.064,-0.038,-0.005],[225,-0.099,-0.059,-0.035],[255,-0.14,-0.079,-0.03],[285,-0.157,-0.086,-0.032],[315,-0.129,-0.066,-0.013],[345,-0.043,-0.012,0.011]],"timed":[[0,0.987],[45,1.009],[90,1.007],[135,1.001],[180,0.977],[225,0.934],[270,0.891],[315,0.877]],"random":0.957,"best":315,"amplitude":[[1,0.841],[2,0.688],[3,0.556],[4,0.426],[5,0.309]],"frequency":[[5,0.974],[10,0.943],[20,0.868],[40,0.711],[60,0.622],[90,0.567],[130,0.556],[180,0.555]],"medication":[[0,1],[0.5,0.552],[1,0.239]],"compare":{"continuous":{"left":[0.556,0.542,0.579],"energy":0.997,"meanI":2.99,"on":1,"pulsesPerS":130,"long":0,"longWithout":6.67},"one":{"left":[0.658,0.645,0.666],"energy":0.591,"meanI":2.2,"on":0.597,"pulsesPerS":130,"long":0.533,"longWithout":5.87},"two":{"left":[0.645,0.621,0.672],"energy":0.584,"meanI":2.27,"on":0.974,"pulsesPerS":130,"long":0.333,"longWithout":5.42},"timed":{"left":[0.891,0.88,0.897],"energy":0.0383,"meanI":0,"on":null,"pulsesPerS":4.98,"long":1.54,"longWithout":5.9},"random":{"left":[0.957,0.947,0.964],"energy":0.0409,"meanI":0,"on":null,"pulsesPerS":5.32,"long":3.85,"longWithout":5.9}}}},"osc":{"mean":-0.0154497,"scale":5.98554,"sharePerMA":0.04444,"burst":1.993,"thresholds":{"thr":1.35625,"hi":1.424,"lo":1.263,"off":1.636},"tracker":{"f":20.0767,"a":0.99402592,"q":0.0293185,"phi":[0.99511535,0.953213813,0.72881656],"qs":[0.0636531,0.173535,0.43434],"r":0.160728,"offset":-0.0323722,"sdScale":0.850306},"tracking":{"phaseSd":40.3,"phaseSdGated":27.9,"gated":0.655,"ampCorr":0.587},"recorded":{"pulse":[[15,-0.014,0.022,0.077],[45,0.021,0.05,0.107],[75,0.021,0.052,0.093],[105,-0.002,0.026,0.062],[135,-0.039,-0.006,0.025],[165,-0.092,-0.05,-0.02],[195,-0.128,-0.092,-0.057],[225,-0.192,-0.136,-0.089],[255,-0.196,-0.137,-0.092],[285,-0.186,-0.128,-0.074],[315,-0.14,-0.082,-0.026],[345,-0.073,-0.024,0.032]],"timed":[[0,0.98],[45,1.132],[90,1.097],[135,0.912],[180,0.75],[225,0.681],[270,0.668],[315,0.765]],"random":0.865,"best":270,"amplitude":[[1,0.822],[2,0.661],[3,0.544],[4,0.435],[5,0.361]],"frequency":[[5,0.967],[10,0.952],[20,0.934],[40,0.633],[60,0.591],[90,0.561],[130,0.544],[180,0.537]],"medication":[[0,1],[0.5,0.339],[1,0.182]],"compare":{"continuous":{"left":[0.544,0.53,0.552],"energy":0.996,"meanI":2.99,"on":1,"pulsesPerS":130,"long":0,"longWithout":4.5},"one":{"left":[0.631,0.63,0.632],"energy":0.593,"meanI":2.21,"on":0.596,"pulsesPerS":130,"long":1,"longWithout":8.4},"two":{"left":[0.612,0.607,0.62],"energy":0.647,"meanI":2.37,"on":0.988,"pulsesPerS":130,"long":0.875,"longWithout":8.5},"timed":{"left":[0.668,0.653,0.677],"energy":0.0775,"meanI":0,"on":null,"pulsesPerS":10.1,"long":0,"longWithout":6.15},"random":{"left":[0.865,0.857,0.869],"energy":0.0923,"meanI":0,"on":null,"pulsesPerS":12,"long":2.69,"longWithout":6.15}}}},"net":{"mean":30.4421,"scale":0.0549878,"sharePerMA":0.02013,"burst":2.148,"thresholds":{"thr":1.3325,"hi":1.381,"lo":1.228,"off":1.646},"tracker":{"f":24.2011,"a":0.99592316,"q":0.0206714,"phi":[0.992150137,0.95623248,0.781249946],"qs":[0.0829228,0.105559,0.465596],"r":0.147595,"offset":0.246951,"sdScale":0.883429},"tracking":{"phaseSd":39.9,"phaseSdGated":25.7,"gated":0.686,"ampCorr":0.739},"recorded":{"pulse":[[15,-0.025,-0.005,0.006],[45,-0.048,-0.012,-0.002],[75,-0.037,-0.012,-0.001],[105,-0.054,-0.031,-0.009],[135,-0.059,-0.039,-0.019],[165,-0.065,-0.051,-0.022],[195,-0.091,-0.06,-0.026],[225,-0.108,-0.06,-0.025],[255,-0.1,-0.07,-0.038],[285,-0.097,-0.064,-0.021],[315,-0.057,-0.027,0.006],[345,-0.05,-0.016,0.005]],"timed":[[0,0.913],[45,0.947],[90,0.924],[135,0.883],[180,0.844],[225,0.789],[270,0.794],[315,0.84]],"random":0.881,"best":225,"amplitude":[[1,0.754],[2,0.613],[3,0.528],[4,0.399],[5,0.341]],"frequency":[[5,0.954],[10,0.891],[20,0.836],[40,0.702],[60,0.624],[90,0.56],[130,0.528],[180,0.511]],"medication":[[0,1],[0.5,0.521],[1,0.205]],"compare":{"continuous":{"left":[0.528,0.504,0.563],"energy":0.983,"meanI":2.96,"on":1,"pulsesPerS":130,"long":0,"longWithout":14},"one":{"left":[0.619,0.611,0.625],"energy":0.561,"meanI":2.14,"on":0.54,"pulsesPerS":130,"long":1.6,"longWithout":15.2},"two":{"left":[0.635,0.605,0.652],"energy":0.524,"meanI":2.1,"on":0.818,"pulsesPerS":130,"long":5,"longWithout":16.5},"timed":{"left":[0.794,0.787,0.804],"energy":0.112,"meanI":0,"on":null,"pulsesPerS":14.5,"long":3.08,"longWithout":12.3},"random":{"left":[0.881,0.876,0.886],"energy":0.118,"meanI":0,"on":null,"pulsesPerS":15.4,"long":4.62,"longWithout":12.3}}}}};
+// Everything on the page that computes: models, recording, tracker, stimulation. No drawing here.
+// The page, its background workers and the checks all run this one function.
+function BetaCore(CONST) {
+  "use strict";
+
+  // ================================================================ random numbers (models/rng.py)
+  // mulberry32; every 32-bit number is split into two 16-bit ones, which look up a normal value or a Poisson count.
+  class Rng {
+    constructor(seed) { this.a = seed | 0; }
+    u32() {
+      this.a = (this.a + 0x6D2B79F5) | 0;
+      let t = this.a;
+      t = Math.imul(t ^ (t >>> 15), 1 | t);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return (t ^ (t >>> 14)) >>> 0;
+    }
+    below(n) { return Math.floor(this.u32() * n / 4294967296); }
+    unit() { return this.u32() / 4294967296; }
+  }
+
+  function normalQuantile(p) {   // Wichura 1988, AS 241; accurate for 1e-10 < p < 1 - 1e-10
+    const q = p - 0.5;
+    if (Math.abs(q) <= 0.425) {
+      const r = 0.180625 - q * q;
+      return q * (((((((2509.0809287301226727 * r + 33430.575583588128105) * r + 67265.770927008700853) * r
+        + 45921.953931549871457) * r + 13731.693765509461125) * r + 1971.5909503065514427) * r + 133.14166789178437745) * r
+        + 3.387132872796366608) / (((((((5226.495278852854561 * r + 28729.085735721942674) * r + 39307.89580009271061) * r
+        + 21213.794301586595867) * r + 5394.1960214247511077) * r + 687.1870074920579083) * r + 42.313330701600911252) * r + 1);
+    }
+    const r = Math.sqrt(-Math.log(q < 0 ? p : 1 - p)) - 1.6;
+    const v = (((((((7.7454501427834140764e-4 * r + 0.0227238449892691845833) * r + 0.24178072517745061177) * r
+      + 1.27045825245236838258) * r + 3.64784832476320460504) * r + 5.7694972214606914055) * r + 4.6303378461565452959) * r
+      + 1.42343711074968357734) / (((((((1.05075007164441684324e-9 * r + 5.475938084995344946e-4) * r
+      + 0.0151986665636164571966) * r + 0.14810397642748007459) * r + 0.68976733498510000455) * r + 1.6763848301838038494) * r
+      + 2.05319162663775882187) * r + 1);
+    return q < 0 ? -v : v;
+  }
+  const GAUSS = new Float64Array(65536);
+  for (let i = 0; i < 65536; i++) GAUSS[i] = Math.fround(normalQuantile((i + 0.5) / 65536));
+
+  function poissonTable(lam) {
+    const tab = new Uint8Array(65536);
+    let p = Math.exp(-lam), cdf = p, k = 0;
+    for (let i = 0; i < 65536; i++) {
+      while ((i + 0.5) / 65536 > cdf && k < 250) { k++; p *= lam / k; cdf += p; }
+      tab[i] = k;
+    }
+    return tab;
+  }
+
+  // ================================================================ the three models
+  // Common interface:
+  //   step(kick, share)   one ms. kick: the internal step on which a pulse lands (0 .. SUB-1), or -1.
+  //                       share: how much of the STN that pulse reaches (0 .. 1).
+  //   raw                 the STN signal the electrode picks up, in the model's own units
+  //   medication(m)       0 = off, 1 = on
+  //   copyFrom(other)     take over the complete state, noise included
+
+  // ---------------------------------------------------------------- STN-GPe-cortex loop (models/loop_model.py)
+  const LOOP = {
+    SUB: 4, PULSE: 600, TAU_D: 10, NOISE: 3, TEMPO: 1.465, GAIN_ON: 0.77, MEAN_S: 33.8,
+  };
+  const sigmoid = (x, m, b) => m / (1 + (m / b - 1) * Math.exp(-4 * x / m));
+
+  class LoopModel {
+    constructor(seed) {
+      const P = this.P = CONST.loop.params;
+      this.sub = LOOP.SUB;
+      const lag = ["T_SG", "T_GS", "T_GG", "T_CS", "T_SC", "T_CC"].map(k => P[k] / LOOP.TEMPO * LOOP.SUB);
+      this.lo = lag.map(Math.floor); this.fr = lag.map((l, i) => l - this.lo[i]);
+      this.nb = Math.max(...this.lo) + 2;
+      this.buf = new Float64Array(this.nb * 4).fill(20);
+      this.tau = ["tau_S", "tau_G", "tau_E", "tau_I"].map(k => P[k] / LOOP.TEMPO);
+      this.S = this.R = 20; this.y = Float64Array.of(20, 20, 20, 20);
+      this.d = 0; this.k = 0; this.share = 0;
+      this.rng = new Rng(seed);
+      this.medication(0);
+    }
+    medication(m) { this.gain(1 - m * (1 - LOOP.GAIN_ON)); }
+    gain(g) {
+      const P = this.P;
+      this.wSG = P.w_SG * g; this.wGS = P.w_GS * g; this.wCS = P.w_CS * g; this.wSC = P.w_SC * g;
+      this.C = P.C - (1 - g) * P.w_SC * LOOP.MEAN_S;
+    }
+    step(kick, share) {
+      if (kick >= 0) this.share = share;
+      const { P, buf, nb, lo, fr, y, tau, rng } = this;
+      const dt = 1 / LOOP.SUB, sq = Math.sqrt(dt) * LOOP.NOISE, dec = Math.exp(-dt / LOOP.TAU_D), q = this.share;
+      const at = (c, who) => {
+        const a = (this.k - lo[c] + nb * 4) % nb, b = (a - 1 + nb) % nb;
+        return buf[a * 4 + who] * (1 - fr[c]) + buf[b * 4 + who] * fr[c];
+      };
+      for (let i = 0; i < LOOP.SUB; i++) {
+        buf.set(y, (this.k % nb) * 4);
+        const sSG = at(0, 0), gGS = at(1, 1), gGG = at(2, 1), eCS = at(3, 2), sSC = at(4, 0), eCC = at(5, 2), iCC = at(5, 3);
+        if (i === kick) this.d += LOOP.PULSE;
+        const x = this.wCS * eCS - this.wGS * gGS;
+        const fS = sigmoid(x, P.M_S, P.B_S), fR = sigmoid(x - this.d, P.M_S, P.B_S);
+        const fG = sigmoid(this.wSG * sSG - P.w_GG * gGG - P.Str, P.M_G, P.B_G);
+        const fE = sigmoid(this.C - this.wSC * sSC - P.w_CC * iCC, P.M_E, P.B_E);
+        const fI = sigmoid(P.w_CC * eCC, P.M_I, P.B_I);
+        const r1 = rng.u32(), r2 = rng.u32(), nS = sq * GAUSS[r1 & 0xFFFF];
+        this.S += dt * (fS - this.S) / tau[0] + nS;
+        this.R += dt * (fR - this.R) / tau[0] + nS;
+        y[0] = (1 - q) * this.S + q * this.R;
+        y[1] += dt * (fG - y[1]) / tau[1] + sq * GAUSS[r1 >>> 16];
+        y[2] += dt * (fE - y[2]) / tau[2] + sq * GAUSS[r2 & 0xFFFF];
+        y[3] += dt * (fI - y[3]) / tau[3] + sq * GAUSS[r2 >>> 16];
+        this.d *= dec;
+        if (++this.k === nb * 4096) this.k = 0;
+      }
+    }
+    get raw() { return this.y[0]; }
+    copyFrom(o) {
+      this.buf.set(o.buf); this.y.set(o.y); this.rng.a = o.rng.a;
+      for (const k of ["S", "R", "d", "k", "share", "wSG", "wGS", "wCS", "wSC", "C"]) this[k] = o[k];
+    }
+  }
+
+  // ---------------------------------------------------------------- coupled STN units (models/oscillator_model.py)
+  const OSC = { SUB: 2, N: 600, PULSE: 1, F0: 20, SHARED: 2, COUPLING_OFF: 1, COUPLING_ON: 0.2,
+                F_PUB: 3.92, GAMMA_PUB: 0.15, S_PUB: 0.1, A0: 2 };
+  const oscUnits = (() => {        // natural frequencies: shuffled quantiles, the same in every run
+    const n = OSC.N, c = OSC.F0 / OSC.F_PUB, gam = 2 * Math.PI * OSC.GAMMA_PUB * c, rng = new Rng(11);
+    const order = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) { const j = rng.below(i + 1), t = order[i]; order[i] = order[j]; order[j] = t; }
+    const u = order.map(i => Math.tan(Math.PI * ((i + 0.5) / n - 0.5)));
+    const s2 = Math.pow(OSC.S_PUB * 2 * Math.PI * OSC.F_PUB, 2) * c;
+    return { omega: Float64Array.from(u, v => 2 * Math.PI * OSC.F0 + gam * v), s: Math.sqrt(s2), kc: 2 * (gam + s2 / 2) };
+  })();
+
+  class OscillatorModel {          // units are kept as (cos, sin) and turned by a short series: 5 times faster than trigonometry
+    constructor(seed) {
+      this.sub = OSC.SUB;
+      const init = new Rng(5), th = Float64Array.from({ length: OSC.N }, () => 2 * Math.PI * init.u32() / 4294967296);
+      this.co = th.map(Math.cos); this.si = th.map(Math.sin);
+      this.x = this.y = 0; this.reached = 0;
+      this.rng = new Rng(seed);
+      this.medication(0); this.order();
+    }
+    medication(m) { this.coupling(OSC.COUPLING_OFF + m * (OSC.COUPLING_ON - OSC.COUPLING_OFF)); }
+    coupling(c) { this.kk = c * oscUnits.kc; }
+    order() {                      // the order parameter: mean of the units
+      let x = 0, y = 0;
+      for (let m = 0; m < OSC.N; m++) { x += this.co[m]; y += this.si[m]; }
+      this.x = x / OSC.N; this.y = y / OSC.N;
+    }
+    step(kick, share) {
+      const { co, si, rng } = this, { omega, s } = oscUnits, n = OSC.N, k = this.kk, half = 0.5 * OSC.A0;
+      const dt = 0.001 / OSC.SUB, sq = Math.sqrt(dt), snoise = s * sq;
+      if (kick >= 0) this.reached = Math.round(share * n);
+      for (let i = 0; i < OSC.SUB; i++) {
+        if (i === kick) {
+          for (let m = 0; m < this.reached; m++) {
+            const d = OSC.PULSE * (half - si[m]), c = Math.cos(d), z = Math.sin(d), u = co[m];
+            co[m] = u * c - si[m] * z; si[m] = si[m] * c + u * z;
+          }
+          this.order();
+        }
+        const x = this.x, y = this.y, common = OSC.SHARED * sq * GAUSS[rng.u32() & 0xFFFF];
+        let r = 0, sx = 0, sy = 0;
+        for (let m = 0; m < n; m++) {
+          let g; const u = co[m], v = si[m];
+          if (m & 1) g = GAUSS[r >>> 16]; else { r = rng.u32(); g = GAUSS[r & 0xFFFF]; }
+          const d = dt * (omega[m] + k * (y * u - x * v)) + snoise * g + common * (half - v), e = d * d;
+          const c = 1 + e * (-1 / 2 + e * (1 / 24 + e * (-1 / 720 + e * (1 / 40320 - e / 3628800))));
+          const z = d * (1 + e * (-1 / 6 + e * (1 / 120 + e * (-1 / 5040 + e * (1 / 362880 - e / 39916800)))));
+          const p = u * c - v * z, q = v * c + u * z, len = 1.5 - 0.5 * (p * p + q * q);
+          sx += co[m] = p * len; sy += si[m] = q * len;
+        }
+        this.x = sx / n; this.y = sy / n;
+      }
+    }
+    get raw() { return this.x; }
+    copyFrom(o) {
+      this.co.set(o.co); this.si.set(o.si); this.rng.a = o.rng.a;
+      for (const k of ["x", "y", "kk", "reached"]) this[k] = o[k];
+    }
+  }
+
+  // ---------------------------------------------------------------- spiking STN-GPe network (models/spiking_model.py)
+  const NET = {
+    SUB: 5, NS: 1000, NG: 2000, PULSE: 30, NU_STN: 1500, NU_GPE: 3000, NU_STR_OFF: 2.25, NU_STR_ON: 1.58, WANDER: 0.25,
+    G_LEAK: 15, C_M: 300, V0: -70, E_EXC: 0, E_INH: -80, TH_MID: -54, TH_HALF: 5, T_REF: 2, TAU_E: 1, TAU_I: 10,
+    D_INTRA: 2, D_INTER: 5, cSS: 0.02, cSG: 0.05, cGG: 0.05, cGS: 0.02, TAU_W: 200, TAU_LFP: 5,
+  };
+  const synapse = (psp, hold, rev, tauS) => {      // conductance jump (nS) giving a peak PSP of psp mV at `hold`
+    const tauM = NET.C_M / NET.G_LEAK, f = tauM * tauS / (tauM - tauS), tp = Math.log(tauM / tauS) * f;
+    return psp * NET.C_M / ((rev - hold) * f * (Math.exp(-tp / tauM) - Math.exp(-tp / tauS)));
+  };
+  const J_EXC = synapse(1.3, -70, NET.E_EXC, NET.TAU_E), J_GG = synapse(-0.45, -55, NET.E_INH, NET.TAU_I),
+        J_GS = synapse(-0.7, -55, NET.E_INH, NET.TAU_I), J_STR = J_GG;
+
+  let wires = null;
+  function wiring() {              // every target draws a fixed number of sources; stored by source
+    if (wires) return wires;
+    const rng = new Rng(7), { NS, NG, cSS, cSG, cGG, cGS } = NET;
+    wires = [[NS, NS, cSS], [NS, NG, cSG], [NG, NG, cGG], [NG, NS, cGS]].map(([nsrc, ntgt, c]) => {
+      const k = Math.round(c * nsrc), src = new Int32Array(ntgt * k), ptr = new Int32Array(nsrc + 1), tgt = new Int32Array(ntgt * k);
+      for (let i = 0; i < src.length; i++) { src[i] = rng.below(nsrc); ptr[src[i] + 1]++; }
+      for (let s = 0; s < nsrc; s++) ptr[s + 1] += ptr[s];
+      const pos = ptr.slice();
+      for (let i = 0; i < src.length; i++) tgt[pos[src[i]]++] = Math.floor(i / k);
+      return { ptr, tgt };
+    });
+    return wires;
+  }
+  const strTables = new Map();     // Poisson tables of the striatal input, one per 0.01 spikes/s
+  function strTable(nu) {
+    const key = Math.round(nu * 100);
+    if (!strTables.has(key)) strTables.set(key, poissonTable(500 * (key / 100) / 1000 / NET.SUB));
+    return strTables.get(key);
+  }
+  let extTables = null;
+
+  class SpikingModel {
+    constructor(seed) {
+      const { NS, NG, SUB } = NET, N = NS + NG, init = new Rng(3);
+      this.sub = SUB;
+      this.th = Float64Array.from({ length: N }, () => NET.TH_MID + NET.TH_HALF * (2 * init.unit() - 1));
+      this.V = Float64Array.from({ length: N }, () => NET.V0 + 12 * init.unit());
+      this.gE = new Float64Array(N); this.gI = new Float64Array(N); this.ref = new Int32Array(N);
+      this.nd = NET.D_INTER * SUB + 1;
+      this.lS = new Int32Array(this.nd * NS); this.nS = new Int32Array(this.nd);
+      this.lG = new Int32Array(this.nd * NG); this.nG = new Int32Array(this.nd);
+      this.gD = 0; this.ou = 0; this.j = 0; this.reached = 0;
+      this.stn = 0; this.gpe = 0;                 // spikes in the last ms
+      this.sS = 0; this.sG = 0;                   // the same, smoothed over TAU_LFP
+      this.rng = new Rng(seed);
+      extTables = extTables || [poissonTable(NET.NU_STN / 1000 / SUB), poissonTable(NET.NU_GPE / 1000 / SUB)];
+      this.wires = wiring();
+      this.medication(0);
+    }
+    medication(m) { this.striatum(NET.NU_STR_OFF + m * (NET.NU_STR_ON - NET.NU_STR_OFF)); }
+    striatum(nu) { this.tStr = strTable(nu); }
+    step(kick, share) {
+      const { NS, NG, SUB, V0, E_EXC, E_INH, G_LEAK } = NET, N = NS + NG, dt = 1 / SUB;
+      const { V, th, gE, gI, ref, lS, nS, lG, nG, nd, tStr, rng } = this, [tS, tG] = extTables, [SS, SG, GG, GS] = this.wires;
+      const eE = Math.exp(-dt / NET.TAU_E), eI = Math.exp(-dt / NET.TAU_I), dV = dt / NET.C_M;
+      const kref = Math.round(NET.T_REF * SUB), dA = NET.D_INTRA * SUB, dB = NET.D_INTER * SUB;
+      const aw = Math.exp(-1 / NET.TAU_W), bw = Math.sqrt(1 - aw * aw);
+      if (kick >= 0) this.reached = Math.round(share * NS);
+      const reached = this.reached;
+      this.ou = aw * this.ou + bw * GAUSS[rng.u32() & 0xFFFF];
+      const jm = J_STR * Math.max(0, 1 + NET.WANDER * this.ou);
+      let totS = 0, totG = 0, a0 = rng.a;
+      for (let i = 0; i < SUB; i++) {
+        const j = this.j, a = (j + nd - dA) % nd, b = (j + nd - dB) % nd, cur = j % nd;
+        for (let q = 0; q < nS[a]; q++) { const s = lS[a * NS + q]; for (let z = SS.ptr[s]; z < SS.ptr[s + 1]; z++) gE[SS.tgt[z]] += J_EXC; }
+        for (let q = 0; q < nG[a]; q++) { const s = lG[a * NG + q]; for (let z = GG.ptr[s]; z < GG.ptr[s + 1]; z++) gI[NS + GG.tgt[z]] += J_GG; }
+        for (let q = 0; q < nS[b]; q++) { const s = lS[b * NS + q]; for (let z = SG.ptr[s]; z < SG.ptr[s + 1]; z++) gE[NS + SG.tgt[z]] += J_EXC; }
+        for (let q = 0; q < nG[b]; q++) { const s = lG[b * NG + q]; for (let z = GS.ptr[s]; z < GS.ptr[s + 1]; z++) gI[GS.tgt[z]] += J_GS; }
+        if (i === kick) this.gD += NET.PULSE;
+        const gD = this.gD;
+        let cS = 0, cG = 0;
+        for (let n = 0; n < N; n++) {
+          a0 = (a0 + 0x6D2B79F5) | 0;                             // Rng.u32, written out for speed
+          let t = Math.imul(a0 ^ (a0 >>> 15), 1 | a0); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; t = t ^ (t >>> 14);
+          let inh;
+          if (n < NS) { gE[n] += J_EXC * tS[t & 0xFFFF]; inh = n < reached ? gI[n] + gD : gI[n]; }
+          else { gE[n] += J_EXC * tG[t & 0xFFFF]; inh = gI[n] += jm * tStr[t >>> 16]; }
+          if (ref[n] > 0) ref[n]--;
+          else {
+            const v = V[n], w = v + dV * (G_LEAK * (V0 - v) + gE[n] * (E_EXC - v) + inh * (E_INH - v));
+            if (w >= th[n]) {
+              V[n] = V0; ref[n] = kref;
+              if (n < NS) lS[cur * NS + cS++] = n; else lG[cur * NG + cG++] = n - NS;
+            } else V[n] = w;
+          }
+          gE[n] *= eE; gI[n] *= eI;
+        }
+        this.gD *= eI;
+        nS[cur] = cS; nG[cur] = cG; totS += cS; totG += cG;
+        this.j = j + 1 === nd * 65536 ? nd * 4096 : j + 1;
+      }
+      rng.a = a0;
+      this.stn = totS; this.gpe = totG;
+      const f = 1 / NET.TAU_LFP; this.sS += (totS - this.sS) * f; this.sG += (totG - this.sG) * f;
+    }
+    get raw() { return this.sS; }
+    copyFrom(o) {
+      for (const k of ["V", "gE", "gI", "ref", "lS", "nS", "lG", "nG"]) this[k].set(o[k]);
+      for (const k of ["gD", "ou", "j", "reached", "stn", "gpe", "sS", "sG", "tStr"]) this[k] = o[k];
+      this.rng.a = o.rng.a;
+    }
+  }
+  const MODELS = { loop: LoopModel, osc: OscillatorModel, net: SpikingModel };
+
+
+  // ================================================================ the electrode
+  // LFP (uV) = beta from the model's STN, high-passed at 1 Hz like a real recording, + 1/f^1.5 background (four
+  // AR(1) processes) + white sensor noise. CONST[model].scale sets the mean beta amplitude without stimulation or
+  // medication to 2 uV. No stimulation artefact is added.
+  const REC = { HP: 1 - Math.exp(-2 * Math.PI * 1 / 1000), TAUS: [2, 8, 32, 128], PSD20: 0.04, WHITE: 0.3 };
+  const bgAR = (() => {
+    const s = REC.TAUS.map(t => t / 1000);
+    const at20 = s.reduce((a, t) => a + 4 * Math.pow(t, 1.5) / (1 + Math.pow(2 * Math.PI * 20 * t, 2)), 0);
+    return REC.TAUS.map((t, i) => { const phi = Math.exp(-1 / t), sd = Math.sqrt(REC.PSD20 / at20 * Math.sqrt(s[i]));
+      return { phi, drive: sd * Math.sqrt(1 - phi * phi) }; });
+  })();
+  class Background {
+    constructor(seed) { this.rng = new Rng(seed); this.x = new Float64Array(bgAR.length); }
+    next() {
+      let s = 0, r = 0;
+      for (let i = 0; i < bgAR.length; i++) {
+        if (i & 1) r >>>= 16; else r = this.rng.u32();
+        s += this.x[i] = bgAR[i].phi * this.x[i] + bgAR[i].drive * GAUSS[r & 0xFFFF];
+      }
+      return s + REC.WHITE * GAUSS[this.rng.u32() & 0xFFFF];
+    }
+  }
+
+  // ================================================================ spectra
+  const NFFT = 1024, FS = 1000;
+  const twid = { c: new Float64Array(NFFT / 2), s: new Float64Array(NFFT / 2), hann: new Float64Array(NFFT), sum: 0 };
+  for (let i = 0; i < NFFT / 2; i++) { twid.c[i] = Math.cos(2 * Math.PI * i / NFFT); twid.s[i] = Math.sin(2 * Math.PI * i / NFFT); }
+  for (let i = 0; i < NFFT; i++) { twid.hann[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * (i + 0.5) / NFFT); twid.sum += twid.hann[i] * twid.hann[i]; }
+  function fft(re, im, inverse) {                 // in place, length NFFT
+    for (let i = 1, j = 0; i < NFFT; i++) {
+      let bit = NFFT >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit;
+      if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    const sg = inverse ? 1 : -1;
+    for (let len = 2; len <= NFFT; len <<= 1) {
+      const h = len >> 1, st = NFFT / len;
+      for (let i = 0; i < NFFT; i += len) for (let k = 0; k < h; k++) {
+        const c = twid.c[k * st], s = sg * twid.s[k * st], p = i + k, q = p + h;
+        const xr = re[q] * c - im[q] * s, xi = re[q] * s + im[q] * c;
+        re[q] = re[p] - xr; im[q] = im[p] - xi; re[p] += xr; im[p] += xi;
+      }
+    }
+    if (inverse) for (let i = 0; i < NFFT; i++) { re[i] /= NFFT; im[i] /= NFFT; }
+  }
+  // Two real signals in one transform: x -> real part, y -> imaginary part. One-sided densities (uV^2/Hz).
+  function psdPair(x, y) {
+    const re = new Float64Array(NFFT), im = new Float64Array(NFFT), n = NFFT / 2;
+    let mx = 0, my = 0;
+    for (let i = 0; i < NFFT; i++) { mx += x[i]; my += y[i]; }
+    mx /= NFFT; my /= NFFT;
+    for (let i = 0; i < NFFT; i++) { re[i] = (x[i] - mx) * twid.hann[i]; im[i] = (y[i] - my) * twid.hann[i]; }
+    fft(re, im, false);
+    const px = new Float64Array(n), py = new Float64Array(n), k0 = 2 / (FS * twid.sum) / 4;
+    for (let k = 1; k < n; k++) {
+      const a = re[k], b = im[k], c = re[NFFT - k], d = im[NFFT - k];
+      px[k] = k0 * ((a + c) * (a + c) + (b - d) * (b - d));
+      py[k] = k0 * ((b + d) * (b + d) + (c - a) * (c - a));
+    }
+    return [px, py];
+  }
+  const BAND = [13, 30];
+  const bandPower = p => { let s = 0; for (let k = Math.ceil(BAND[0] * NFFT / FS); k * FS / NFFT <= BAND[1]; k++) s += p[k]; return s * FS / NFFT; };
+  // Phase and amplitude of the 13-30 Hz wave, without delay (needs the future): the reference for everything the
+  // tracker does in real time. Soft band edges, 10-13 and 30-36 Hz.
+  function analytic(x) {
+    const re = Float64Array.from(x), im = new Float64Array(NFFT);
+    fft(re, im, false);
+    for (let k = 0; k < NFFT; k++) {
+      const f = k * FS / NFFT, ramp = u => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, u)));
+      const w = k < NFFT / 2 ? 2 * ramp((f - 10) / 3) * ramp((36 - f) / 6) : 0;
+      re[k] *= w; im[k] *= w;
+    }
+    fft(re, im, true);
+    return { re, im };
+  }
+
+  // ================================================================ the state-space tracker
+  // Beta: a damped rotation; background: three AR(1) processes; white noise. y = x1 + s1 + s2 + s3 + noise.
+  // A Kalman filter estimates all of them every ms. The 2 ms after a pulse are not used: the filter only predicts.
+  // Parameters are fitted to a recording without stimulation or medication and then kept (validation/fit_tracker.mjs).
+  function besselSum(x) {                        // exp(-x) (I0(x) + I1(x)), Abramowitz & Stegun 9.8.1-9.8.4
+    if (x < 3.75) { const y = (x / 3.75) * (x / 3.75);
+      return Math.exp(-x) * (1 + y * (3.5156229 + y * (3.0899424 + y * (1.2067492 + y * (0.2659732 + y * (0.0360768 + y * 0.0045813)))))
+        + x * (0.5 + y * (0.87890594 + y * (0.51498869 + y * (0.15084934 + y * (0.02658733 + y * (0.00301532 + y * 0.00032411))))))); }
+    const t = 3.75 / x;
+    return (0.79788456 + t * (-0.02659432 + t * (-0.00136699 + t * (0.00006236 + t * (-0.00115274 + t * (0.00225261
+      + t * (-0.00259775 + t * (0.00140021 - t * 0.00027682)))))))) / Math.sqrt(x);
+  }
+  // Circular SD (degrees) of the angle of a 2-D normal estimate whose length is nu times its per-axis SD
+  const meanResultant = nu => { const x = nu * nu / 4; return Math.sqrt(Math.PI / 8) * nu * besselSum(x); };
+  const circSd = nu => !(nu > 0) ? 360 : Math.min(360, (nu > 1e3 ? 1 / nu : Math.sqrt(-2 * Math.log(Math.min(1, meanResultant(nu))))) * 180 / Math.PI);
+  const wrap = a => { a = (a + Math.PI) % (2 * Math.PI); return a < 0 ? a + Math.PI : a - Math.PI; };
+
+  class Tracker {
+    constructor(p) {                             // p: f, a (damping), q; phi[3], qs[3]; r; offset, sdScale
+      this.p = p; this.n = 2 + p.phi.length;
+      const th = 2 * Math.PI * p.f / FS; this.c = p.a * Math.cos(th); this.s = p.a * Math.sin(th);
+      this.x = new Float64Array(this.n); this.P = new Float64Array(this.n * this.n); this.T = new Float64Array(this.n * this.n);
+      this.q = [p.q, p.q, ...p.qs];
+      this.P[0] = this.P[this.n + 1] = p.q / (1 - p.a * p.a);
+      p.phi.forEach((f, i) => { this.P[(2 + i) * (this.n + 1)] = p.qs[i] / (1 - f * f); });
+    }
+    step(y, use) {
+      const { n, x, P, T, c, s, p } = this;
+      const a = x[0], b = x[1]; x[0] = c * a - s * b; x[1] = s * a + c * b;
+      for (let i = 2; i < n; i++) x[i] *= p.phi[i - 2];
+      for (let j = 0; j < n; j++) {              // T = F P
+        T[j] = c * P[j] - s * P[n + j]; T[n + j] = s * P[j] + c * P[n + j];
+        for (let i = 2; i < n; i++) T[i * n + j] = p.phi[i - 2] * P[i * n + j];
+      }
+      for (let i = 0; i < n; i++) {              // P = T F' + Q
+        const u = T[i * n], v = T[i * n + 1]; P[i * n] = c * u - s * v; P[i * n + 1] = s * u + c * v;
+        for (let j = 2; j < n; j++) P[i * n + j] = T[i * n + j] * p.phi[j - 2];
+        P[i * n + i] += this.q[i];
+      }
+      if (!use) return;
+      let S = p.r, e = y;
+      for (let i = 0; i < n; i++) {              // T[0..n-1] = P H'
+        let h = P[i * n]; for (let j = 2; j < n; j++) h += P[i * n + j]; T[i] = h;
+        if (i !== 1) { S += h; e -= x[i]; }
+      }
+      for (let i = 0; i < n; i++) x[i] += T[i] / S * e;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) P[i * n + j] -= T[i] * T[j] / S;
+    }
+    get amp() { return Math.hypot(this.x[0], this.x[1]); }
+    get phase() { return wrap(Math.atan2(this.x[1], this.x[0]) + this.p.offset); }
+    get nu() { return this.amp / Math.sqrt((this.P[0] + this.P[this.n + 1]) / 2); }
+    get sd() { return circSd(this.nu / this.p.sdScale); }
+    copyFrom(o) { this.x.set(o.x); this.P.set(o.P); }
+  }
+
+  // ================================================================ stimulation
+  const BLANK = 2, GATE = 40;                    // ms after a pulse the tracker ignores; largest phase SD for a timed pulse
+  const CHRONAXIE = 225, PW_REF = 60;            // us; rigidity control, Reich et al. 2015
+  const widthFactor = pw => (1 + CHRONAXIE / PW_REF) / (1 + CHRONAXIE / pw);
+  const shareOf = (name, mA, pw) => Math.min(1, CONST[name].sharePerMA * mA * widthFactor(pw));
+
+  // ADAPT-PD's two algorithms (Stanslaski et al. 2024). Times in ms.
+  const ADAPT = {
+    one: { every: 100, window: 100, onset: 200, blank: 550, up: 250, down: 250 },
+    two: { every: 200, window: 1000, onset: 1200, up: 150000, down: 300000 },
+  };
+  class Adaptive {
+    constructor(kind, set) {                     // set: lower, upper (mA); thr, or lo and hi (uV); clock
+      this.kind = kind; this.A = ADAPT[kind]; this.set = set; this.I = set.lower; this.t = 0;
+      this.sum = 0; this.blocks = []; this.run = 0; this.high = false; this.zone = 0; this.dir = 0; this.blankUntil = 0; this.level = NaN;
+    }
+    step(amp) {                                  // once per ms with the tracked beta amplitude; returns the current
+      const { A, set } = this, span = Math.max(0, set.upper - set.lower);
+      this.sum += amp; this.t++;
+      if (this.t % A.every === 0) {
+        this.blocks.push(this.sum / A.every); this.sum = 0;
+        if (this.blocks.length > A.window / A.every) this.blocks.shift();
+        this.level = this.blocks.reduce((a, b) => a + b, 0) / this.blocks.length;
+        if (this.kind === "one") this.decideOne(); else this.decideTwo();
+      }
+      const clock = this.kind === "two" ? set.clock : 1;
+      if (this.kind === "one") this.dir = this.high ? 1 : -1;
+      this.I += this.dir > 0 ? span / A.up * clock : this.dir < 0 ? -span / A.down * clock : 0;
+      return this.I = Math.min(set.upper, Math.max(set.lower, this.I));
+    }
+    decideOne() {                                // beyond the threshold for the onset time: ramp to the other limit
+      if (this.t <= this.blankUntil) { this.run = 0; return; }
+      if ((this.level > this.set.thr) === this.high) { this.run = 0; return; }
+      this.run += this.A.every;
+      if (this.run >= this.A.onset) { this.high = !this.high; this.run = 0; this.blankUntil = this.t + this.A.blank; }
+    }
+    decideTwo() {                                // above the upper threshold: rise; below the lower: fall; between: hold
+      const z = this.level > this.set.hi ? 1 : this.level < this.set.lo ? -1 : 0;
+      this.run = z === this.zone ? this.run + this.A.every : this.A.every;
+      this.zone = z; this.dir = z && this.run >= this.A.onset ? z : 0;
+    }
+  }
+
+  // ================================================================ one run: the stimulated model and its twin
+  const DEFAULTS = {
+    amp: 3, freq: 130, pw: 60,                   // mA, Hz, us
+    target: 270, random: false,                  // degrees; true: pulses at random times instead
+    lower: 1.5, upper: 3, clock: 20,             // limits of the adaptive modes (mA); how much faster the slow ramps run
+  };
+  const FORK = 400, JUDGE = 300, NRING = 16384, NSLOW = 16384, SLOW = 100;
+
+  class Channel {                                // a copy of the model, its electrode and its tracker
+    constructor(name, seed) {
+      this.name = name; this.c = CONST[name]; this.model = new MODELS[name](seed);
+      this.slow = this.c.mean; this.tracker = new Tracker(this.c.tracker); this.beta = 0; this.lfp = 0;
+    }
+    step(kick, share, noise, use) {
+      this.model.step(kick, share);
+      const raw = this.model.raw; this.slow += (raw - this.slow) * REC.HP;
+      this.beta = this.c.scale * (raw - this.slow); this.lfp = this.beta + noise;
+      this.tracker.step(this.lfp, use);
+    }
+    copyFrom(o) { this.model.copyFrom(o.model); this.slow = o.slow; this.beta = o.beta; this.lfp = o.lfp; this.tracker.copyFrom(o.tracker); }
+  }
+
+  // Bursts (Tinkhauser et al. 2017): the amplitude, averaged over 200 ms, stays above the 75th percentile of the run
+  // without stimulation or medication (CONST[model].burst) for at least 100 ms
+  class Bursts {
+    constructor(thr) { this.thr = thr; this.run = 0; this.hist = new Float64Array(6); this.time = 0; this.n = 0; this.buf = new Float64Array(200); this.i = 0; this.mean = 0; }
+    step(a) {
+      this.mean += (a - this.buf[this.i]) / 200; this.buf[this.i] = a; this.i = (this.i + 1) % 200;
+      if (this.mean > this.thr) { this.run++; return; }
+      if (this.run >= 100) { this.hist[Math.min(5, Math.floor(this.run / 200))]++; this.n++; this.time += this.run; }
+      this.run = 0;
+    }
+  }
+
+  class Sim {
+    constructor(name, seed, opt = {}) {
+      this.name = name; this.seed = seed; this.c = CONST[name];
+      this.set = Object.assign({}, DEFAULTS, this.c.thresholds, opt.set);
+      this.main = new Channel(name, seed); this.twin = new Channel(name, seed);
+      this.bg = new Background(seed + 1000); this.rnd = new Rng(seed + 2000);
+      this.t = 0; this.med = 0; this.medTo = 0; this.medRate = 0;
+      this.ring = {}; for (const k of ["lfp", "beta", "twin", "amp", "ampTwin", "phase", "I"]) this.ring[k] = new Float32Array(NRING);
+      this.slow = {}; for (const k of ["amp", "twin", "I", "med"]) this.slow[k] = new Float32Array(NSLOW);
+      this.nslow = 0; this.acc = [0, 0];
+      this.pulses = []; this.lastPulse = -1e9; this.queue = []; this.useTwin = opt.twin !== false; this.twinOn = false; this.mode = "off"; this.I = 0; this.t0 = 0;
+      this.bursts = [new Bursts(1e9), new Bursts(1e9)]; this.sumI = 0;
+      if (opt.med) this.medicate(opt.med);
+      for (let i = 0; i < (opt.settle === undefined ? 2000 : opt.settle); i++) this.tick();
+      this.start(opt.mode || "off");
+    }
+    medicate(m) { this.med = this.medTo = m; this.medRate = 0; this.main.model.medication(m); this.twin.model.medication(m); }
+    drift(to, ms) { this.medTo = to; this.medRate = Math.abs(to - this.med) / ms; }       // e.g. a dose wearing off
+    // modes: off, single, timed, continuous, one, two
+    // The twin is the same run without stimulation. It goes on through changes of mode; single pulses fork it afresh.
+    start(mode) {
+      if (!this.twinOn || this.mode === "single") this.twin.copyFrom(this.main);
+      this.mode = mode; this.twinOn = this.useTwin && mode !== "single";
+      this.ctl = mode === "one" ? new Adaptive("one", this.limits()) : mode === "two" ? new Adaptive("two", this.limits()) : null;
+      this.I = 0; this.next = this.t; this.queue = []; this.dPrev = NaN; this.lastCross = -1e9;
+      this.recount();
+    }
+    recount() {                                  // start the averages of summary() again
+      this.t0 = this.t; this.pw = { main: 0, twin: 0, n: 0 }; this.energy = 0; this.on = 0; this.sumI = 0; this.count = 0;
+      this.bursts = [new Bursts(this.c.burst), new Bursts(this.c.burst)];
+    }
+    limits() {
+      const s = this.set;
+      return { lower: Math.min(s.lower, s.upper), upper: s.upper, thr: s.thr, lo: s.lo, hi: s.hi, clock: s.clock };
+    }
+    fire() { if (this.mode === "single") this.queue = [this.t]; }   // a pulse in the next ms
+
+    tick() {                                     // one ms
+      const { set, main, twin, ring } = this, i = this.t % NRING;
+      if (this.med !== this.medTo) {
+        const d = this.medTo - this.med; this.med = Math.abs(d) <= this.medRate ? this.medTo : this.med + Math.sign(d) * this.medRate;
+        main.model.medication(this.med); twin.model.medication(this.med);
+      }
+      // --- is there a pulse in this ms?
+      let kick = -1, mA = set.amp;
+      if (this.mode === "continuous" || this.ctl) {
+        const goal = this.ctl ? this.I : set.amp, slew = Math.max(1, set.amp) / 250;
+        if (this.ctl) this.ctl.set = this.limits(), this.I = this.ctl.step(main.tracker.amp);
+        else this.I += Math.max(-slew, Math.min(slew, goal - this.I));
+        mA = this.I;
+        if (this.next < this.t) this.next = this.t;
+        if (this.next < this.t + 1) {
+          if (mA > 0.05) kick = Math.min(main.model.sub - 1, Math.floor((this.next - this.t) * main.model.sub));
+          this.next += 1000 / set.freq;
+        }
+      } else if (this.queue.length) {
+        const k = this.queue.findIndex(q => q <= this.t); if (k >= 0) { kick = 0; this.queue.splice(k, 1); }
+      }
+      if (kick >= 0) this.pulse(mA, kick);
+      // --- advance both copies with the same noise
+      const share = kick >= 0 ? shareOf(this.name, mA, set.pw) : 0, noise = this.bg.next();
+      main.step(kick, share, noise, this.t - this.lastPulse >= BLANK);
+      if (this.twinOn && this.mode === "single" && this.t - this.forkAt > FORK) this.twinOn = false;
+      if (this.twinOn) twin.step(-1, 0, noise, true);
+      // --- keep
+      const amp = main.tracker.amp, ampT = this.twinOn ? twin.tracker.amp : NaN;
+      ring.lfp[i] = main.lfp; ring.beta[i] = main.beta; ring.twin[i] = this.twinOn ? twin.beta : NaN;
+      ring.amp[i] = amp; ring.ampTwin[i] = ampT; ring.phase[i] = main.tracker.phase; ring.I[i] = this.I;
+      this.acc[0] += amp; this.acc[1] += ampT; this.sumI += this.ctl || this.mode === "continuous" ? this.I : 0;
+      if (this.ctl && this.I > this.ctl.set.lower + 1e-6) this.on++;
+      this.bursts[0].step(amp); if (this.twinOn) this.bursts[1].step(ampT);
+      this.t++;
+      if (this.t % SLOW === 0) {
+        const j = this.nslow++ % NSLOW;
+        this.slow.amp[j] = this.acc[0] / SLOW; this.slow.twin[j] = this.acc[1] / SLOW; this.slow.I[j] = this.I; this.slow.med[j] = this.med;
+        this.acc[0] = this.acc[1] = 0;
+      }
+      if (this.t % 256 === 0 && this.t - this.t0 >= NFFT && this.twinOn && this.mode !== "single") this.measure();
+      if (this.mode === "timed") this.time();
+      for (let k = this.pulses.length - 1; k >= 0 && k > this.pulses.length - 40; k--) {
+        const p = this.pulses[k]; if (p.judged) break; if (this.t - p.t === JUDGE) this.judge(p);
+      }
+    }
+    time() {                                     // one pulse per wave, when the tracked phase passes the target
+      const tr = this.main.tracker, d = wrap(tr.phase + 2 * Math.PI * tr.p.f / FS - this.set.target * Math.PI / 180);
+      const crossed = this.dPrev < 0 && d >= 0 && d < 1.5; this.dPrev = d;
+      if (!crossed || tr.sd > GATE || this.t - this.lastCross < 500 / tr.p.f) return;
+      this.lastCross = this.t;
+      this.queue.push(this.t + (this.set.random ? Math.floor(this.rnd.unit() * 1000 / tr.p.f) : 0));
+    }
+    pulse(mA, kick) {
+      const isolated = this.t - this.lastPulse > FORK;
+      if (this.mode === "single" && isolated) { this.twin.copyFrom(this.main); this.twinOn = true; }
+      if (this.mode === "single") this.forkAt = this.t;
+      this.lastPulse = this.t; this.count++; this.energy += mA * mA * this.set.pw;
+      if (this.mode === "single" || this.mode === "timed") {
+        this.pulses.push({ t: this.t, mA, tracked: this.main.tracker.phase, sd: this.main.tracker.sd, isolated, judged: false, effect: NaN, phase: NaN });
+        if (this.pulses.length > 400) this.pulses.splice(0, 100);
+      }
+    }
+    segment(key, end) {                          // the last NFFT samples before `end`, oldest first
+      const r = this.ring[key], x = new Float64Array(NFFT);
+      for (let k = 0; k < NFFT; k++) { const v = r[(end - NFFT + k + NRING) % NRING]; x[k] = v === v ? v : 0; }
+      return x;
+    }
+    // Once 300 ms have passed: the phase the pulse really hit, and its effect on the size of beta over the next 100 ms
+    judge(p) {
+      p.judged = true; if (this.t < NFFT) return;
+      const at = NFFT - JUDGE, single = this.mode === "single", x = this.segment("beta", this.t);
+      const m = analytic(x); let ref = m;
+      if (single) {
+        const y = this.segment("twin", this.t); for (let k = 0; k < at; k++) y[k] = x[k];   // before the pulse they are one
+        ref = analytic(y);
+        if (p.isolated) { let a = 0, b = 0; for (let k = at; k < at + 100; k++) { a += Math.hypot(m.re[k], m.im[k]); b += Math.hypot(ref.re[k], ref.im[k]); } p.effect = a / b - 1; }
+      }
+      p.phase = Math.atan2(ref.im[at], ref.re[at]);
+    }
+    measure() {                                  // 13-30 Hz power of the model's beta with and without stimulation
+      const [a, b] = psdPair(this.segment("beta", this.t), this.segment("twin", this.t)), A = bandPower(a), B = bandPower(b);
+      this.pw.main += A; this.pw.twin += B; this.pw.n++;
+    }
+    left() { return this.pw.n ? this.pw.main / this.pw.twin : NaN; }     // beta power left since the last recount
+    summary() {
+      const T = this.t - this.t0, D = DEFAULTS;  // energy: relative to continuous DBS at 3 mA, 130 Hz and 60 us
+      return { model: this.name, mode: this.mode, seconds: T / 1000, left: this.left(), pulsesPerS: this.count / T * 1000,
+        energy: this.energy / (D.amp * D.amp * D.pw * D.freq * T / 1000), on: this.ctl ? this.on / T : this.mode === "continuous" ? 1 : NaN,
+        meanI: this.sumI / T, bursts: this.bursts.map(b => Array.from(b.hist, v => v / T * 60000)), burstTime: this.bursts.map(b => b.time / T) };
+    }
+  }
+
+  // Complete runs, for the background workers and the checks. As generators, so that a browser without workers can
+  // do them in slices.
+  function* trialRun(o) {                        // model, seed, seconds, mode, set, med -> summary
+    const sim = new Sim(o.model, o.seed, { set: o.set, med: o.med, mode: o.mode });
+    for (let i = 1; i <= o.seconds * 1000; i++) { sim.tick(); if (i % 50 === 0) yield; }
+    return sim.summary();
+  }
+  // Mean tracked amplitude off medication at a fixed current: how ADAPT-PD measures its thresholds (30-s averages)
+  function* levelRun(o) {                        // model, mA, set, seconds, seed -> uV
+    const sim = new Sim(o.model, o.seed || 77, { set: Object.assign({}, o.set, { amp: o.mA }), mode: o.mA > 0 ? "continuous" : "off", twin: false });
+    const n = (o.seconds || 30) * 1000; let a = 0;
+    for (let i = -2000; i < n; i++) { sim.tick(); if (i >= 0) a += sim.main.tracker.amp; if (i % 50 === 0) yield; }
+    return a / n;
+  }
+  const finish = g => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };
+  const trial = o => finish(trialRun(o)), level = o => finish(levelRun(o));
+  const thresholdOne = (off, on) => off - 0.75 * (off - on);
+  function average(runs) {                       // of several summaries; long: bursts over 0.4 s per minute
+    const m = f => runs.reduce((a, r) => a + f(r), 0) / runs.length, L = runs.map(r => r.left), long = k => r => r.bursts[k].slice(2).reduce((a, b) => a + b, 0);
+    return { left: [m(r => r.left), Math.min(...L), Math.max(...L)], energy: m(r => r.energy), meanI: m(r => r.meanI), on: m(r => r.on),
+      pulsesPerS: m(r => r.pulsesPerS), long: m(long(0)), longWithout: m(long(1)) };
+  }
+
+  return { CONST, Rng, GAUSS, poissonTable, LOOP, OSC, NET, REC, ADAPT, DEFAULTS, FS, NFFT, NRING, NSLOW, SLOW, FORK, JUDGE, BLANK, GATE, BAND,
+    oscUnits, wiring, J_EXC, J_GG, J_GS, LoopModel, OscillatorModel, SpikingModel, MODELS, Background, bgAR, fft, psdPair, bandPower, analytic,
+    meanResultant, circSd, wrap, Tracker, widthFactor, shareOf, Adaptive, Channel, Bursts, Sim, trialRun, levelRun, trial, level, thresholdOne, average };
+}
+
+// The page: controls, background runs, drawings. Everything that computes is in core.js.
+(() => {
+  const C = BetaCore(CONST), $ = id => document.getElementById(id), all = q => Array.from(document.querySelectorAll(q));
+  const TAU = 2 * Math.PI, DEG = 180 / Math.PI, NR = C.NRING, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const pct = v => isFinite(v) ? `${Math.round(100 * v)}%` : "–", mA = v => `${v.toFixed(1)} mA`;
+  const deg = rad => ((Math.round(rad * DEG) % 360) + 360) % 360, at = (list, x) => list.find(p => p[0] === x)[1];
+
+  const NAME = { loop: "STN–GPe loop", osc: "Coupled oscillators", net: "Spiking network" };
+  const MODE = {                                  // starting speed; ms shown in the second figure
+    single: { speed: 0.25, span: 10000 }, timed: { speed: 0.5, span: 10000 }, continuous: { speed: 1, span: 30000 },
+    one: { speed: 1, span: 30000 }, two: { speed: 4, span: 120000 } };
+  const WIN = 1500, ENOUGH = 3000, SEED = 1;      // ms in the first figure; ms before a result is shown
+  const SETTLE = { loop: 10000, osc: 10000, net: 2000 };   // ms simulated before the page shows a run
+  const S = { name: "loop", mode: "continuous", on: false, set: Object.assign({}, C.DEFAULTS), med: 0, running: true, speed: 1,
+              rate: NaN, byHand: false, levels: null, tried: [] };
+  let sim;
+  const pulsed = () => S.mode === "single" || S.mode === "timed", adaptive = () => S.mode === "one" || S.mode === "two";
+  const recorded = () => CONST[S.name].recorded, seconds = () => (sim.t - sim.t0) / 1000;
+
+  // ================================================================ runs in the background
+  // jobs: [kind, arguments] with kind "trial" or "level" (core.js). In workers; without workers, in slices on this page.
+  let workerUrl;
+  function background(jobs, progress) {
+    const out = new Array(jobs.length), workers = []; let next = 0, finished = 0, stopped = false, fell = false;
+    const stop = () => { stopped = true; workers.forEach(w => w.terminate()); };
+    const result = new Promise(resolve => {
+      const got = (i, r) => { out[i] = r; finished++; if (progress) progress(finished, jobs.length); if (finished === jobs.length) { stop(); resolve(out); } };
+      const here = async () => {
+        if (fell || stopped) return; fell = true; workers.forEach(w => w.terminate()); next = finished = 0;
+        while (next < jobs.length && !stopped) {
+          const i = next++, g = C[`${jobs[i][0]}Run`](jobs[i][1]); let r, t = performance.now();
+          while (!(r = g.next()).done) if (performance.now() - t > 12) { await new Promise(go => setTimeout(go)); if (stopped) return; t = performance.now(); }
+          got(i, r.value);
+        }
+      };
+      try {
+        workerUrl = workerUrl || URL.createObjectURL(new Blob([`${BetaCore}\nconst C = BetaCore(${JSON.stringify(CONST)});\n`
+          + "onmessage = e => { const [i, kind, a] = e.data; postMessage([i, C[kind](a)]); };"], { type: "text/javascript" }));
+        const count = Math.min(jobs.length, clamp((navigator.hardwareConcurrency || 4) - 1, 1, 8));
+        for (let k = 0; k < count; k++) {
+          const w = new Worker(workerUrl), give = () => { if (next < jobs.length) { const i = next++; w.postMessage([i, ...jobs[i]]); } };
+          w.onmessage = e => { if (stopped || fell) return; got(...e.data); if (!stopped) give(); };
+          w.onerror = e => { e.preventDefault(); here(); };
+          workers.push(w); give();
+        }
+      } catch (e) { here(); }
+    });
+    return { result, stop };
+  }
+
+  // ================================================================ thresholds of the adaptive modes
+  // They follow from the average beta at 0 mA and at the two limits, off medication, as in ADAPT-PD. Averages that are not
+  // known yet are measured in the background, with the seeds and lengths of validation/make_constants.mjs.
+  const levels = {}, levelKey = (name, I, s) => I === 0 ? `${name} 0` : [name, I, s.freq, s.pw].join(" ");
+  for (const n in CONST) { const t = CONST[n].thresholds, D = C.DEFAULTS; levels[levelKey(n, 0, D)] = t.off; levels[levelKey(n, D.lower, D)] = t.hi; levels[levelKey(n, D.upper, D)] = t.lo; }
+  const missing = (name, s) => [...new Set([0, s.lower, s.upper])].filter(I => levels[levelKey(name, I, s)] === undefined);
+  function fromLevels(name, s) {
+    const [off, a, b] = [0, s.lower, s.upper].map(I => levels[levelKey(name, I, s)]);
+    return { off, hi: Math.max(a, b), lo: Math.min(a, b), thr: C.thresholdOne(off, b) };
+  }
+  function measure(name, set) {                   // -> { stop, result }; when result resolves, nothing is missing any more
+    const { lower, upper, freq, pw } = set, s = { lower, upper, freq, pw }, need = missing(name, s), SEEDS = [31, 32, 33, 34];
+    const run = background(need.flatMap(mA => SEEDS.map(seed => ["level", { model: name, mA, set: { freq, pw }, seconds: name === "net" ? 25 : 60, seed }])));
+    return { stop: run.stop, result: run.result.then(r => need.forEach((I, i) => { levels[levelKey(name, I, s)] = r.slice(4 * i, 4 * i + 4).reduce((a, b) => a + b, 0) / 4; })) };
+  }
+  let measuring = null;
+  function thresholds() {
+    if (measuring) { clearTimeout(measuring.timer); if (measuring.stop) measuring.stop(); measuring = null; }
+    if (S.byHand) return;
+    const use = t => { S.levels = t; Object.assign(S.set, { thr: t.thr, hi: t.hi, lo: t.lo }); sync(); };
+    if (!missing(S.name, S.set).length) { use(fromLevels(S.name, S.set)); return; }
+    if (S.set.thr === undefined) use(CONST[S.name].thresholds);         // until the measurement is done
+    if (!adaptive()) return;
+    const me = measuring = {};
+    me.timer = setTimeout(() => {                 // wait until the slider rests
+      const m = measure(S.name, S.set); me.stop = m.stop;
+      m.result.then(() => { if (measuring === me) { measuring = null; use(fromLevels(S.name, S.set)); fresh(); } });
+    }, 400);
+  }
+
+  // ================================================================ the run on the page
+  function newSim() {
+    sim = new C.Sim(S.name, SEED, { set: S.set, med: S.med, settle: SETTLE[S.name] });
+    sim.set = S.set;                              // the controls act on the run directly
+    sim.start(S.on || S.mode === "single" ? S.mode : "off");
+    trail.main.fill(NaN); trail.twin.fill(NaN); clearRaster(); spec = null; debt = 0; S.rate = NaN;
+  }
+  function keep() {                               // remember the setting that is about to change, if it ran long enough
+    if (!sim || !S.on || S.mode === "single" || seconds() < 8) return;
+    const r = sim.summary(); S.tried.push({ mode: S.mode, random: S.set.random, target: S.set.target, energy: r.energy, left: r.left });
+    if (S.tried.length > 24) S.tried.shift();
+  }
+  function fresh() { keep(); sim.recount(); }     // averages start again after every change
+  function turn(on) { keep(); S.on = on; sim.start(on ? S.mode : "off"); sync(); }
+  function act() { if (S.mode === "single") sim.fire(); else turn(!S.on); }
+  function setMode(mode) {
+    keep(); S.mode = mode; setSpeed(MODE[mode].speed);
+    sim.start(S.on || mode === "single" ? mode : "off"); show(); thresholds();
+  }
+  function setModel(name) { keep(); S.name = name; S.tried = []; S.table = null; S.byHand = false; S.set.thr = undefined; thresholds(); newSim(); show(); }
+  function setMed(m) { S.med = m; sim.medicate(m); S.tried = []; fresh(); }
+  function wearOff() { if (sim.med < 1) sim.medicate(1); S.tried = []; sim.drift(0, 1800000 / S.set.clock); fresh(); }
+  function setSpeed(v) { S.speed = v; $("speed").value = String(v); }
+  function changed(key) {
+    const s = S.set;
+    keep();
+    if (key === "lower" && s.lower > s.upper) s.upper = s.lower;
+    if (key === "upper" && s.upper < s.lower) s.lower = s.upper;
+    sim.recount(); clearExample(); sync();
+    if (key === "lower" || key === "upper" || key === "freq" || key === "pw") thresholds();
+  }
+
+  // ================================================================ examples
+  const EXAMPLES = [
+    { title: "Loop: continuous DBS", model: "loop", mode: "continuous",
+      text: r => `130 pulses a second at 3 mA. Beta left settles near ${pct(at(r.amplitude, 3))} within half a minute.` },
+    { title: "Loop: the same current at 20 Hz", model: "loop", mode: "continuous", set: { freq: 20 },
+      text: r => `Same pulses, fewer of them. About ${pct(at(r.frequency, 20))} of beta is left.` },
+    { title: "Loop: adaptive DBS, one threshold", model: "loop", mode: "one",
+      text: r => `The current follows single bursts. About ${pct(r.compare.one.left[0])} of beta is left, for ${pct(r.compare.one.energy)} of the energy of continuous DBS. The panel at the right shows what continuous DBS does with that energy.` },
+    { title: "Loop: adaptive DBS, fully on and off", model: "loop", mode: "one", set: { lower: 0 },
+      text: () => "The lower limit is 0 mA, so stimulation stops between bursts, as in the first trial of adaptive DBS (Little et al. 2013)." },
+    { title: "Oscillators: pulses timed to lower beta", model: "osc", mode: "timed", speed: 1, set: { target: 270 },
+      text: r => `One pulse per wave at 270°, on its way up from the trough. After about 15 s, beta left settles near ${pct(at(r.timed, 270))}.` },
+    { title: "Oscillators: pulses timed to raise it", model: "osc", mode: "timed", speed: 1, set: { target: 45 },
+      text: r => `The same pulses, just after the peak, push the units together. After about 15 s there is more beta than in the run left alone (${pct(at(r.timed, 45))} in the recorded runs).` },
+    { title: "Oscillators: as many pulses at random times", model: "osc", mode: "timed", speed: 1, set: { target: 270, random: true },
+      text: r => `The control for the two examples above. After about 15 s, beta left settles near ${pct(r.random)}.` },
+    { title: "Oscillators: two thresholds while a dose wears off", model: "osc", mode: "two", med: 1, wear: true,
+      text: () => "Medication fades over 90 s. The current starts at its lower limit and climbs once beta is back above the upper threshold." },
+    { title: "Spiking network: one pulse at a time", model: "net", mode: "single", pulse: true,
+      text: () => "The first pulse comes by itself. In the middle panel, the few STN cells it reaches (top rows, orange) fall silent for about 17 ms. Press Space for more." },
+    { title: "Spiking network: continuous DBS", model: "net", mode: "continuous",
+      text: r => `At 130 Hz the cells the pulses reach stay silent. They are only ${pct(3 * CONST.net.sharePerMA)} of the STN, yet beta falls to about ${pct(at(r.amplitude, 3))}.` },
+  ];
+  function applyExample(ex) {
+    S.name = ex.model; S.mode = ex.mode; S.on = true; S.byHand = false; S.tried = []; S.table = null; S.med = ex.med || 0;
+    S.set = Object.assign({}, C.DEFAULTS, ex.set); setSpeed(ex.speed || MODE[ex.mode].speed); S.running = true;
+    thresholds(); newSim(); show();
+    if (ex.wear) sim.drift(0, 1800000 / S.set.clock);
+    if (ex.pulse) sim.queue.push(sim.t + 300);
+    $("preset").value = String(EXAMPLES.indexOf(ex)); $("presetText").textContent = ex.text(recorded());
+  }
+  function clearExample() { $("preset").value = ""; $("presetText").textContent = ""; }
+
+  // ================================================================ compare the modes
+  const ROWS = { continuous: "Continuous DBS", one: "Adaptive DBS, one threshold", two: "Adaptive DBS, two thresholds", timed: "Phase-timed pulses", random: "As many at random times" };
+  const LEN = { loop: 60, osc: 40, net: 10 }, TIMES = { continuous: 1, one: 2.5, two: 4, timed: 1.3, random: 1.3 };   // seconds, as in validation/test_models.mjs
+  const describe = (mode, s) => ({
+    continuous: `${mA(s.amp)}, ${s.freq} Hz, ${s.pw} µs`, one: `${s.lower.toFixed(1)} to ${mA(s.upper)}, threshold ${s.thr.toFixed(2)} µV`,
+    two: `${s.lower.toFixed(1)} to ${mA(s.upper)}, thresholds ${s.lo.toFixed(2)} and ${s.hi.toFixed(2)} µV`, timed: `${mA(s.amp)} at ${s.target}°`, random: mA(s.amp) })[mode];
+  function showTable() {
+    const t = S.table || { set: Object.assign({}, C.DEFAULTS, CONST[S.name].thresholds), med: 0, rows: recorded().compare };
+    const row = r => `<td>${pct(r.left[0])} (${Math.round(100 * r.left[1])}–${Math.round(100 * r.left[2])})</td><td>${r.long.toFixed(1)}</td>`;
+    $("cmpRows").innerHTML = Object.keys(ROWS).filter(m => t.rows[m]).map(m => { const r = t.rows[m], p = m === "timed" || m === "random";
+      return `<tr><td>${ROWS[m]}</td><td>${describe(m, t.set)}${p ? `, ${r.pulsesPerS.toFixed(1)} pulses a second` : ""}</td>${row(r)}<td>${p ? "–" : mA(r.meanI)}</td><td>${pct(r.energy)}</td></tr>`; }).join("");
+    const none = Object.values(t.rows).reduce((a, r) => a + r.longWithout, 0) / Object.keys(t.rows).length;
+    $("cmpText").innerHTML = `<b>${NAME[S.name]}</b>, ${S.table ? `your settings, ${t.med === 0 ? "off medication" : t.med === 1 ? "on medication" : `medication at ${pct(t.med)}`}` : "recorded at the default settings, off medication"}. Every mode ran three times for ${LEN[S.name]} to ${4 * LEN[S.name]} s. `
+      + `Beta left is the mean, with the lowest and highest run in brackets. Left alone, the model has ${none.toFixed(1)} bursts over 0.4 s per minute. Energy is relative to continuous DBS at 3 mA, 130 Hz and 60 µs.`;
+    $("cmpBack").hidden = !S.table;
+  }
+  let comparing = null;
+  async function compare() {
+    if (comparing) { comparing.stop(); comparing = null; $("cmp").textContent = "Run with my settings"; $("cmpMsg").textContent = "Stopped."; return; }
+    const me = comparing = { stop() {} }, name = S.name, set = Object.assign({}, S.set), med = S.med, say = t => { $("cmpMsg").textContent = t; };
+    $("cmp").textContent = "Stop";
+    if (!S.byHand) {
+      if (missing(name, set).length) { say("Measuring the thresholds…"); const m = measure(name, set); me.stop = m.stop; await m.result; if (comparing !== me) return; }
+      const t = fromLevels(name, set); Object.assign(set, { thr: t.thr, hi: t.hi, lo: t.lo });
+    }
+    const jobs = Object.keys(ROWS).flatMap(m => [41, 42, 43].map(seed => ({ m, a: { model: name, seed, seconds: Math.round(LEN[name] * TIMES[m]), med,
+      mode: m === "random" ? "timed" : m, set: Object.assign({}, set, { random: m === "random" }) } }))).sort((p, q) => q.a.seconds - p.a.seconds);
+    say("0 of 15 runs done");
+    const run = background(jobs.map(j => ["trial", j.a]), (n, of) => say(`${n} of ${of} runs done`)); me.stop = run.stop;
+    const out = await run.result; if (comparing !== me) return;
+    comparing = null; $("cmp").textContent = "Run with my settings"; say(`Done: ${NAME[name]}.`);
+    if (name !== S.name) return;
+    const rows = {}; for (const m in ROWS) rows[m] = C.average(out.filter((_, i) => jobs[i].m === m));
+    S.table = { set, med, rows }; showTable();
+    for (const m of ["continuous", "one", "two", "timed"]) S.tried.push({ mode: m, random: false, target: set.target, energy: rows[m].energy, left: rows[m].left[0] });
+  }
+
+  // ================================================================ what the middle panel shows, kept as the model runs
+  const TRAIL = 180, trail = { main: new Float32Array(2 * TRAIL), twin: new Float32Array(2 * TRAIL) };
+  const RW = 500, RS = 125, RH = 250, HOLD = 17;  // raster: 500 ms; every 8th STN cell, then every 16th GPe cell; ms a pulse holds the cells it reaches
+  const raster = { cv: document.createElement("canvas") };
+  raster.cv.width = RW; raster.cv.height = RH; raster.ctx = raster.cv.getContext("2d"); raster.img = raster.ctx.createImageData(RW, RH);
+  raster.px = new Uint32Array(raster.img.data.buffer);
+  const word = hex => { const v = parseInt(hex.slice(1), 16); return (0xFF000000 | (v & 255) << 16 | (v >> 8 & 255) << 8 | v >> 16) >>> 0; };
+  function clearRaster() { raster.px.fill(0); raster.ink = word(col.ink); raster.hit = word(col.stim); raster.band = (raster.hit & 0xFFFFFF | 0x40000000) >>> 0; }
+  function keepView() {
+    const a = sim.main.model, b = sim.twinOn ? sim.twin.model : null;
+    if (S.name === "loop") {
+      const i = 2 * (sim.t % TRAIL); trail.main[i] = a.y[0]; trail.main[i + 1] = a.y[1]; trail.twin[i] = b ? b.y[0] : NaN; trail.twin[i + 1] = b ? b.y[1] : NaN;
+    } else if (S.name === "net") {
+      const { NS, NG, SUB } = C.NET, x = sim.t % RW, px = raster.px, since = sim.t - sim.lastPulse, hit = since < 50 ? a.reached : 0;
+      for (let r = 0; r < RH; r++) px[r * RW + x] = since < HOLD && 8 * r < a.reached ? raster.band : 0;
+      for (let k = 1; k <= SUB; k++) {
+        const c = (a.j - k) % a.nd;
+        for (let q = 0; q < a.nS[c]; q++) { const s = a.lS[c * NS + q]; if (s % 8 === 0) px[s / 8 * RW + x] = s < hit ? raster.hit : raster.ink; }
+        for (let q = 0; q < a.nG[c]; q++) { const s = a.lG[c * NG + q]; if (s % 16 === 0) px[(RS + s / 16) * RW + x] = raster.ink; }
+      }
+    }
+  }
+
+  // ================================================================ drawing
+  const CV = {}, col = {}, hover = {}, FONT = "11px system-ui, -apple-system, 'Segoe UI', sans-serif";
+  function colors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const [k, n] of Object.entries({ bg: "bg", ink: "ink", muted: "muted", faint: "faint", grid: "grid", border: "border", alone: "truth", beta: "trk", stim: "stim", betaSoft: "trk-soft", stimSoft: "stim-soft" }))
+      col[k] = cs.getPropertyValue(`--${n}`).trim();
+  }
+  function size(id) {
+    const cv = $(id), dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); CV[id] = { ctx, w, h };
+  }
+  const CANVASES = ["lfp", "env", "dial", "bursts", "model", "phase", "trade", "spec"], sizes = () => CANVASES.forEach(size);
+  const line = (ctx, x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
+  const disc = (ctx, x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); };
+  function curve(ctx, n, X, Y) {                  // a line through n points; gaps where Y is not a number
+    let pen = false; ctx.beginPath();
+    for (let i = 0; i < n; i++) { const y = Y(i); if (y !== y) { pen = false; continue; } if (pen) ctx.lineTo(X(i), y); else { ctx.moveTo(X(i), y); pen = true; } }
+    ctx.stroke();
+  }
+  function tip(o, x, y, lines) {
+    const { ctx, w } = o; ctx.font = FONT; ctx.setLineDash([]);
+    const tw = Math.max(...lines.map(s => ctx.measureText(s).width)) + 14, th = 15 * lines.length + 8;
+    const bx = clamp(x + 12 + tw > w ? x - 12 - tw : x + 12, 0, Math.max(0, w - tw)), by = Math.max(1, y - th - 8);
+    ctx.fillStyle = col.bg; ctx.strokeStyle = col.faint; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(bx + 0.5, by + 0.5, tw, th, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col.ink; ctx.textAlign = "left"; ctx.textBaseline = "middle"; lines.forEach((s, i) => ctx.fillText(s, bx + 7, by + 12 + 15 * i));
+  }
+  function axes(o, a) {                           // x, y: ranges; xt, yt: ticks; xl, yl: names; fx, fy: formats
+    const { ctx, w, h } = o, q = a.log ? Math.log10 : v => v; ctx.font = FONT;
+    const L = Math.ceil(25 + Math.max(...a.yt.map(v => ctx.measureText(a.fy ? a.fy(v) : v).width))), T = 10, pw = w - L - 10, ph = h - T - 36;
+    const X = v => L + (v - a.x[0]) / (a.x[1] - a.x[0]) * pw, Y = v => T + ph * (1 - (q(v) - q(a.y[0])) / (q(a.y[1]) - q(a.y[0])));
+    ctx.clearRect(0, 0, w, h); ctx.lineWidth = 1; ctx.setLineDash([]); ctx.strokeStyle = col.grid; ctx.fillStyle = col.muted;
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (const v of a.yt) { const y = Math.round(Y(v)) + 0.5; line(ctx, L, y, L + pw, y); ctx.fillText(a.fy ? a.fy(v) : v, L - 5, y); }
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    for (const v of a.xt) ctx.fillText(a.fx ? a.fx(v) : v, X(v), T + ph + 14);
+    ctx.fillText(a.xl, L + pw / 2, h - 5);
+    ctx.save(); ctx.translate(9, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(a.yl, 0, 0); ctx.restore();
+    return { ctx, X, Y, L, T, pw, ph };
+  }
+
+  // ---------------------------------------------------------------- figure 1: LFP, beta, stimulation
+  const BETA = { loop: [-3, 7.5], osc: [-4.6, 4.6], net: [-3, 7] };
+  function drawLfp() {
+    const { ctx, w, h } = CV.lfp, L = 58, pw = w - L - 8, r = sim.ring, t1 = sim.t, t0 = t1 - WIN, X = t => L + (t - t0) / WIN * pw;
+    const foot = 18, hs = 30, gap = 8, H = (h - foot - hs - 2 * gap) / 2;      // the LFP lane, -13 to 15 µV, holds 99% of all 1.5-s windows
+    ctx.clearRect(0, 0, w, h); ctx.font = FONT; ctx.setLineDash([]); ctx.lineWidth = 1; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let k = 0; k <= 3; k++) { const x = Math.round(L + k / 3 * pw) + 0.5; ctx.strokeStyle = col.grid; line(ctx, x, 0, x, h - foot); ctx.fillStyle = col.faint; ctx.fillText(k === 3 ? "now" : `−${1.5 - k / 2} s`, Math.min(x, w - 14), h - 7); }
+    const lane = (y, name, lo, hi, bar) => {      // a name and a scale bar in the margin
+      const Y = v => y + H * (1 - (v - lo) / (hi - lo)); ctx.fillStyle = col.muted; ctx.textAlign = "right"; ctx.fillText(name, L - 8, y + 8);
+      const m = y + H / 2 + 6, d = (Y(0) - Y(bar)) / 2; ctx.strokeStyle = col.muted; line(ctx, L - 9.5, m - d, L - 9.5, m + d); ctx.fillStyle = col.faint; ctx.fillText(`${bar} µV`, L - 14, m); return Y; };
+    const YA = lane(0, "LFP", -13, 15, 5), YB = lane(H + gap, "beta", ...BETA[S.name], 3), ys = 2 * (H + gap);
+    const first = Math.max(t0, 0, t1 - NR), n = t1 - first;
+    if (pulsed()) for (const p of sim.pulses) if (p.t > t0) { ctx.strokeStyle = col.stim; ctx.lineWidth = 1.5; line(ctx, X(p.t), 0, X(p.t), ys + hs); }
+    const wave = (key, y, top, color, lw) => { ctx.save(); ctx.beginPath(); ctx.rect(L, top, pw, H); ctx.clip(); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = "round";
+      curve(ctx, n, i => X(first + i), i => y(r[key][(first + i) % NR])); ctx.restore(); };
+    wave("lfp", YA, 0, col.ink, 1);
+    wave("twin", YB, H + gap, col.alone, 1.6); wave("beta", YB, H + gap, col.beta, 1.8);
+    ctx.fillStyle = col.muted; ctx.textAlign = "right"; ctx.fillText(pulsed() ? "pulses" : "current", L - 8, ys + hs / 2);
+    ctx.strokeStyle = col.grid; ctx.lineWidth = 1; line(ctx, L, ys + hs - 0.5, L + pw, ys + hs - 0.5);
+    if (!pulsed()) area(ctx, n, i => X(first + i), i => r.I[(first + i) % NR], ys, hs, Math.max(S.set.upper, S.set.amp, 1));
+  }
+  function area(ctx, n, X, I, y, h, top) {        // the current, filled from zero
+    if (n < 2) return; const Y = v => y + h - 1 - Math.min(1, v / top) * (h - 3); let any = 0;
+    ctx.beginPath(); ctx.moveTo(X(0), y + h - 1); for (let i = 0; i < n; i++) { any = Math.max(any, I(i)); ctx.lineTo(X(i), Y(I(i))); } ctx.lineTo(X(n - 1), y + h - 1);
+    if (!any) return; ctx.fillStyle = col.stimSoft; ctx.fill(); ctx.strokeStyle = col.stim; ctx.lineWidth = 1.6; curve(ctx, n, X, i => Y(I(i)));
+  }
+
+  // ---------------------------------------------------------------- figure 2: size of beta, thresholds, current
+  function drawEnv() {
+    const o = CV.env, { ctx, w, h } = o, L = 58, pw = w - L - 8, quick = pulsed(), r = sim.ring, q = sim.slow, NS = C.NSLOW;
+    const span = S.mode === "two" && S.set.clock === 1 ? 900000 : MODE[S.mode].span, t1 = sim.t, t0 = t1 - span, X = t => L + (t - t0) / span * pw;
+    // the samples in view: every 2 ms of the last seconds, or 100-ms means (averaged over 1 s for two thresholds)
+    let n, T, A, B, I = () => 0, M = null;
+    if (quick) { const a = Math.max(0, t0, t1 - NR + 1); n = Math.floor((t1 - a) / 2); T = i => a + 2 * i; A = i => r.amp[(a + 2 * i) % NR]; B = i => r.ampTwin[(a + 2 * i) % NR]; }
+    else {
+      const j1 = sim.nslow, j0 = Math.max(0, Math.floor(t0 / C.SLOW), j1 - NS), avg = S.mode === "two" ? 10 : 1; n = j1 - j0; T = i => (j0 + i + 0.5) * C.SLOW;
+      const smooth = a => i => { let s = 0, c = 0; for (let k = Math.max(0, i - avg + 1); k <= i; k++) { s += a[(j0 + k) % NS]; c++; } return s / c; };
+      A = smooth(q.amp); B = smooth(q.twin); I = i => q.I[(j0 + i) % NS];
+      let lo = 1, hi = 0; for (let i = 0; i < n; i++) { const v = q.med[(j0 + i) % NS]; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+      if (hi - lo > 0.01) M = i => q.med[(j0 + i) % NS];
+    }
+    const foot = 18, hs = 36, hm = M ? 24 : 0, gap = 9, H = h - foot - hs - gap - (M ? hm + gap : 0) - 4, top = S.mode === "two" ? 3 : 4.5, Y = v => 4 + H * (1 - v / top);
+    ctx.clearRect(0, 0, w, h); ctx.font = FONT; ctx.setLineDash([]); ctx.lineWidth = 1; ctx.textBaseline = "middle";
+    const step = span / (span === 10000 ? 5 : 6);
+    for (let k = 0; k * step <= span; k++) { const t = k * step, x = Math.round(X(t1 - t)) + 0.5; ctx.strokeStyle = col.grid; line(ctx, x, 0, x, h - foot); ctx.fillStyle = col.faint; ctx.textAlign = "center";
+      ctx.fillText(k ? span === 900000 ? `−${t / 60000} min` : `−${t / 1000} s` : "now", clamp(x, 0, w - 14), h - 7); }
+    ctx.textAlign = "right"; for (let v = 0; v <= top; v++) { ctx.strokeStyle = col.grid; line(ctx, L, Math.round(Y(v)) + 0.5, L + pw, Math.round(Y(v)) + 0.5); ctx.fillStyle = col.faint; ctx.fillText(v === Math.floor(top) ? `${v} µV` : v, L - 6, Y(v)); }
+    ctx.save(); ctx.beginPath(); ctx.rect(L, 0, pw, h); ctx.clip(); ctx.lineJoin = "round";
+    ctx.strokeStyle = col.alone; ctx.lineWidth = 1.4; curve(ctx, n, i => X(T(i)), i => Y(Math.min(B(i), top)));
+    ctx.strokeStyle = col.beta; ctx.lineWidth = 1.7; curve(ctx, n, i => X(T(i)), i => Y(Math.min(A(i), top)));
+    if (adaptive()) {
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = col.ink; ctx.lineWidth = 1.2; const l = S.mode === "one" ? [S.set.thr] : [S.set.hi, S.set.lo];
+      for (const v of l) line(ctx, L, Y(v), L + pw, Y(v)); ctx.setLineDash([]);
+      if (l.length === 2) for (const [s, y] of [["upper", Y(l[0]) - 8], ["lower", Y(l[1]) + 9]]) { ctx.fillStyle = col.bg; ctx.globalAlpha = 0.8; ctx.fillRect(L + 1, y - 6, ctx.measureText(s).width + 6, 12); ctx.globalAlpha = 1; ctx.fillStyle = col.ink; ctx.textAlign = "left"; ctx.fillText(s, L + 4, y); }
+    }
+    const ys = 4 + H + gap;
+    if (quick) for (const p of sim.pulses) if (p.t > t0) { ctx.strokeStyle = col.stim; ctx.lineWidth = 1.5; line(ctx, X(p.t), ys + hs, X(p.t), ys + hs * (1 - Math.max(0.1, p.mA / 5))); }
+    const high = Math.max(S.set.upper, S.set.amp, 1);
+    if (!quick) area(ctx, n, i => X(T(i)), I, ys, hs, high);
+    if (M) { ctx.fillStyle = col.grid; ctx.beginPath(); ctx.moveTo(X(T(0)), ys + hs + gap + hm); for (let i = 0; i < n; i++) ctx.lineTo(X(T(i)), ys + hs + gap + hm * (1 - M(i))); ctx.lineTo(X(T(n - 1)), ys + hs + gap + hm); ctx.fill(); ctx.strokeStyle = col.muted; ctx.lineWidth = 1.2; curve(ctx, n, i => X(T(i)), i => ys + hs + gap + hm * (1 - M(i))); }
+    ctx.restore();
+    ctx.strokeStyle = col.grid; ctx.lineWidth = 1; line(ctx, L, ys + hs - 0.5, L + pw, ys + hs - 0.5); ctx.textAlign = "right"; ctx.fillStyle = col.faint;
+    if (quick) ctx.fillText("pulses", L - 6, ys + hs / 2); else { ctx.fillText(`${high} mA`, L - 6, ys + 5); ctx.fillText("0", L - 6, ys + hs - 3); }
+    if (M) ctx.fillText("dose", L - 6, ys + hs + gap + hm / 2);
+    const m = hover.env; if (m && m.x > L && n > 2) {
+      const i = clamp(Math.round((t0 + (m.x - L) / pw * span - T(0)) / (T(1) - T(0))), 0, n - 1), x = X(T(i)), s = (T(i) - t1) / 1000; ctx.strokeStyle = col.faint; line(ctx, x, 0, x, h - foot);
+      tip(o, x, Math.max(m.y, 80), [`${s.toFixed(1).replace("-", "−")} s`, `beta ${A(i).toFixed(2)} µV`, ...(isFinite(B(i)) ? [`left alone ${B(i).toFixed(2)} µV`] : []), ...(quick ? [] : [`current ${mA(I(i))}`])]); }
+  }
+
+  // ---------------------------------------------------------------- phase dial
+  function drawDial() {
+    const { ctx, w, h } = CV.dial, cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 24, A = rad => rad - Math.PI / 2, tr = sim.main.tracker, timed = S.mode === "timed" && !S.set.random;
+    const P = (rad, r) => [cx + r * Math.cos(A(rad)), cy + r * Math.sin(A(rad))];
+    ctx.clearRect(0, 0, w, h); ctx.setLineDash([]); ctx.strokeStyle = col.grid; ctx.lineWidth = 10; disc(ctx, cx, cy, R); ctx.stroke();
+    ctx.font = FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 1; ctx.strokeStyle = col.faint;
+    for (let d = 0; d < 360; d += 30) line(ctx, ...P(d / DEG, R + 6), ...P(d / DEG, R + (d % 90 ? 9 : 12)));
+    ctx.fillStyle = col.muted; const small = R < 80;
+    for (const [d, s] of [[0, small ? "0°" : "0° peak"], [90, "90°"], [180, small ? "180°" : "180° trough"], [270, "270°"]]) if (!(timed && Math.abs((d - S.set.target + 540) % 360 - 180) < 15)) ctx.fillText(s, ...P(d / DEG, R - (d % 180 ? 24 : 16)));
+    const sd = Math.min(tr.sd, 179) / DEG, ph = tr.phase;
+    ctx.strokeStyle = col.betaSoft; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(cx, cy, R, A(ph - sd), A(ph + sd)); ctx.stroke();
+    ctx.strokeStyle = col.beta; ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.globalAlpha = tr.sd < C.GATE ? 1 : 0.35; line(ctx, cx, cy, ...P(ph, R - 5)); ctx.globalAlpha = 1; ctx.lineCap = "butt";
+    if (timed) {
+      const a = S.set.target / DEG; ctx.strokeStyle = ctx.fillStyle = col.stim; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); line(ctx, cx, cy, ...P(a, R)); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(...P(a, R + 5)); ctx.lineTo(...P(a - 0.1, R + 19)); ctx.lineTo(...P(a + 0.1, R + 19)); ctx.fill();
+    }
+    const done = sim.pulses.filter(p => p.judged && isFinite(p.phase)).slice(-40);
+    done.forEach((p, i) => { ctx.globalAlpha = 0.25 + 0.75 * (i + 1) / done.length; ctx.fillStyle = col.stim; disc(ctx, ...P(p.phase, R), 3.6); ctx.fill(); }); ctx.globalAlpha = 1;
+    ctx.fillStyle = col.ink; disc(ctx, cx, cy, 3); ctx.fill();
+    ctx.fillStyle = col.muted; ctx.fillText(`tracked ${deg(ph)}° ± ${Math.min(180, tr.sd).toFixed(0)}°`, cx, cy + Math.max(14, R * 0.24)); if (timed && !small) ctx.fillText(`target ${S.set.target}°`, cx, cy + Math.max(14, R * 0.24) + 14);
+  }
+
+  // ---------------------------------------------------------------- the inside of the model
+  function drawModel() {
+    const o = CV.model, { ctx, w, h } = o;
+    if (S.name === "loop") {
+      const { X, Y, L, T, pw, ph } = axes(o, { x: [-15, 190], y: [0, 300], xt: [0, 50, 100, 150], yt: [0, 100, 200, 300], xl: "STN (spikes/s)", yl: "GPe (spikes/s)" });
+      ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip(); ctx.lineJoin = ctx.lineCap = "round";
+      for (const [key, color, lw] of [["twin", col.alone, 1.5], ["main", col.beta, 2]]) { const a = trail[key], P = k => 2 * ((sim.t + 1 + k) % TRAIL); ctx.strokeStyle = color; ctx.lineWidth = lw;
+        for (let b = 0; b < 6; b++) { ctx.globalAlpha = 0.12 + 0.88 * (b + 1) / 6; const k0 = b * TRAIL / 6; curve(ctx, TRAIL / 6 + (b < 5 ? 1 : 0), i => X(a[P(k0 + i)]), i => Y(a[P(k0 + i) + 1])); }
+        ctx.globalAlpha = 1; const e = P(TRAIL - 1); if (isFinite(a[e])) { ctx.fillStyle = color; disc(ctx, X(a[e]), Y(a[e + 1]), 4); ctx.fill(); } }
+      ctx.restore(); ctx.lineCap = "butt"; return;
+    }
+    ctx.clearRect(0, 0, w, h); ctx.font = FONT; ctx.setLineDash([]);
+    if (S.name === "osc") {
+      const m = sim.main.model, cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 14, N = C.OSC.N, hit = sim.t - sim.lastPulse < 50 ? m.reached : 0;
+      ctx.strokeStyle = col.grid; ctx.lineWidth = 1; disc(ctx, cx, cy, R * 0.8); ctx.stroke(); line(ctx, cx - R * 0.8, cy, cx + R * 0.8, cy); line(ctx, cx, cy - R * 0.8, cx, cy + R * 0.8);
+      for (const reached of [false, true]) { ctx.fillStyle = reached ? col.stim : col.ink; ctx.globalAlpha = reached ? 0.95 : 0.4;
+        for (let i = reached ? 0 : hit; i < (reached ? hit : N); i++) { const q = R * (0.86 + 0.14 * ((i * 0.618034) % 1)); ctx.fillRect(cx + q * m.si[i] - 1.2, cy - q * m.co[i] - 1.2, 2.4, 2.4); } } ctx.globalAlpha = 1;
+      const arrow = (q, color, lw) => { const ex = cx + R * 0.8 * q.y, ey = cy - R * 0.8 * q.x; ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = lw; ctx.lineCap = "round"; line(ctx, cx, cy, ex, ey); disc(ctx, ex, ey, lw + 1.6); ctx.fill(); ctx.lineCap = "butt"; };
+      if (sim.twinOn) arrow(sim.twin.model, col.alone, 2); arrow(m, col.beta, 2.8);
+      return;
+    }
+    const L = 34, T = 6, pw = w - L - 8, ph = h - T - 22, dpr = window.devicePixelRatio || 1, c = sim.t % RW, left = RW - 1 - c, xm = L + Math.round(left / RW * pw * dpr) / dpr;
+    raster.ctx.putImageData(raster.img, 0, 0); ctx.imageSmoothingEnabled = true;
+    for (let k = 0; k < 3; k++) {                 // three times, because scaling down makes single spikes faint
+      if (left > 0) ctx.drawImage(raster.cv, c + 1, 0, left, RH, L, T, xm - L, ph); ctx.drawImage(raster.cv, 0, 0, c + 1, RH, xm, T, L + pw - xm, ph); }
+    for (const p of sim.pulses) if (pulsed() && sim.t - p.t < RW) { const x = L + pw * (1 - (sim.t - p.t) / RW); ctx.strokeStyle = col.stim; ctx.lineWidth = 1.2; line(ctx, x, T, x, T + ph / 2); }
+    ctx.strokeStyle = col.grid; ctx.lineWidth = 1; ctx.strokeRect(L + 0.5, T + 0.5, pw - 1, ph - 1); ctx.strokeStyle = col.faint; line(ctx, L, Math.round(T + ph / 2) + 0.5, L + pw, Math.round(T + ph / 2) + 0.5);
+    ctx.fillStyle = col.muted; ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText("STN", L - 6, T + ph / 4); ctx.fillText("GPe", L - 6, T + 3 * ph / 4);
+    ctx.fillStyle = col.faint; ctx.fillText("now", L + pw, h - 8); ctx.textAlign = "left"; ctx.fillText("−0.5 s", L, h - 8);
+  }
+
+  // ---------------------------------------------------------------- effect by phase
+  function drawPhase() {
+    const o = CV.phase, rec = recorded(), single = S.mode === "single", deg90 = [0, 90, 180, 270, 360], m = hover.phase;
+    const a = axes(o, single ? { x: [0, 360], y: [-0.4, 0.3], xt: deg90, yt: [-0.4, -0.2, 0, 0.2], xl: "phase the pulse hits (°)", yl: "change in beta", fy: v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(100 * v).toFixed(0)}%` }
+      : { x: [0, 360], y: [0.5, 1.25], xt: deg90, yt: [0.5, 0.75, 1, 1.25], xl: "target phase (°)", yl: "beta left", fy: pct }), { ctx, X, Y, L, pw, T, ph } = a;
+    ctx.strokeStyle = col.grid; ctx.lineWidth = 2; curve(ctx, 73, i => X(5 * i), i => T + 14 - 9 * Math.cos(5 * i / DEG));     // the wave these phases refer to
+    ctx.strokeStyle = col.faint; ctx.lineWidth = 1; const y0 = Math.round(Y(single ? 0 : 1)) + 0.5; line(ctx, L, y0, L + pw, y0);
+    if (single) {
+      const p = rec.pulse, e = [[p[11][0] - 360, ...p[11].slice(1)], ...p, [p[0][0] + 360, ...p[0].slice(1)]];
+      ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip(); ctx.fillStyle = col.grid; ctx.beginPath(); e.forEach((q, i) => ctx[i ? "lineTo" : "moveTo"](X(q[0]), Y(q[1]))); e.slice().reverse().forEach(q => ctx.lineTo(X(q[0]), Y(q[3]))); ctx.fill();
+      ctx.strokeStyle = col.muted; ctx.lineWidth = 2; curve(ctx, e.length, i => X(e[i][0]), i => Y(e[i][2])); ctx.restore();
+      const mine = sim.pulses.filter(q => q.judged && isFinite(q.effect)), XP = q => X((q.phase * DEG + 360) % 360), YP = q => Y(clamp(q.effect, -0.4, 0.3));
+      mine.forEach((q, i) => { ctx.fillStyle = col.stim; ctx.globalAlpha = i === mine.length - 1 ? 1 : 0.55; disc(ctx, XP(q), YP(q), i === mine.length - 1 ? 5 : 4); ctx.fill(); }); ctx.globalAlpha = 1;
+      if (m && m.x > L) { const near = mine.map(q => [Math.hypot(XP(q) - m.x, YP(q) - m.y), q]).sort((u, v) => u[0] - v[0])[0];
+        if (near && near[0] < 14) { const q = near[1]; tip(o, XP(q), YP(q), [`your pulse at ${deg(q.phase)}°, ${mA(q.mA)}`, `beta ${signed(q.effect)}`]); }
+        else { const q = p[clamp(Math.floor((m.x - L) / pw * 12), 0, 11)]; tip(o, X(q[0]), Y(q[2]), [`recorded, ${q[0] - 15}–${q[0] + 15}°`, `median ${signed(q[2])}`, `middle half ${signed(q[1])} to ${signed(q[3])}`]); } }
+      return;
+    }
+    const p = [...rec.timed, [360, rec.timed[0][1]]]; ctx.strokeStyle = col.muted; ctx.lineWidth = 2; curve(ctx, p.length, i => X(p[i][0]), i => Y(p[i][1])); ctx.fillStyle = col.muted; p.forEach(q => { disc(ctx, X(q[0]), Y(q[1]), 3); ctx.fill(); });
+    ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; line(ctx, L, Y(rec.random), L + pw, Y(rec.random)); ctx.setLineDash([]);
+    const now = S.on && seconds() * 1000 >= ENOUGH ? [{ random: S.set.random, target: S.set.target, left: sim.left(), now: true }] : [], mine = [...S.tried.filter(q => q.mode === "timed"), ...now], XP = q => q.random ? L + pw - 6 : X(q.target), YP = q => Y(clamp(q.left, 0.5, 1.25));
+    mine.forEach(q => { ctx.fillStyle = col.stim; ctx.globalAlpha = q.now ? 1 : 0.5; disc(ctx, XP(q), YP(q), q.now ? 5.5 : 4); ctx.fill(); }); ctx.globalAlpha = 1;
+    if (m && m.x > L) { const near = mine.map(q => [Math.hypot(XP(q) - m.x, YP(q) - m.y), q]).sort((u, v) => u[0] - v[0])[0];
+      if (near && near[0] < 14) { const q = near[1]; tip(o, XP(q), YP(q), [q.random ? "your run at random times" : `your run at ${q.target}°`, `${pct(q.left)} left`]); }
+      else { const q = p[clamp(Math.round((m.x - L) / pw * 8), 0, 8)]; tip(o, X(q[0]), Y(q[1]), [`recorded at ${q[0] % 360}°`, `${pct(q[1])} left`, `random times ${pct(rec.random)}`]); } }
+  }
+  const signed = v => `${v < 0 ? "−" : "+"}${Math.abs(100 * v).toFixed(0)}%`;
+
+  // ---------------------------------------------------------------- bursts, energy
+  const CLASSES = ["0.1–0.2", "0.2–0.4", "0.4–0.6", "0.6–0.8", "0.8–1", "over 1"];
+  function drawBursts() {
+    const o = CV.bursts, T = Math.max(1, sim.t - sim.t0), show = T > 5000 && S.on, B = sim.bursts.map(b => Array.from(b.hist, v => show ? v / T * 60000 : 0)), top = Math.max(30, ...B[0], ...B[1]) * 1.05;
+    const a = axes(o, { x: [0, 6], y: [0, top], xt: [0.5, 1.5, 2.5, 3.5, 4.5, 5.5], yt: [0, 10, 20, 30, 40, 50, 60].filter(v => v < top), xl: "duration (s)", yl: "bursts per minute", fx: v => o.w < 300 && (v === 1.5 || v === 3.5) ? "" : CLASSES[Math.floor(v)] }), { ctx, X, Y, L, T: t, pw, ph } = a;
+    const bw = pw / 6 * 0.36; for (let k = 0; k < 6; k++) [[1, col.alone, -bw - 1], [0, col.beta, 1]].forEach(([i, color, dx]) => { const v = B[i][k]; if (!v) return; const y = Y(v), hgt = t + ph - y; ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(X(k + 0.5) + dx, y, bw, hgt, [Math.min(3, hgt), Math.min(3, hgt), 0, 0]); ctx.fill(); });
+    if (!show) { ctx.fillStyle = col.muted; ctx.textAlign = "center"; ctx.fillText(S.on ? "counting…" : "stimulation is off", L + pw / 2, t + ph / 2); }
+    const m = hover.bursts; if (show && m && m.x > L) { const k = clamp(Math.floor((m.x - L) / pw * 6), 0, 5); tip(o, X(k + 0.5), Y(Math.max(B[0][k], B[1][k])), [`${CLASSES[k]} s`, `stimulated ${B[0][k].toFixed(1)} per min`, `left alone ${B[1][k].toFixed(1)}`]); }
+  }
+  function drawTrade() {
+    const o = CV.trade, rec = recorded(), { ctx, X, Y, L, T, pw, ph } = axes(o, { x: [0, 1.85], y: [0.2, 1.05], xt: o.w < 220 ? [0, 1] : [0, 0.5, 1, 1.5], yt: [0.25, 0.5, 0.75, 1], xl: "energy", yl: "beta left", fx: pct, fy: pct });
+    const E = I => (I / 3) ** 2, line0 = [[0, 1], ...rec.amplitude.filter(p => p[0] <= 4)].map(([I, v]) => ({ x: E(I), y: v, name: `continuous DBS, ${I} mA` }));
+    ctx.strokeStyle = col.ink; ctx.lineWidth = 2; curve(ctx, line0.length, i => X(line0[i].x), i => Y(line0[i].y)); ctx.fillStyle = col.ink; ctx.font = FONT; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    line0.forEach((p, i) => { disc(ctx, X(p.x), Y(p.y), 3); ctx.fill(); if (i) { ctx.fillStyle = col.muted; ctx.textAlign = i > 1 ? "right" : "left"; ctx.fillText(`${i} mA`, X(p.x) + (i > 1 ? -5 : 10), Y(p.y) + (i > 1 ? 14 : -1)); ctx.fillStyle = col.ink; } });   // the marks lie above the line
+    const marks = [["one", "one threshold"], ["two", "two thresholds"], ["timed", "phase-timed, 270°"]].map(([k, name]) => ({ x: rec.compare[k].energy, y: rec.compare[k].left[0], name, k }));
+    for (const p of marks) { const r = 5; ctx.save(); ctx.translate(X(p.x), Y(p.y)); ctx.fillStyle = col.bg; ctx.strokeStyle = col.ink; ctx.lineWidth = 1.6; ctx.beginPath(); if (p.k === "timed") { ctx.moveTo(0, -r); ctx.lineTo(r, r * 0.8); ctx.lineTo(-r, r * 0.8); } else { ctx.moveTo(0, -r); ctx.lineTo(r, 0); ctx.lineTo(0, r); ctx.lineTo(-r, 0); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    const r = S.on && seconds() * 1000 >= ENOUGH ? sim.summary() : null, mine = [...S.tried.filter(q => !q.random).map(q => ({ x: q.energy, y: q.left, name: `your ${q.mode === "timed" ? "timed pulses" : "earlier setting"}` })), ...(r ? [{ x: r.energy, y: r.left, name: "your run", now: true }] : [])];
+    const XP = p => X(Math.min(p.x, 1.85)), YP = p => Y(clamp(p.y, 0.2, 1.05)); mine.forEach(p => { ctx.fillStyle = col.stim; ctx.globalAlpha = p.now ? 1 : 0.5; disc(ctx, XP(p), YP(p), p.now ? 5.5 : 4); ctx.fill(); }); ctx.globalAlpha = 1;
+    const m = hover.trade; if (m) { const near = [...mine, ...marks, ...line0].map(p => [Math.hypot(XP(p) - m.x, YP(p) - m.y), p]).sort((u, v) => u[0] - v[0])[0]; if (near[0] < 24) tip(o, XP(near[1]), YP(near[1]), [near[1].name, `${pct(near[1].y)} left`, `energy ${pct(near[1].x)}`]); }
+  }
+
+  // ---------------------------------------------------------------- spectrum
+  let spec = null;
+  function updateSpectrum() {                     // Welch average of the last 10 s since the last change
+    const n = Math.min(10240, sim.t - sim.t0), N = C.NFFT; if (n < 2 * N) return;
+    const r = sim.ring, x = new Float64Array(N), y = new Float64Array(N), P = [new Float64Array(N / 2), new Float64Array(N / 2)], both = sim.twinOn && S.mode !== "single"; let c = 0;
+    for (let s = 0; s + N <= n; s += N / 2) { for (let k = 0; k < N; k++) { const i = (sim.t - n + s + k) % NR; x[k] = r.lfp[i]; y[k] = both ? r.lfp[i] - r.beta[i] + r.twin[i] : 0; } const p = C.psdPair(x, y); for (let k = 0; k < N / 2; k++) { P[0][k] += p[0][k]; P[1][k] += p[1][k]; } c++; }
+    spec = { P: P.map(a => a.map(v => v / c)), both };
+  }
+  function drawSpec() {
+    const o = CV.spec, lo = 0.01, hi = 5, { ctx, X, Y, L, T, pw, ph } = axes(o, { x: [4, 45], y: [lo, hi], log: true, xt: [10, 20, 30, 40], yt: [0.01, 0.1, 1], xl: "frequency (Hz)", yl: "µV²/Hz" });
+    ctx.save(); ctx.globalCompositeOperation = "destination-over"; ctx.globalAlpha = 0.55; ctx.fillStyle = col.grid; ctx.fillRect(X(13), T, X(30) - X(13), ph); ctx.restore();
+    ctx.fillStyle = col.muted; ctx.textAlign = "center"; ctx.fillText("13–30 Hz", X(21.5), T + 11); if (!spec) { ctx.fillText("measuring…", L + pw / 2, T + ph / 2); return; }
+    const df = C.FS / C.NFFT, k0 = Math.ceil(4 / df), n = Math.floor(45 / df) - k0 + 1; ctx.lineJoin = "round";
+    const draw = (p, color, lw) => { ctx.strokeStyle = color; ctx.lineWidth = lw; curve(ctx, n, i => X((k0 + i) * df), i => Y(clamp(p[k0 + i], lo, hi))); };
+    if (spec.both) draw(spec.P[1], col.alone, 1.6); draw(spec.P[0], col.beta, 2);
+    const m = hover.spec; if (m && m.x > L) { const k = clamp(Math.round((4 + (m.x - L) / pw * 41) / df), k0, k0 + n - 1), x = X(k * df); ctx.strokeStyle = col.faint; ctx.lineWidth = 1; line(ctx, x, T, x, T + ph);
+      tip(o, x, Math.max(m.y, 70), [`${(k * df).toFixed(1)} Hz`, `stimulated ${spec.P[0][k].toPrecision(2)}`, ...(spec.both ? [`left alone ${spec.P[1][k].toPrecision(2)}`] : [])]); }
+  }
+
+  // ================================================================ texts
+  const said = {}; const put = (id, html) => { if (said[id] !== html) { said[id] = html; $(id).innerHTML = html; } };
+  function landed() {                             // true phase of the pulses since the last change
+    const q = sim.pulses.filter(p => p.judged && p.t >= sim.t0 && isFinite(p.phase)); if (q.length < 5) return null;
+    let c = 0, s = 0; for (const p of q) { c += Math.cos(p.phase); s += Math.sin(p.phase); } const R = Math.hypot(c, s) / q.length;
+    return R < 0.2 ? "all around the wave" : `${deg(Math.atan2(s, c))}° ± ${(Math.sqrt(-2 * Math.log(R)) * DEG).toFixed(0)}°`;
+  }
+  const REACH = { loop: "of the STN", osc: "of the units", net: "of the STN cells" };
+  function modeText() {
+    const s = S.set, share = I => pct(C.shareOf(S.name, I, s.pw)), reach = `At this current and width a pulse reaches ${share(s.amp)} ${REACH[S.name]}.`;
+    if (S.mode === "single") return reach;
+    if (S.mode === "timed") return `${reach} Waves in which the tracker is unsure of the phase are skipped.`;
+    if (S.mode === "continuous") return reach;
+    if (measuring) return "Measuring the thresholds for these settings in the background…";
+    if (S.byHand) return "Thresholds set by hand. <b>Use measured</b> goes back to those of the ADAPT-PD procedure.";
+    const l = S.levels, u = v => `${v.toFixed(2)} µV`;
+    return S.mode === "one" ? `Off medication, beta averages ${u(l.off)} at 0 mA and ${u(l.lo)} at ${mA(s.upper)}. The threshold lies three quarters of the way down.`
+      : `Off medication, beta averages ${u(l.hi)} at ${mA(s.lower)}, which is the upper threshold, and ${u(l.lo)} at ${mA(s.upper)}, the lower one.`;
+  }
+  function resultText() {
+    const s = S.set, sec = seconds(), left = `<b>${pct(sim.left())}</b> of beta power left`;
+    if (S.mode === "single") {
+      const p = sim.pulses[sim.pulses.length - 1]; if (!p) return "No pulse yet. Press <kbd>Space</kbd> or <b>Stimulate now</b> to give one.";
+      const head = `Pulse ${sim.count}, ${mA(p.mA)}`; if (!p.judged) return `${head}. The page judges it 300 ms later.`;
+      const where = `${head}, hit the wave at <b>${deg(p.phase)}°</b> (the tracker said ${deg(p.tracked)}° ± ${Math.min(180, p.sd).toFixed(0)}°)`;
+      return isFinite(p.effect) ? `${where}. Over the next 100 ms beta was <b>${Math.abs(100 * p.effect).toFixed(0)}% ${p.effect < 0 ? "smaller" : "larger"}</b> than without the pulse.` : `${where}. It came within 400 ms of the pulse before, so its effect was not judged.`;
+    }
+    if (!S.on) return "Stimulation is off and the model runs by itself. Press <kbd>Space</kbd> or the button to turn it on.";
+    if (sec * 1000 < ENOUGH) return "Measuring: a result appears after 3 s of model time.";
+    const e = pct(sim.summary().energy);
+    if (S.mode === "timed") { const plain = s.amp === 3 && s.pw === 60 && sim.med === 0 && !s.random; return `${left} with pulses ${s.random ? "at random times" : `aimed at ${s.target}°`}, ${sim.summary().pulsesPerS.toFixed(1)} a second.${plain ? ` As many at random times leave about ${pct(recorded().random)}.` : ""}`; }
+    if (S.mode === "continuous") return `${left} with ${s.freq} pulses a second at ${mA(s.amp)}.`;
+    const I = sim.I, c = sim.ctl, dir = I >= s.upper - 1e-6 ? "at its upper limit" : I <= s.lower + 1e-6 ? "at its lower limit" : c.dir > 0 ? "rising" : c.dir < 0 ? "falling" : "holding";
+    return `${left}, for ${e} of the energy of continuous DBS at 3 mA. The current is ${mA(I)}, ${dir}.`;
+  }
+  function statRows() {                           // always the same rows, so that nothing below them moves
+    const p = sim.pulses[sim.pulses.length - 1], r = sim.summary(), sec = seconds(), ok = sec * 1000 >= ENOUGH, when = (yes, v) => !S.on ? "–" : yes ? v() : "…";
+    if (S.mode === "single") return [["Pulses so far", sim.count], ["Phase hit", p && p.judged ? `${deg(p.phase)}°` : "–"], ["Tracker said", p ? `${deg(p.tracked)}° ± ${Math.min(180, p.sd).toFixed(0)}°` : "–"]];
+    const long = k => when(sec > 20, () => r.bursts[k].slice(2).reduce((a, b) => a + b, 0).toFixed(1)), rows = [];
+    if (S.mode === "timed") rows.push(["Pulses per second", when(ok, () => r.pulsesPerS.toFixed(1))], ["Phase hit, mean ± SD", when(ok, () => landed() || "…")]);
+    else {
+      if (S.mode !== "continuous") rows.push(["Mean current", when(ok, () => mA(r.meanI))], ["Above the lower limit", when(ok, () => `${pct(r.on)} of the time`)]);
+      rows.push(["Bursts over 0.4 s, per min", long(0)], ["… in the run left alone", long(1)]);
+    }
+    return [...rows, ["Energy", when(ok, () => pct(r.energy))], ["Since the last change", `${sec.toFixed(0)} s`]];
+  }
+  function texts() {
+    const slow = S.running && S.rate < 0.85 * S.speed ? ` · running at ${S.rate.toFixed(S.rate < 1 ? 2 : 1)}×, as fast as this device can` : "", p = sim.pulses[sim.pulses.length - 1];
+    put("status", `<b>${S.mode === "single" ? "Single pulses" : S.on ? "Stimulation on" : "Stimulation off"}</b> · model time ${((sim.t - SETTLE[S.name]) / 1000).toFixed(1)} s${S.running ? "" : " · paused"}${slow}`);
+    put("result", resultText()); $("result").className = `result${S.on && S.mode !== "single" ? " wait" : ""}`; put("modeMsg", modeText());
+    if (S.mode === "single") { put("heroNum", p && p.judged && isFinite(p.effect) ? signed(p.effect) : "–"); put("heroText", "change in beta over the 100 ms after the last pulse"); }
+    else { put("heroNum", S.on && seconds() * 1000 >= ENOUGH ? pct(sim.left()) : S.on ? "…" : "–"); put("heroText", S.on ? "of beta power left (13–30 Hz)" : "stimulation is off"); }
+    put("stats", statRows().map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(""));
+    put("medOut", sim.med === 0 ? "off" : sim.med === 1 ? "on" : pct(sim.med)); if (document.activeElement !== $("med") || sim.med !== sim.medTo) $("med").value = String(Math.round(100 * sim.med)); S.med = sim.med;
+    put("medText", `Fully on, the model keeps ${pct(at(recorded().medication, 1))} of its beta power. A dose wears off over ${S.set.clock === 1 ? "30 minutes" : "90 s, 20 times faster than the 30 minutes it stands for"}.`);
+  }
+  // Which controls and panels belong to the mode, and everything in the texts that depends on mode and model
+  function show() {
+    all("[data-for]").forEach(e => { e.hidden = !e.dataset.for.split(" ").includes(S.mode); });
+    $(`d-${S.mode}`).checked = true; $(`m-${S.name}`).checked = true;
+    const p = pulsed(), key = (sw, text) => `<span class="key"><span class="sw${sw[0] === "." ? " dot" : ""}" style="${sw[0] === "." ? "background" : "border-color"}:var(--${sw.slice(1)})"></span>${text}</span>`;
+    put("stimKey", p ? "pulse" : "stimulation current"); put("envKey", p ? "pulse" : "current"); put("envTitle", S.mode === "two" ? (S.set.clock === 1 ? "Last 15 min" : "Last 2 min") : `Last ${MODE[S.mode].span / 1000} s`); put("thrKey", S.mode === "one" ? "threshold" : "thresholds");
+    put("modelCap", { loop: key("-trk", "stimulated") + key("-truth", "left alone"), osc: key(".ink", "a unit") + key(".stim", "reached by the pulse") + key("-trk", "average") + key("-truth", "left alone"), net: key(".ink", "a spike") + key(".stim", "cells the pulse reaches") }[S.name]);
+    put("modelDef", { loop: "<b>Firing of the STN and the GPe</b>, each averaged over the nucleus. One turn is one beta wave, so a smaller loop means less beta.",
+      osc: "<b>600 STN units on their cycle.</b> Each dot sits at its unit's phase, 0° at the top. When the dots bunch up, the units fire in step and the line from the centre grows: that is beta.",
+      net: "<b>Spikes of the last 0.5 s.</b> Each row is a cell: 125 of the 1,000 STN cells above, 125 of the 2,000 GPe cells below. Dense vertical bands are beta." }[S.name]);
+    $("model").setAttribute("aria-label", { loop: "Firing rate of the GPe against that of the STN", osc: "Phases of the 600 units on a circle", net: "Spike raster of STN and GPe cells, last half second" }[S.name]);
+    put("phaseCap", S.mode === "single" ? key("-muted", "recorded pulses: median and middle half") + key(".stim", "yours") : key("-muted", "recorded") + `<span class="key"><span class="sw dash" style="border-color:var(--muted)"></span>recorded, random times</span>` + key(".stim", "your run"));
+    put("phaseDef", S.mode === "single" ? "<b>Change in the size of beta</b> over the 100 ms after a pulse, by the phase it hit. Recorded with 3 mA and 60 µs, off medication. The faint line at the top is the wave." : "<b>Beta left</b>, by target phase. Recorded with 3 mA and 60 µs, off medication. The faint line at the top is the wave.");
+    const d = $("dial"); if (S.mode === "timed") { d.tabIndex = 0; d.setAttribute("role", "slider"); d.setAttribute("aria-label", "Target phase in degrees; drag, or use the arrow keys"); d.setAttribute("aria-valuemin", 0); d.setAttribute("aria-valuemax", 359); } else { d.removeAttribute("tabindex"); d.setAttribute("role", "img"); d.setAttribute("aria-label", "Dial of the tracked phase"); ["min", "max", "now"].forEach(k => d.removeAttribute(`aria-value${k}`)); }
+    d.style.cursor = S.mode === "timed" ? "pointer" : "default"; d.style.touchAction = S.mode === "timed" ? "none" : "auto"; $("result").setAttribute("aria-live", S.mode === "single" ? "polite" : "off");
+    $("pause").textContent = S.running ? "Pause" : "Resume"; $("pause").setAttribute("aria-pressed", String(!S.running));
+    showTable(); sync(); sizes(); texts();
+  }
+  function sync() {                               // the controls show the state
+    const s = S.set, form = { amp: mA(s.amp), lower: mA(s.lower), upper: mA(s.upper), freq: `${s.freq} Hz` };
+    for (const k in form) { $(k).value = String(s[k]); $(`${k}Out`).textContent = form[k]; }
+    for (const k of ["thr", "hi", "lo"]) if (s[k] !== undefined && document.activeElement !== $(k)) $(k).value = s[k].toFixed(2);
+    $("pw").value = String(s.pw); $("clock").value = String(s.clock); if (document.activeElement !== $("target")) $("target").value = String(s.target); $("target").disabled = s.random; $(s.random ? "w-random" : "w-phase").checked = true;
+    if (S.mode === "timed") $("dial").setAttribute("aria-valuenow", String(s.target));
+    const one = S.mode === "single", b = $("go"); b.innerHTML = `${one ? "Stimulate now" : S.on ? "Turn stimulation off" : "Turn stimulation on"} <kbd>Space</kbd>`; $("fab").textContent = one ? "Stimulate" : S.on ? "Turn off" : "Turn on";
+    for (const e of [b, $("fab")]) e.classList.toggle("off", !one && S.on);
+  }
+
+  // ================================================================ main loop
+  let last = null, debt = 0, textAt = 0, specAt = 0, broken = false;
+  const step = () => { sim.tick(); keepView(); };
+  function frame(ts) {
+    const dt = last === null ? 0 : Math.min(ts - last, 100); last = ts;
+    if (S.running && dt > 0) {                    // stop after 11 ms, so that the page stays responsive; the status line then tells the speed
+      debt += dt * S.speed; const want = Math.floor(debt), t = performance.now(); let k = 0; debt -= want;
+      while (k < want) { const m = Math.min(want, k + 5); while (k < m) { step(); k++; } if (performance.now() - t > 11) break; }
+      if (S.speed * dt >= 1) S.rate = isFinite(S.rate) ? S.rate + (k / dt - S.rate) * Math.min(1, dt / 600) : S.speed;
+    }
+    try {
+      if (ts - specAt > 300) { specAt = ts; updateSpectrum(); }
+      const on = id => CV[id].w > 60 && CV[id].h > 60;
+      if (on("lfp")) drawLfp(); if (on("env")) drawEnv(); if (on("dial")) drawDial(); if (on("bursts")) drawBursts(); if (on("model")) drawModel(); if (on("phase")) drawPhase(); if (on("trade")) drawTrade(); if (on("spec")) drawSpec();
+      if (ts - textAt > 150) { textAt = ts; texts(); }
+    } catch (e) { if (!broken) { broken = true; console.error(e); } }
+    requestAnimationFrame(frame);
+  }
+
+  // ================================================================ controls
+  function target(v) { S.set.target = ((Math.round(v) % 360) + 360) % 360; S.set.random = false; changed("target"); }
+  function init() {
+    colors(); sizes();
+    const recolor = () => { colors(); clearRaster(); };
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recolor);
+    new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    new ResizeObserver(sizes).observe(document.body);
+    all("input[name=mode]").forEach(e => e.addEventListener("change", () => { clearExample(); setMode(e.value); }));
+    all("input[name=model]").forEach(e => e.addEventListener("change", () => { clearExample(); setModel(e.value); }));
+    all("input[name=when]").forEach(e => e.addEventListener("change", () => { S.set.random = e.value === "random"; changed("random"); }));
+    for (const k of ["amp", "lower", "upper", "freq"]) $(k).addEventListener("input", e => { S.set[k] = +e.target.value; changed(k); });
+    for (const k of ["pw", "clock"]) $(k).addEventListener("change", e => { S.set[k] = +e.target.value; changed(k); if (k === "clock") { if (sim.med !== sim.medTo) sim.drift(sim.medTo, 1800000 / S.set.clock * Math.abs(sim.medTo - sim.med)); show(); } });
+    for (const k of ["thr", "hi", "lo"]) $(k).addEventListener("change", e => { const v = parseFloat(e.target.value.replace(",", ".")); e.target.blur(); if (!(v > 0 && v < 20)) { sync(); return; } S.byHand = true; S.set[k] = v; if (S.set.lo > S.set.hi) S.set[k === "lo" ? "hi" : "lo"] = v; thresholds(); changed(k); });
+    $("measure").addEventListener("click", () => { S.byHand = false; thresholds(); fresh(); });
+    $("target").addEventListener("change", e => { const v = +e.target.value || 0; e.target.blur(); target(v); });
+    $("go").addEventListener("click", act); $("fab").addEventListener("click", act);
+    $("pause").addEventListener("click", () => { S.running = !S.running; show(); });
+    $("step").addEventListener("click", () => { if (S.running) { S.running = false; show(); } for (let k = 0; k < 5; k++) step(); });
+    $("reset").addEventListener("click", () => { S.tried = []; newSim(); show(); });
+    $("speed").addEventListener("change", e => { S.speed = +e.target.value; S.rate = NaN; });
+    $("med").addEventListener("input", e => { clearExample(); setMed(+e.target.value / 100); }); $("wear").addEventListener("click", () => { clearExample(); wearOff(); });
+    $("cmp").addEventListener("click", compare); $("cmpBack").addEventListener("click", () => { S.table = null; $("cmpMsg").textContent = ""; showTable(); });
+    EXAMPLES.forEach((x, i) => { const e = document.createElement("option"); e.value = String(i); e.textContent = x.title; $("preset").appendChild(e); });
+    $("preset").addEventListener("change", e => { if (e.target.value === "") clearExample(); else applyExample(EXAMPLES[+e.target.value]); });
+    window.addEventListener("keydown", e => {
+      if (e.key !== " " && e.code !== "Space") return; const t = e.target, tag = t && t.tagName;
+      if (tag === "BUTTON" || tag === "SELECT" || tag === "A" || (tag === "INPUT" && t.type !== "range" && t.type !== "radio")) return; e.preventDefault(); if (!e.repeat) act(); });
+    // after a click the focus goes back to the page, so that Space stimulates instead of pressing the control again
+    let pointer = false; window.addEventListener("pointerdown", () => { pointer = true; }, true); window.addEventListener("keydown", e => { if (e.key === "Tab" || e.key.startsWith("Arrow")) pointer = false; }, true);
+    document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button"); if (b && pointer) b.blur(); });
+    document.addEventListener("change", e => { if (pointer && /^(SELECT|INPUT)$/.test(e.target.tagName)) e.target.blur(); });
+    const dial = $("dial"); let drag = false;
+    const point = e => { const r = dial.getBoundingClientRect(); target(Math.round((Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) + Math.PI / 2) * DEG / 5) * 5); };
+    dial.addEventListener("pointerdown", e => { if (S.mode !== "timed") return; drag = true; dial.setPointerCapture(e.pointerId); point(e); }); dial.addEventListener("pointermove", e => { if (drag) point(e); }); for (const k of ["pointerup", "pointercancel"]) dial.addEventListener(k, () => { drag = false; });
+    dial.addEventListener("keydown", e => { if (S.mode !== "timed") return; const d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 45, PageDown: -45 }[e.key]; if (d) { e.preventDefault(); target(S.set.target + d); } });
+    for (const id of ["env", "bursts", "phase", "trade", "spec"]) { const c = $(id); c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(); hover[id] = { x: e.clientX - r.left, y: e.clientY - r.top }; }); for (const k of ["pointerleave", "pointercancel"]) c.addEventListener(k, () => { delete hover[id]; }); }
+    thresholds(); newSim(); setSpeed(1); show();
+    window.__beta = { S, C, get sim() { return sim; }, EXAMPLES, applyExample, step, background, levels };
+    requestAnimationFrame(frame);
+  }
+  init();
+})();
+
+</script>
+</body>
+</html>

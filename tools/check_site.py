@@ -38,7 +38,8 @@ OLD_GROUPS = ['Tracking rhythms in real time', 'Inferring brain networks',
               'Sleep rhythms and epilepsy', 'Stroke injury and recovery']
 ALLOWED_HOSTS = {'projects.html': {'player.vimeo.com'}}
 EXPLAINER = 'spikes-to-rhythms'  # an unedited copy of explainer/site in the SpikesToRhythms repository
-PROJECT_LINKS = ['https://www.anirudhwodeyar.com/spikes-to-rhythms/',
+PROJECT_LINKS = ['https://www.anirudhwodeyar.com/parkinsons-beta-stimulation/',
+                 'https://www.anirudhwodeyar.com/spikes-to-rhythms/',
                  'https://www.anirudhwodeyar.com/seizure-stimulation/',
                  'https://www.anirudhwodeyar.com/fertilityAcrossWorld/',
                  'https://vimeo.com/559961383']
