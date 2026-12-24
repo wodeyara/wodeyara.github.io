@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phase-locked seizure stimulation</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='13' fill='%231c2733'/><path d='M36 7V57' stroke='%23f2804f' stroke-width='5.5' stroke-linecap='round'/><path d='M4 32Q8 -6 12 32T20 32T28 32T36 32H60' fill='none' stroke='white' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
-<meta name="description" content="Two published seizure models run in the browser; deliver one stimulation pulse at a chosen phase of the seizure wave and see whether the seizure stops.">
+<meta name="description" content="Three published seizure models run in the browser; deliver one stimulation pulse at a chosen phase of the seizure wave and see whether the seizure stops.">
 <style>
 :root {
   --bg: #ffffff; --ink: #1f1f1e; --muted: #5d5c56; --faint: #9b9a92; --grid: #e9e8e2; --panel: #f7f7f4;
@@ -42,7 +42,7 @@ p { margin: 0 0 8px; }
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg label { padding: 5px 12px; cursor: pointer; user-select: none; color: var(--muted); }
-.seg label:last-of-type { border-left: 1px solid var(--border); }
+.seg label ~ label { border-left: 1px solid var(--border); }
 .seg input:checked + label { background: var(--ink); color: var(--bg); }
 .seg input:focus-visible + label { outline: 2px solid var(--trk); outline-offset: -2px; }
 button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 11px; cursor: pointer; }
@@ -132,6 +132,8 @@ button.attn { border-color: var(--stim); color: var(--stim); font-weight: 600; }
 .eqs > p { max-width: 900px; }
 .eqs .gcols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); margin-top: 12px; }
 .eqs h4 { font-size: 13.5px; font-weight: 600; margin: 0 0 6px; }
+.eqs .wide { grid-column: 1 / -1; margin-top: 6px; }
+.eqs .wide .gcols { margin-top: 0; }
 .eq { display: grid; grid-template-columns: max-content max-content; column-gap: 0.35em; row-gap: 3px; align-items: baseline;
       margin: 8px 0 10px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
       font: 16px/1.5 "STIX Two Text", "Cambria", "Iowan Old Style", Georgia, "Times New Roman", serif; color: var(--ink);
@@ -219,6 +221,7 @@ button.attn { border-color: var(--stim); color: var(--stim); font-weight: 600; }
   <div class="seg" role="radiogroup" aria-label="Model">
     <input type="radio" name="model" id="m-nm" value="neural_mass" checked><label for="m-nm">Neural mass</label>
     <input type="radio" name="model" id="m-epi" value="epileptor"><label for="m-epi">Epileptor</label>
+    <input type="radio" name="model" id="m-tc" value="thalamocortical"><label for="m-tc" title="Thalamocortical network of 400 spiking cells (Destexhe 1998)">Spiking network</label>
   </div>
   <div class="row" style="margin:0">
     <label for="preset">Example</label>
@@ -255,7 +258,7 @@ button.attn { border-color: var(--stim); color: var(--stim); font-weight: 600; }
       <p class="def"><b>Phase</b>: position within the current seizure wave, 0° at its landmark (the upward crossing of a fixed level by the noise-free EEG) and 360° one period later. Click or drag the dial to set the target.</p>
     </div>
     <div class="fig">
-      <div class="cap"><span class="key"><span class="sw" style="border-color:var(--truth)"></span>seizure cycle</span><span class="key"><span class="sw dot" style="background:var(--ink)"></span>state</span><span class="key"><span class="sw" style="border-color:var(--stim)"></span>after a pulse</span></div>
+      <div class="cap" id="planeCap"></div>
       <canvas id="plane" aria-label="Phase plane of the model"></canvas>
       <div class="opts">
         <label class="check" for="showFan"><input type="checkbox" id="showFan" checked>Where pulses lead</label>
@@ -266,7 +269,7 @@ button.attn { border-color: var(--stim); color: var(--stim); font-weight: 600; }
       <p class="def" id="planeExtra"></p>
     </div>
     <div class="fig">
-      <div class="cap"><span class="key"><span class="sw dot" style="background:var(--ok)"></span>terminated</span><span class="key"><span class="sw dot" style="background:var(--bad)"></span>not</span><span>filled: biphasic, ring: monophasic</span></div>
+      <div class="cap" id="mapCap"></div>
       <canvas id="map" aria-label="Outcomes by phase and amplitude"></canvas>
       <p class="def">Your pulses so far: angle = true phase at the pulse (0° at top, clockwise), distance from the centre = amplitude. <button id="clearHist" style="padding:1px 7px;font-size:12px;min-height:28px">Clear</button></p>
     </div>
@@ -301,6 +304,7 @@ button.attn { border-color: var(--stim); color: var(--stim); font-weight: 600; }
   <section class="panel">
     <h2>This pulse</h2>
     <p class="small" id="pulseInfo" style="margin:0"></p>
+    <p class="small" id="libInfo" style="margin:6px 0 0"></p>
   </section>
 </aside>
 </div>
@@ -311,7 +315,7 @@ button.attn { border-color: var(--stim); color: var(--stim); font-weight: 600; }
     <div>
       <h3>What this page is</h3>
       <p>In these models a seizure is a rhythm the tissue gets stuck in: the same wave, repeating a few times a second. With the same settings the model can also sit quietly at rest. A brief electrical pulse can knock it from the seizure back to rest, but only if the pulse is the right size and arrives at the right moment in the wave. This page lets you test that by hand.</p>
-      <p>Two published models are available. The <b>Neural mass</b> (Wendling et al. 2002), which the page starts on, describes interacting populations of excitatory and inhibitory neurons. The <b>Epileptor</b> (Jirsa et al. 2014) is an abstract model of seizure dynamics. Their <a href="#equations">equations</a> are at the end of this guide.</p>
+      <p>Three published models are available. The <b>Neural mass</b> (Wendling et al. 2002), which the page starts on, describes interacting populations of excitatory and inhibitory neurons. The <b>Epileptor</b> (Jirsa et al. 2014) is an abstract model of seizure dynamics. The <b>Spiking network</b> (Destexhe 1998) simulates 400 individual nerve cells of the cortex and the thalamus, spike by spike; its seizure is a spike-and-wave rhythm near 2 Hz. Their <a href="#equations">equations</a> are at the end of this guide.</p>
       <h3>Try this first</h3>
       <ol>
         <li>Watch the top trace for a few seconds. It is the simulated EEG during a seizure, shown in slow motion: the page starts at a quarter of real time.</li>
@@ -319,6 +323,7 @@ button.attn { border-color: var(--stim); color: var(--stim); font-weight: 600; }
         <li>If it stopped, press <b>Start seizure</b> to bring it back.</li>
         <li>In the <b>Example</b> menu choose “Neural mass: a phase that terminates”, then “Neural mass: same amplitude, a phase that fails”. The pulse is the same; only its timing differs.</li>
         <li>Run an example again while watching the phase plane. The orange path shows where the pulse pushed the model. Set <b>Speed</b> to 0.1× for a slower look, or to 1× for real time.</li>
+        <li>Choose “Spiking network: a phase that terminates”. The middle panel now shows every spike of the 400 cells. After the pulse the cells fire one more discharge and then stay silent.</li>
       </ol>
     </div>
 
@@ -326,26 +331,34 @@ button.attn { border-color: var(--stim); color: var(--stim); font-weight: 600; }
       <h3>Stimulation (top box)</h3>
       <dl>
         <dt>Stimulate now, or Space</dt><dd>Delivers one pulse immediately. While paused, the pulse waits for the next step.</dd>
-        <dt>Pulse amplitude</dt><dd>How strong the pulse is. Too weak does nothing. In the neural mass, too strong also fails. In the Epileptor, a strong enough pulse works at any phase, so the timing only matters in a narrow range of amplitudes.</dd>
+        <dt>Pulse amplitude</dt><dd>How strong the pulse is. Too weak does nothing. In the neural mass, too strong also fails. In the Epileptor, a strong enough pulse works at any phase, so the timing only matters in a narrow range of amplitudes. In the spiking network, a biphasic pulse of any size works only in a stretch of the wave at most 60° wide.</dd>
         <dt>Biphasic / Monophasic</dt><dd>Biphasic is a push followed by an equal and opposite push, so the net charge is zero, as stimulators normally deliver. Monophasic is the first push only.</dd>
         <dt>Target phase</dt><dd>The moment in the wave to aim for, in degrees. 0° is the landmark where the wave crosses a fixed level on its way up, and 360° is one full wave later. Type it, or drag the dial.</dd>
         <dt>True phase / Tracked phase</dt><dd>Which clock times the pulse. The true phase is read from the noise-free model, which only a simulation can know. The tracked phase is estimated from the noisy EEG, as a device would have to. The tracker needs about 6 s of model time to settle and calibrate, and it holds fire while its uncertainty is 40° or more.</dd>
         <dt>Arm</dt><dd>Waits until the chosen phase reaches the target, then fires one pulse.</dd>
         <dt>Repeat until it stops</dt><dd>Keeps firing at the target: at most one pulse per wave, at least two waves apart, and at most 10 per seizure.</dd>
         <dt>Random-time pulse</dt><dd>One pulse at a random moment in the next wave, to compare with a timed pulse.</dd>
-        <dt>Start seizure</dt><dd>Puts the model back into the seizure after it has stopped.</dd>
+        <dt>Start seizure</dt><dd>Puts the model back into the seizure after it has stopped. The spiking network is started as in its published code, by a current into five pyramidal cells for 100 ms; the rhythm takes hold within a wave or two.</dd>
       </dl>
     </div>
 
     <div>
       <h3>Running the model</h3>
       <dl>
-        <dt>Neural mass / Epileptor</dt><dd>Switches the model. Each starts in its seizure.</dd>
+        <dt>Neural mass / Epileptor / Spiking network</dt><dd>Switches the model. Each starts in its seizure.</dd>
         <dt>Example</dt><dd>Worked cases. Choosing one restarts the seizure, sets the pulse and the target, and arms one pulse.</dd>
         <dt>Pause, Step 5 ms, Reset</dt><dd>Step advances the paused model 5 ms per press. Reset restarts the seizure and clears the traces; the table of pulses is kept.</dd>
-        <dt>Speed</dt><dd>The page starts at 0.25×, a quarter of real time, so that what a single pulse does is easy to follow. 1× is real time and 0.1× is slower still. Every time quoted on this page (the 5 s of trace, the 2 s after a pulse) is model time.</dd>
-        <dt>Model parameter</dt><dd>Moves the model towards or away from seizure. Inside the grey bar, rest and seizure coexist, so a pulse can switch between them. Outside it only one of the two exists.</dd>
+        <dt>Speed</dt><dd>The page starts at 0.25×, a quarter of real time, so that what a single pulse does is easy to follow. 1× is real time and 0.1× is slower still. Every time quoted on this page (the 5 s of trace, the 2 s after a pulse) is model time. The spiking network is heavy to compute: it runs as fast as the device allows, up to the chosen speed, and the status line shows the speed reached when that is lower.</dd>
+        <dt>Model parameter</dt><dd>Moves the model towards or away from seizure. Inside the grey bar, rest and seizure coexist, so a pulse can switch between them. Outside it only one of the two exists. The spiking network has no slider: it runs at one setting, where rest and seizure coexist.</dd>
         <dt>Signal-to-noise ratio</dt><dd>How much measurement noise is added to the observed EEG. It never touches the model; it only makes the tracker's job harder.</dd>
+      </dl>
+      <h3 style="margin-top:14px">The spiking network</h3>
+      <dl>
+        <dt>What is simulated</dt><dd>400 nerve cells, 100 of each of four kinds: pyramidal cells (PY) and interneurons (IN) of the cortex, reticular (RE) and relay (TC) cells of the thalamus. Each cell has its own membrane potential and ion channels, and the cells act on each other through excitatory and inhibitory synapses. The EEG is the summed synaptic current of the relay cells.</dd>
+        <dt>Its seizure</dt><dd>Spike-and-wave at 1.9 Hz. In each wave the cortical and reticular cells fire together for about 170 ms, starting at the landmark (0° to 120°), and are silent for the rest of the wave. No two waves are exactly alike, and now and then one comes late.</dd>
+        <dt>The pulse</dt><dd>A current into the 200 thalamic cells. A biphasic pulse ends the seizure only in a stretch of the silent part of the wave (about 230° to 290° at 24 µA/cm²), which moves earlier as the pulse gets stronger. A monophasic pulse works over a wider range.</dd>
+        <dt>Recorded library</dt><dd>Your own pulses are always simulated live. The green shading is not: trying hundreds of pulses on the spot would take minutes, so it shows the project's recorded responses. For each pulse shape, one pulse was given at each of 48 phases and 50 amplitudes on 10 different waves and followed for 2 s. The shading is the share of those 10 that ended the seizure.</dd>
+        <dt>Tracked phase</dt><dd>Because the waves differ from one to the next, the tracker is off by about 30° on this model (3° to 13° on the other two), and the uncertainty it reports, about 14°, is too small. A pulse timed by the tracked phase therefore often misses the biphasic window.</dd>
       </dl>
     </div>
 
@@ -353,9 +366,10 @@ button.attn { border-color: var(--stim); color: var(--stim); font-weight: 600; }
       <h3>Reading the displays</h3>
       <dl>
         <dt>EEG, last 5 s</dt><dd>Top lane: the EEG as measured, with noise. Middle lane: the noise-free EEG, with a tick at each landmark. Bottom lane: the phase, true in grey and tracked in blue, with the target dashed. An orange line marks each pulse; the shaded 15 ms after it is ignored by the tracker, as a stimulation artifact would be.</dd>
-        <dt>Dial</dt><dd>Grey hand: true phase. Blue hand: tracked phase, with an arc for its uncertainty. Orange marker: the target.</dd>
+        <dt>Dial</dt><dd>Grey hand: true phase. Blue hand: tracked phase, with an arc for its uncertainty. Orange marker: the target. For the spiking network, a green band inside the rim marks the phases at which recorded pulses of the current size and shape ended the seizure; the darker, the more of the 10.</dd>
         <dt>Phase plane</dt><dd>Two of the model's variables plotted against each other. The closed loop is the seizure and the open circle is rest. The dot is the model now. The orange path is the 1.2 s after the latest pulse, starting at the ring, and it ends in a green dot if the seizure terminated or a red one if not. Earlier pulses fade quickly. <b>Where pulses lead</b> tries a pulse of the current size from 36 points around the loop. Green means it ends at rest, red that the seizure returns, and the thick line is the path for your target phase. The neural mass shows every path. The Epileptor shows a ring where each pulse starts and a dot where it leaves the model. For the Epileptor, <b>Flow and separatrix</b> adds arrows for the direction of motion and the dashed boundary that divides the green dots from the red.</dd>
-        <dt>Outcome map</dt><dd>Every pulse you have delivered: angle is its phase, distance from the centre is its amplitude, green means terminated. Keep going and the pattern of what works appears.</dd>
+        <dt>Spike raster</dt><dd>Shown instead of the phase plane for the spiking network, whose 3,900 variables have no useful two-variable view. Each dot is one spike. Time runs from 2 s ago at the left to now at the right, and each row is one cell, 100 rows for each of the four kinds. A seizure wave is a band in which the cortical (PY, IN) and reticular (RE) cells fire together; the relay (TC) cells fire only a few spikes, at the start of each band. An orange line marks a pulse, drawn over the thalamic cells that receive it.</dd>
+        <dt>Outcome map</dt><dd>Every pulse you have delivered: angle is its phase, distance from the centre is its amplitude, green means terminated. Keep going and the pattern of what works appears. For the spiking network the map is shaded with the recorded library, so the pattern is there from the start, and an orange cross marks the current target and amplitude.</dd>
         <dt>Pulses table</dt><dd>One row per pulse. R<sub>supp</sub> is how much smaller the EEG became: 1 means no change, large values mean the seizure was suppressed.</dd>
       </dl>
     </div>
@@ -398,16 +412,51 @@ button.attn { border-color: var(--stim); color: var(--stim); font-weight: 600; }
         <p><i>z</i> is the slider under Model parameter and starts at 3.5. In the full Epileptor it changes slowly, as <i class="dot">z</i> = <i>r</i>(4(<i>x</i><sub>1</sub> − <i>x</i><sub>0</sub>) − <i>z</i>), and that slow change starts and ends each seizure. Here <i>z</i> is held fixed, so the seizure keeps going until a pulse stops it.</p>
         <p>The pulse <i class="u">u</i> is in the same units as <i>I</i><sub>1</sub>. Each phase of it lasts 1 ms, and the negative phase comes first. The phase plane plots <i>y</i><sub>1</sub> against <i>x</i><sub>1</sub>.</p>
       </div>
+      <div class="wide">
+        <h4>Spiking network (Destexhe 1998, as implemented by Knox et al. 2018)</h4>
+        <div class="gcols">
+          <div>
+            <p>Four rows of 100 cells: pyramidal cells (PY) and interneurons (IN) in the cortex, reticular (RE) and relay (TC) cells in the thalamus. Each cell is one compartment with membrane potential <i>V</i> in mV. Time is in ms, and the membrane capacitance is <i>C</i> = 1 µF/cm<sup>2</sup>.</p>
+            <div class="eq" role="group" aria-label="Spiking network equations">
+              <span><i>C</i> <i class="dot">V</i></span><span>= −<i>g</i><sub>L</sub>(<i>V</i> − <i>E</i><sub>L</sub>) − <i>I</i><sub>Na</sub> − <i>I</i><sub>K</sub> − <i>I</i><sub>own</sub> − <i>I</i><sub>syn</sub> + <i class="u">u</i></span>
+              <span class="sp"><i>I</i><sub>Na</sub></span><span class="sp">= <i>g</i><sub>Na</sub> <i>m</i><sup>3</sup><i>h</i> (<i>V</i> − 50)</span>
+              <span><i>I</i><sub>K</sub></span><span>= <i>g</i><sub>K</sub> <i>n</i><sup>4</sup> (<i>V</i> + 100)</span>
+              <span><i>I</i><sub>own</sub></span><span>= <i>g</i><sub>M</sub> <i>p</i> (<i>V</i> + 100)<span class="cond">PY</span></span>
+              <span></span><span>= <i>g</i><sub>T</sub> <i>s</i><sup>2</sup><i>q</i> (<i>V</i> − <i>E</i><sub>Ca</sub>)<span class="cond">RE</span></span>
+              <span></span><span>= <i>g</i><sub>T</sub> <i>s</i><sub>∞</sub><sup>2</sup><i>q</i> (<i>V</i> − <i>E</i><sub>Ca</sub>) + <i>g</i><sub>h</sub>(<i>o</i><sub>1</sub> + 2<i>o</i><sub>2</sub>)(<i>V</i> + 40) + <i>g</i><sub>KL</sub>(<i>V</i> + 100)<span class="cond">TC</span></span>
+              <span class="sp"><i class="dot">r</i></span><span class="sp">= <i>α</i>[T](1 − <i>r</i>) − <i>β</i><i>r</i><span class="cond">AMPA, GABA<sub>A</sub></span></span>
+              <span><i class="dot">R</i></span><span>= <i>K</i><sub>1</sub>[T](1 − <i>R</i>) − <i>K</i><sub>2</sub><i>R</i><span class="cond">GABA<sub>B</sub></span></span>
+              <span><i class="dot">G</i></span><span>= <i>K</i><sub>3</sub><i>R</i> − <i>K</i><sub>4</sub><i>G</i></span>
+              <span><i>I</i><sub>syn</sub></span><span>= Σ (<i>ḡ</i>/<i>n</i>) <i>a</i> (<i>V</i> − <i>E</i>)<span class="cond"><i>a</i> = <i>r</i>, or <i>G</i><sup>4</sup>/(<i>G</i><sup>4</sup> + 100)</span></span>
+              <span class="sp">EEG</span><span class="sp">= Σ <i>I</i><sub>syn</sub> over the 100 TC cells</span>
+            </div>
+            <p>Every gate (<i>m</i>, <i>h</i>, <i>n</i>, <i>p</i>, <i>s</i>, <i>q</i>) moves towards a target that depends on the cell's own voltage, at a speed that also depends on it. These functions are the published ones and are not repeated here; they are in <code>tcRates</code> in this page's source. <i>I</i><sub>Na</sub> and <i>I</i><sub>K</sub> make the spikes, <i>I</i><sub>M</sub> slows the firing of PY cells, and the calcium current (<i>g</i><sub>T</sub>) lets thalamic cells fire a burst after they have been inhibited. <i>E</i><sub>Ca</sub> follows the calcium inside the cell, which that current raises and which decays in 5 ms.</p>
+          </div>
+          <div>
+            <p><b>Synapses.</b> Each cell keeps one <i>r</i>, or one pair <i>R</i> and <i>G</i>, for each kind of receptor it acts on. [T] is the transmitter it releases: 0.5 mM for 0.3 ms after each of its spikes, a spike being <i>V</i> rising through 0 mV (AMPA and GABA<sub>A</sub> ignore a spike that comes within 1.3 ms of the last release). The sum in <i>I</i><sub>syn</sub> runs over the <i>n</i> sending cells: the 11 nearest within the cortex or within the thalamus, the 21 nearest between the two. <i>ḡ</i> is the total conductance, in µS: PY→PY 0.6, PY→IN 0.2, PY→RE 1.2, PY→TC 0.01, TC→RE 0.2, TC→PY 1.2 and TC→IN 0.4 (all AMPA); IN→PY 0.03 (GABA<sub>A</sub>) and 0.03 (GABA<sub>B</sub>); RE→RE 0.2 (GABA<sub>A</sub>); RE→TC 0.02 (GABA<sub>A</sub>) and 0.04 (GABA<sub>B</sub>).</p>
+            <p>AMPA: <i>α</i> = 0.94 /(ms mM), <i>β</i> = 0.18 /ms, <i>E</i> = 0 mV. GABA<sub>A</sub>: <i>α</i> = 20 /(ms mM), <i>β</i> = 0.162 /ms, <i>E</i> = −85 mV. GABA<sub>B</sub>: <i>K</i><sub>1</sub> = 0.09 /(ms mM), <i>K</i><sub>2</sub> = 0.0012 /ms, <i>K</i><sub>3</sub> = 0.18 /ms, <i>K</i><sub>4</sub> = 0.034 /ms, <i>E</i> = −95 mV.</p>
+            <p><b>Cells.</b> Conductances in mS/cm<sup>2</sup>. PY: <i>g</i><sub>L</sub> = 0.1, <i>E</i><sub>L</sub> = −70 mV, <i>g</i><sub>Na</sub> = 50, <i>g</i><sub>K</sub> = 5, <i>g</i><sub>M</sub> = 0.07. IN: <i>g</i><sub>L</sub> = 0.15, <i>E</i><sub>L</sub> = −70 mV, <i>g</i><sub>Na</sub> = 50, <i>g</i><sub>K</sub> = 10. RE: <i>g</i><sub>L</sub> = 0.05, <i>E</i><sub>L</sub> = −90 mV, <i>g</i><sub>Na</sub> = 200, <i>g</i><sub>K</sub> = 20, <i>g</i><sub>T</sub> = 3. TC: <i>g</i><sub>L</sub> = 0.01, <i>E</i><sub>L</sub> = −70 mV, <i>g</i><sub>Na</sub> = 90, <i>g</i><sub>K</sub> = 10, <i>g</i><sub>T</sub> = 2, <i>g</i><sub>h</sub> = 0.0175, and <i>g</i><sub>KL</sub> = 0.004 µS per cell. Synaptic and leak conductances given in µS are divided by the cell's membrane area: 29,000 µm<sup>2</sup> for PY and TC, 14,100 for IN and 14,300 for RE.</p>
+            <p><b>What keeps the seizure going.</b> <i>I</i><sub>h</sub> opens when a TC cell is hyperpolarised (<i>o</i><sub>1</sub>) and is strengthened when calcium is bound (<i>o</i><sub>1</sub> becomes <i>o</i><sub>2</sub> at a rate of 0.1 <i>p</i><sub>1</sub> per ms, and returns at 0.001 per ms). In the published model the calcium-bound fraction <i>p</i><sub>1</sub> rises during a seizure and ends it after a few seconds. Here <i>p</i><sub>1</sub> is held at 0.0095, so the seizure lasts until a pulse stops it, as with <i>z</i> in the Epileptor. The other change from the published seizure setting is that the inhibition of PY cells through GABA<sub>A</sub> is kept at 20% of its normal 0.15 µS, where the published setting removes it.</p>
+            <p>The pulse <i class="u">u</i> is a current density in µA/cm<sup>2</sup> into every RE and TC cell, and zero for PY and IN. Each phase of it lasts 1 ms, and the negative (hyperpolarising) phase comes first. The page advances the network in steps of 0.1 ms.</p>
+          </div>
+        </div>
+      </div>
     </div>
-    <p class="small refs">Wendling F, Bartolomei F, Bellanger JJ, Chauvel P (2002). Epileptic fast activity can be explained by a model of impaired GABAergic dendritic inhibition. <em>Eur J Neurosci</em> 15: 1499–1508. · Jirsa VK, Stacey WC, Quilichini PP, Ivanov AI, Bernard C (2014). On the nature of seizure dynamics. <em>Brain</em> 137: 2210–2230.</p>
+    <p class="small refs">Wendling F, Bartolomei F, Bellanger JJ, Chauvel P (2002). Epileptic fast activity can be explained by a model of impaired GABAergic dendritic inhibition. <em>Eur J Neurosci</em> 15: 1499–1508. · Jirsa VK, Stacey WC, Quilichini PP, Ivanov AI, Bernard C (2014). On the nature of seizure dynamics. <em>Brain</em> 137: 2210–2230. · Destexhe A (1998). Spike-and-wave oscillations based on the properties of GABA<sub>B</sub> receptors. <em>J Neurosci</em> 18: 9099–9111. · Knox AT, Glauser T, Tenney J, Lytton WW, Holland K (2018). Modeling pathogenesis and treatment response in childhood absence epilepsy. <em>Epilepsia</em> 59: 135–145.</p>
   </div>
 </section>
 
 <footer class="small">
-  Models: <code>code/models_2026-11-10/epileptor.py</code>, <code>neural_mass.py</code>, <code>model_api.py</code>; tracker after <code>code/sos_2026-11-10/sos_lib.py</code>. Fixed-step RK4 (Epileptor 0.25 ms, neural mass 0.5 ms), one EEG sample per millisecond. The README beside the page in the project repository (<code>seizure_control/interactive</code>) says what is exact and what is approximate.
+  Models: <code>code/models_2026-11-10/epileptor.py</code>, <code>neural_mass.py</code>, <code>thalamocortical.py</code> with <code>tc_core.c</code>, <code>model_api.py</code>; tracker after <code>code/sos_2026-11-10/sos_lib.py</code>. Fixed-step RK4 (Epileptor 0.25 ms, neural mass 0.5 ms); the spiking network by the exponential Euler steps of <code>tc_core.c</code> (0.1 ms), started from a stored state of the Python model, with the outcome shading from <code>tc_library_*_f16.npz</code>. One EEG sample per millisecond. The README beside the page in the project repository (<code>seizure_control/interactive</code>) says what is exact and what is approximate.
 </footer>
 </div>
 
+<!-- TC-DATA-BEGIN: written by tc_data.py from the Python plant and the response libraries; do not edit by hand -->
+<script id="sc-tcdata">
+"use strict";
+var SCtcData = {"source":"thalamocortical.py (cortical GABA_A 20 %, p1 frozen at 0.0095), tc_library_{biphasic,monophasic}_f16.npz","N":100,"T":523.8407989100822,"level":30.944395920111347,"lcP2p":21.198634962575206,"lcSd":3.057449164182602,"lcMean":21.53243993104098,"refractory":250.0,"nRep":10,"nPhase":48,"nAmp":50,"ampMax":60.0,"gh":"V4NOjD5c8j5dNE/O21/yPgA9XxshXPI+yxL867lP8j7G67SQfmDyPkRRzXMCXfI+6/JsLYtV8j4rp8dZCF7yPtCTf3RjXPI+CWHcitpb8j6adC0W1lnyPhw4aHrFXfI+5EpcaQdU8j7vcrEyYljyPiSwzsH1VfI+UG34zipe8j7kFcoM7FnyPmDOg2ZmV/I+JvwSEK9T8j4ElIHxqlfyPkZaLquuWfI+rhWwKIdX8j48A9kWcmPyPsaq1pdDYfI+jI+wNQlF8j63gns0R0vyPoZHTSRLWPI+UAtcPWpW8j5ly7gYPlvyPhgmSz9FW/I+nEiQPrNp8j51AxVuLVHyPpTwQubAVvI+DXN9ViFp8j61+abTh17yPqSZSKCnXvI+cShgx7dV8j4VhPiCG03yPlcrP1fkWvI+qyY+u3Ja8j4K6ElDTVDyPqG5YN5uVPI+QJsg0BJZ8j5X4jiMclLyPunrZNbfWPI+IbNtblha8j7sotoC5FnyPvpRFMbGVfI+Hfo55iBe8j7cmI78YmDyPqeZK3gOXPI+rAQDd2hT8j7KBOfwLF/yPsg3KzTQVfI+NRxrpktg8j69Lnqhe1HyPvVfWEaQYPI+cmaP2HdZ8j4N0JqsI1DyPlDY/7g8V/I+ZyobAAha8j7MruEPsVvyPvuVfMgpUvI+DtKzdjZR8j7aCXvFIlvyPkNsfqETVvI+czArl2hb8j7NriQbY1/yPldRmCAaTfI+ySnESo1b8j4HUkMq62LyPokRuotcV/I+I2/n4HZT8j66GOP2VF/yPogkPnaLW/I+4GM2J2xg8j7xEpna/1byPh7kb6leTvI+hhViBMlY8j6dHKRLPFbyPuSxFNOBX/I+51EHNBdb8j6nWkr+PE3yPsCy8tOLUPI+/9BvpVRg8j7nZ7kWyF7yPtlfGWrCVPI+bDHqzZxZ8j7tvTrlAF3yPkpba0UtXfI+SXpD+kVg8j6PPnNekVvyPlwq44bmWPI+/fuYuadX8j46+Y/eomHyPhVH1+aHSPI+UGFcV5FY8j5JVQr83lnyPgdSj2vMTvI+u/jkuSVc8j4=","gkl":"0pfuQZBecD8xtFTcQWdwP/MtFCuVYXA/Tc7rqiVmcD9RqwTeTWlwPwq6mtaAZHA/E/5xREZdcD8KSWlZm1lwP6TD1MpfbHA/lsVxMaphcD+u441wWV5wPw41K+whY3A/sW08ZTRhcD9QGIq2MmdwP5E1PrV/YnA/EKYtCmJicD9QucwwM15wP6S/pzgAZXA/oN2zv11ccD9HyHPeIGZwPyCK8nAOa3A/B6AzG4xZcD81FM7FI1RwP6gOOM/YZXA/yqp98+9wcD9XQsMujlxwP1O3+PIeW3A/BfIuxq9lcD/f8/+5eV1wPxA89tJlX3A/r8dJ/k1gcD9TPFAEXGVwP9DUWOr5X3A/hsnXY+ZjcD9KazlFSmFwP38nb+tzXXA/jgPglndgcD8Pnwp42FxwP8gPImdXYnA/aR+abNlbcD+w/yn2BlxwPwJY0/eranA/By/ToP9hcD8hFaaS/mFwPxnjMu09ZXA/Yw20C+NfcD9K7wrQ/WBwP8kSj+m+ZHA/TW0HDu1jcD8BxddUpVtwPzNZfhIXZ3A/qwbpt+lecD85LjIXPVxwP5tzQ98hXXA/0nHFnA9gcD/cQN1ppmtwP1yBi3SNW3A/FM49LjljcD/H/cueBlZwPwqsKYVLYnA/oWqdcHhncD+Mub7c8WBwP4vsvH6wXnA/y7ffNaJjcD/cx4M+U2ZwPzYCZZYdZnA/XsJ46qFtcD8YTOxbgWNwP8wdetDmXnA/+w1gmZRhcD/A4RA742FwP/hc1bLtYnA/3Yq2rCFicD8aRViaTWNwPyPMODS1WHA/uGm1nBFncD/uQKPLAF9wPw6wTvOQW3A/5TZtf/dlcD/6lQOq3mlwPzEc1bYiZXA/5VkIxjpjcD+lw5sy81xwP89YItbLcnA/Xi1QDVxncD+LXHW9wltwP+AbaYnTXXA/1W8+tc1icD+wZnfuX1lwP0LHF8JFY3A/r2AM3KpfcD+i+HrJWGlwPwi0VXbUZ3A/WkqXeLtScD9Fh3cji2JwPxit/rADWXA/GsHkTa1ocD8bNqn8RGNwPwENaSJ0ZXA/H8pvyi9ccD8=","X":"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","eeg":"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","lib":{"biphasic":"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000001655000000000000000000000000000000000000000010346768990000000000000000000000000000000000011035a989999999000000000111111111111211111111122446687999999999980000011112232222222222322222345899998899a9998987520000222242222444356665675779999799999998999952000000022236445568667667677878999999999999855210000000001234433566677626799999999989997873321000000000000000133334664697889a9999999885430100000000000000000000000011115889988989554210000000000000000000000000000000000000121011000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","monophasic":"0000000000000000000011000011111111111111111121121200000000000000000000000000000000000000010001213232000000000000000000000000000000000001001111122211220000000000000000000000000000000000110100222222222300000000000000000000000000000011111112212232233333000000000000000000000000000001111111112332332333340000000000000000000000000000110111110133243424333300000000000000000000000000011101111002222233333333000000000000000000000000000000111111221123334333330000000000000000000000000000111111110232233333333300000000000000000000000000001011111022333323333333000000000000000000000000000011111100022322333333330000000000000000000000000001111111122233334333333400000000000000000000000011110011222233233333333333000000000000000000001111110122222233333333453433550000000000000000001110010122133333333333333433343400000000000000001110010022123333333333443334355543000000000000000111111022233333333334333444443543540000000000001110111121333333333333343444444443433400000000000111111022233333333333443444545435543335000000000111010221133333333343444334454355365455570000000111111222333334333434344433333354554765787900000011023222333333344334434333443435457677778888000010112333333334354345443343333334666777688888990001112224333444443443443333445456776779897a9989aa0010222343344534445344677744998aaaaaaaaaaaa9aaaaaa00111233334556655767a9a7999aaaaaaaaaaaaaaaaaaaaaaa0010212233659998a99999a9a99a9aaaaaaaaaaaaaaaaaaaaa0000022679999a999a9a99a9aaaaaaaaaaaaaaaaaaaaa99aaa000247989999999a9a99aaaaaaaaaaaa999999aaaaaaaaaaa90038999aa9a999a9999aaa899999999aaaaaaaa9a9973434330299aa999989999999899999999aa99888464322210000000004aa999999a9aaaa9999999775653222100000000000000000049999999a98a95365432222310000000000000000000000000054566556443221100000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000004200000000000000000000000000000000000000000000000063200000000000000000000000000000000000000000000000563201000000000000000000000000000000000000000000000023211111111110000000000000000000000000000000000000000000000000000112211110123212011010111121000101"}};
+</script>
+<!-- TC-DATA-END -->
 <!-- MODEL-CORE-BEGIN: pure model and tracker code, no DOM; check_port.mjs loads exactly this block -->
 <script id="sc-core">
 "use strict";
@@ -576,6 +625,386 @@ var SCcore = (function () {
   };
   NeuralMass.prototype.plane = function (X) { return [X[1] - X[2] - X[3], X[0]]; };   // EEG against y0 (fig_neural_mass C)
 
+  // ---------------------------------------------------------------- the thalamocortical network (tc_core.c, thalamocortical.py)
+  // Destexhe (1998) as implemented by Knox et al. (2018, ModelDB 234233): four layers of N single-compartment cells
+  // (PY, IN, RE, TC). A line-by-line port of step_net() in tc_core.c: gates by exponential Euler from rate tables
+  // (0.02 mV, linear interpolation), synaptic kinetics exact for the 0.3-ms transmitter pulse, membrane potential by
+  // the exponential integrator, dt = 0.1 ms. Units: mV, ms, S/cm2, uS (synapses), uA/cm2 (injected current).
+  // State of the network (Float64Array, blocks of N), as in tc_core.c:
+  //   PY: V m h n mM rA cA (7N) | IN: V m h n rGa Rb Gb cA cB (9N) | RE: V m h n mT hT ca rGa Rb Gb cA cB (12N)
+  //   TC: V m h n hT ca o1 o2 p1 rA cA (11N)
+  var TC_AREA_PY = Math.PI * 96e-4 * 96e-4, TC_AREA_IN = Math.PI * 67e-4 * 67e-4, TC_AREA_RE = Math.PI * 70e-4 * 64.86e-4;
+  var TC_DEF = {   // thalamocortical.DEFAULTS (the sources' values); the plant's variant is set in the constructor
+    DT: 0.1, N: 100, CM: 1.0, ENA: 50.0, EK: -100.0, VTHR: 0.0,
+    PY_GL: 1e-4, PY_EL: -70.0, PY_GNA: 0.05, PY_GK: 0.005, PY_GM: 7e-5, PY_VTRAUB: -55.0, PY_AREA: TC_AREA_PY, IM_TAUMAX: 1000.0,
+    IN_GL: 1.5e-4, IN_EL: -70.0, IN_GNA: 0.05, IN_GK: 0.01, IN_VTRAUB: -55.0, IN_AREA: TC_AREA_IN,
+    RE_GL: 5e-5, RE_EL: -90.0, RE_GNA: 0.2, RE_GK: 0.02, RE_VTRAUB: -55.0, RE_GT: 0.003, RE_SHIFT: 2.0, RE_TAUBASE: 85.0, RE_Q: 2.5, RE_AREA: TC_AREA_RE,
+    TC_GL: 1e-5, TC_EL: -70.0, TC_GNA: 0.09, TC_GK: 0.01, TC_VTRAUB: -25.0, TC_GT: 0.002, TC_SHIFT: 2.0, TC_QH: 3.0, TC_EKL: -100.0, TC_EH: -40.0, TC_AREA: TC_AREA_PY,
+    IH_K2: 0.0004, IH_CAC: 0.002, IH_K4: 0.001, IH_PC: 0.01, IH_GINC: 2.0, IH_TAUM: 20.0, IH_MODE: 0, IH_P1FIX: 0.0,
+    CA_INF: 2.4e-4, CA_TAUR: 5.0, CA_DEPTH: 1.0, CA_OUT: 2.0, CELSIUS: 36.0,
+    AMPA_ALPHA: 0.94, AMPA_BETA: 0.18, AMPA_E: 0.0, GABAA_ALPHA: 20.0, GABAA_BETA: 0.162, GABAA_E: -85.0,
+    GABAB_K1: 0.09, GABAB_K2: 0.0012, GABAB_K3: 0.18, GABAB_K4: 0.034, GABAB_KD: 100.0, GABAB_E: -95.0,
+    CMAX: 0.5, CDUR: 0.3, DEAD: 1.0, NARROW: 5, WIDE: 10,
+    G_RERE: 0.2, G_RETC_A: 0.02, G_RETC_B: 0.04, G_TCRE: 0.2, G_PYPY: 0.6, G_PYIN: 0.2, G_INPY_A: 0.0, G_INPY_B: 0.03,
+    G_PYRE: 1.2, G_PYTC: 0.01, G_TCPY: 1.2, G_TCIN: 0.4,
+    STIM_PY: 0.0, STIM_IN: 0.0, STIM_RE: 1.0, STIM_TC: 1.0
+  };
+  var TC_NVTAB = 12501, TC_VMIN = -150.0, TC_DVTAB = 0.02, TC_VMAXTAB = TC_VMIN + (TC_NVTAB - 1) * TC_DVTAB;
+  var TC_NCOL = [8, 6, 10, 11], TC_NSTATE = 39;
+  function tcVtrap(x, y) { var r = x / y; if (Math.abs(r) < 1e-6) return y * (1.0 - r / 2.0); return x / (Math.exp(r) - 1.0); }   // HH2.mod
+  function tcExp(x) { return x < -100.0 ? 0.0 : Math.exp(x); }
+  function tcHH2(v, vtraub, dt, o) {   // HH2.mod (Traub & Miles), tadj = 1 at 36 degC: m, h, n steady states and 1 - exp(-dt / tau)
+    var v2 = v - vtraub, a, b;
+    a = 0.32 * tcVtrap(13.0 - v2, 4.0); b = 0.28 * tcVtrap(v2 - 40.0, 5.0);
+    o[0] = a / (a + b); o[1] = 1.0 - Math.exp(-dt * (a + b));
+    a = 0.128 * tcExp((17.0 - v2) / 18.0); b = 4.0 / (1.0 + tcExp((40.0 - v2) / 5.0));
+    o[2] = a / (a + b); o[3] = 1.0 - Math.exp(-dt * (a + b));
+    a = 0.032 * tcVtrap(15.0 - v2, 5.0); b = 0.5 * tcExp((10.0 - v2) / 40.0);
+    o[4] = a / (a + b); o[5] = 1.0 - Math.exp(-dt * (a + b));
+  }
+  function tcRates(p, type, v, o) {    // rates_direct: type 0 PY (8 columns), 1 IN (6), 2 RE (10), 3 TC (11)
+    var dt = p.DT, x, tau, vs, phi, tm, th, vm, mi, hi, ts;
+    if (type === 0) {
+      tcHH2(v, p.PY_VTRAUB, dt, o);
+      x = v + 35.0;                                                              // IM.mod
+      tau = p.IM_TAUMAX / (3.3 * Math.exp(x / 20.0) + Math.exp(-x / 20.0));
+      o[6] = 1.0 / (1.0 + Math.exp(-x / 10.0)); o[7] = 1.0 - Math.exp(-dt / tau);
+    } else if (type === 1) {
+      tcHH2(v, p.IN_VTRAUB, dt, o);
+    } else if (type === 2) {
+      tcHH2(v, p.RE_VTRAUB, dt, o);
+      vs = v + p.RE_SHIFT; phi = Math.pow(p.RE_Q, (p.CELSIUS - 24.0) / 10.0);     // IT2.mod
+      tm = (3.0 + 1.0 / (Math.exp((vs + 25.0) / 10.0) + Math.exp(-(vs + 100.0) / 15.0))) / phi;
+      th = (p.RE_TAUBASE + 1.0 / (Math.exp((vs + 46.0) / 4.0) + Math.exp(-(vs + 405.0) / 50.0))) / phi;
+      o[6] = 1.0 / (1.0 + Math.exp(-(vs + 50.0) / 7.4)); o[7] = 1.0 - Math.exp(-dt / tm);
+      o[8] = 1.0 / (1.0 + Math.exp((vs + 78.0) / 5.0)); o[9] = 1.0 - Math.exp(-dt / th);
+    } else {
+      tcHH2(v, p.TC_VTRAUB, dt, o);
+      vm = v + p.TC_SHIFT; phi = Math.pow(p.TC_QH, (p.CELSIUS - 24.0) / 10.0);    // IT.mod
+      mi = 1.0 / (1.0 + Math.exp(-(vm + 57.0) / 6.2));
+      th = (30.8 + (211.4 + Math.exp((vm + 113.2) / 5.0)) / (1.0 + Math.exp((vm + 84.0) / 3.2))) / phi;
+      o[6] = mi * mi; o[7] = 1.0 / (1.0 + Math.exp((vm + 81.0) / 4.0)); o[8] = 1.0 - Math.exp(-dt / th);
+      hi = 1.0 / (1.0 + Math.exp((v + 75.0) / 5.5));                              // Ih.mod
+      ts = p.IH_TAUM + 1000.0 / (Math.exp((v + 71.5) / 14.2) + Math.exp(-(v + 89.0) / 11.6));
+      o[9] = hi / ts; o[10] = (1.0 - hi) / ts;
+    }
+  }
+  // window sums with mirror boundaries (Fspikewave.oc: j < 0 -> -j-1, j > N-1 -> 2N-j-1), via prefix sums
+  function tcWinsum(src, N, d, ext, out) {
+    var acc = 0.0, k, j, s; ext[0] = 0.0;
+    for (k = -d; k < N + d; k++) { j = k < 0 ? -k - 1 : (k > N - 1 ? 2 * N - k - 1 : k); acc += src[j]; ext[k + d + 1] = acc; }
+    for (j = 0; j < N; j++) { s = ext[j + 2 * d + 1] - ext[j]; out[j] = s > 0.0 ? s : 0.0; }
+  }
+  // The plant of thalamocortical.ThalamoCortical: cortical GABA_A at 20 % of 0.15 uS, Ih upregulation frozen (p1 = 0.0095
+  // in every TC cell), pulse = current density into every TC and RE cell, 1 ms per phase, hyperpolarising first.
+  // opt.gh, opt.gkl: the per-cell Ih and K-leak conductances of the Python network (seed 1).
+  function ThalamoCortical(opt) {
+    opt = opt || {};
+    var p = this.p = Object.assign({}, TC_DEF), N = p.N, t, i, nc;
+    p.G_INPY_A = 0.15 * (opt.gabaaPct !== undefined ? opt.gabaaPct : 20.0) / 100.0;
+    if (opt.p1 === null) { p.IH_MODE = 0; p.IH_P1FIX = 0.0; } else { p.IH_MODE = 1; p.IH_P1FIX = opt.p1 !== undefined ? opt.p1 : 0.0095; }
+    this.name = "thalamocortical"; this.N = N; this.n = TC_NSTATE * N; this.dt = 1e-4; this.nsub = 10; this.network = true;
+    this.refractory = 250;                         // ms between landmarks (thalamocortical.LANDMARK_REFRACTORY)
+    this.gh = opt.gh ? Float64Array.from(opt.gh) : new Float64Array(N).fill(17.5e-6);
+    this.gkl = opt.gkl ? Float64Array.from(opt.gkl) : new Float64Array(N).fill(40.0e-4);
+    this.tab = [];
+    var o = new Float64Array(12);
+    for (t = 0; t < 4; t++) {
+      nc = TC_NCOL[t]; var tb = new Float64Array(TC_NVTAB * nc);
+      for (i = 0; i < TC_NVTAB; i++) { tcRates(p, t, TC_VMIN + i * TC_DVTAB, o); for (var k = 0; k < nc; k++) tb[i * nc + k] = o[k]; }
+      this.tab.push(tb);
+    }
+    this.o = o;
+    var dt = p.DT;
+    this.ncdur = Math.max(1, Math.floor(p.CDUR / dt + 0.5)); this.nrefr = Math.floor((p.CDUR + p.DEAD) / dt + 0.5);
+    var ac = p.AMPA_ALPHA * p.CMAX, ab = p.AMPA_BETA;
+    this.a_inf = ac / (ac + ab); this.a_eon = Math.exp(-dt * (ac + ab)); this.a_eoff = Math.exp(-dt * ab);
+    var gc = p.GABAA_ALPHA * p.CMAX, gb = p.GABAA_BETA;
+    this.ga_inf = gc / (gc + gb); this.ga_eon = Math.exp(-dt * (gc + gb)); this.ga_eoff = Math.exp(-dt * gb);
+    var k1 = p.GABAB_K1 * p.CMAX, k2 = p.GABAB_K2;
+    this.gb_inf = k1 / (k1 + k2); this.gb_eon = Math.exp(-dt * (k1 + k2)); this.gb_eoff = Math.exp(-dt * k2);
+    this.gb_e4 = Math.exp(-dt * p.GABAB_K4); this.gb_k3f = p.GABAB_K3 * (1.0 - this.gb_e4) / p.GABAB_K4;
+    this.eca = Math.exp(-dt / p.CA_TAUR);
+    this.rt2f = 1e3 * 8.3145 * (p.CELSIUS + 273.15) / (2.0 * 96485.3);
+    var S = function () { return new Float64Array(N); };
+    this.s = { PYa: S(), TCa: S(), REa: S(), REb: S(), INa: S(), INb: S(), PYn: S(), PYw: S(), TCn: S(), TCw: S(), sREa: S(), sREb: S(), sINa: S(), sINb: S(),
+               ext: new Float64Array(N + 2 * p.WIDE + 2) };
+    this.idc = null;                               // constant current per cell (4N, uA/cm2), e.g. the kick that starts SW
+    this.acc = { ea: 0, ega: 0, egb: 0, nspk: new Int32Array(4) };
+    this.spk = new Int16Array(4096); this.nspkMs = 0;   // cells (0..4N-1: PY, IN, RE, TC) that spiked in the last stepMs
+    this.setKind(opt.kind || "biphasic");
+  }
+  ThalamoCortical.prototype.setKind = function (kind) {
+    this.kind = kind; this.width = 1e-3; this.lead = -1; this.ampMax = 60.0;
+    this.wave = pulseWave(this.width, kind, this.lead, this.dt);
+  };
+  ThalamoCortical.prototype.setParam = function () {};
+  ThalamoCortical.prototype.lookup = function (type, v, o) {
+    var nc = TC_NCOL[type], tab = this.tab[type], x = (v - TC_VMIN) * (1.0 / TC_DVTAB);
+    if (x < 0.0) x = 0.0;
+    if (x > TC_NVTAB - 1.000001) x = TC_NVTAB - 1.000001;
+    var i0 = x | 0, f = x - i0, a = i0 * nc, b = a + nc;
+    for (var k = 0; k < nc; k++) o[k] = tab[a + k] + f * (tab[b + k] - tab[a + k]);
+  };
+  // the kick of Fspikewave.oc that starts spike-and-wave: 0.7 nA into five PY cells, as a density (Net.kick_idc)
+  ThalamoCortical.prototype.kickIdc = function () {
+    var idc = new Float64Array(4 * this.N), cells = [11, 30, 49, 68, 87];
+    for (var k = 0; k < cells.length; k++) idc[cells[k]] = 0.7 * 1e-3 / this.p.PY_AREA;
+    return idc;
+  };
+  // one integration step (step_net in tc_core.c)
+  ThalamoCortical.prototype.stepNet = function (X, stim) {
+    var p = this.p, N = this.N, dt = p.DT, s = this.s, A = this.acc, o = this.o, idc = this.idc, i, k, x, i0, f, a, b, tab;
+    var oPY = 0, oIN = 7 * N, oRE = 16 * N, oTC = 28 * N;
+    var sPYa = s.PYa, sTCa = s.TCa, sREa = s.REa, sREb = s.REb, sINa = s.INa, sINb = s.INb;
+    var S_PYn = s.PYn, S_PYw = s.PYw, S_TCn = s.TCn, S_TCw = s.TCw, S_REa = s.sREa, S_REb = s.sREb, S_INa = s.sINa, S_INb = s.sINb, ext = s.ext;
+    var KD = p.GABAB_KD, ncdur = this.ncdur, nrefr = this.nrefr;
+    var a_inf = this.a_inf, a_eon = this.a_eon, a_eoff = this.a_eoff, ga_inf = this.ga_inf, ga_eon = this.ga_eon, ga_eoff = this.ga_eoff;
+    var gb_inf = this.gb_inf, gb_eon = this.gb_eon, gb_eoff = this.gb_eoff, gb_e4 = this.gb_e4, gb_k3f = this.gb_k3f;
+    var r, rn, R, Rn, G, Gn, gm, g4;
+    // ---- A. presynaptic kinetic states over this step; mid-step values are the sources
+    for (i = 0; i < N; i++) {
+      r = X[oPY + 5 * N + i]; rn = (X[oPY + 6 * N + i] < ncdur) ? a_inf + (r - a_inf) * a_eon : r * a_eoff;
+      X[oPY + 5 * N + i] = rn; sPYa[i] = 0.5 * (r + rn);
+      r = X[oTC + 9 * N + i]; rn = (X[oTC + 10 * N + i] < ncdur) ? a_inf + (r - a_inf) * a_eon : r * a_eoff;
+      X[oTC + 9 * N + i] = rn; sTCa[i] = 0.5 * (r + rn);
+      r = X[oIN + 4 * N + i]; rn = (X[oIN + 7 * N + i] < ncdur) ? ga_inf + (r - ga_inf) * ga_eon : r * ga_eoff;
+      X[oIN + 4 * N + i] = rn; sINa[i] = 0.5 * (r + rn);
+      R = X[oIN + 5 * N + i]; Rn = (X[oIN + 8 * N + i] < ncdur) ? gb_inf + (R - gb_inf) * gb_eon : R * gb_eoff;
+      G = X[oIN + 6 * N + i]; Gn = G * gb_e4 + gb_k3f * 0.5 * (R + Rn);
+      X[oIN + 5 * N + i] = Rn; X[oIN + 6 * N + i] = Gn;
+      gm = 0.5 * (G + Gn); g4 = gm * gm; g4 *= g4; sINb[i] = g4 / (g4 + KD);
+      r = X[oRE + 7 * N + i]; rn = (X[oRE + 10 * N + i] < ncdur) ? ga_inf + (r - ga_inf) * ga_eon : r * ga_eoff;
+      X[oRE + 7 * N + i] = rn; sREa[i] = 0.5 * (r + rn);
+      R = X[oRE + 8 * N + i]; Rn = (X[oRE + 11 * N + i] < ncdur) ? gb_inf + (R - gb_inf) * gb_eon : R * gb_eoff;
+      G = X[oRE + 9 * N + i]; Gn = G * gb_e4 + gb_k3f * 0.5 * (R + Rn);
+      X[oRE + 8 * N + i] = Rn; X[oRE + 9 * N + i] = Gn;
+      gm = 0.5 * (G + Gn); g4 = gm * gm; g4 *= g4; sREb[i] = g4 / (g4 + KD);
+    }
+    // ---- B. fan-in sums
+    var nar = p.NARROW, wid = p.WIDE;
+    tcWinsum(sPYa, N, nar, ext, S_PYn); tcWinsum(sPYa, N, wid, ext, S_PYw);
+    tcWinsum(sTCa, N, nar, ext, S_TCn); tcWinsum(sTCa, N, wid, ext, S_TCw);
+    tcWinsum(sREa, N, nar, ext, S_REa); tcWinsum(sREb, N, nar, ext, S_REb);
+    tcWinsum(sINa, N, nar, ext, S_INa); tcWinsum(sINb, N, nar, ext, S_INb);
+    var cm = p.CM, ena = p.ENA, ek = p.EK, thr = p.VTHR, nn = 2.0 * nar + 1.0, nw = 2.0 * wid + 1.0;
+    var EA = p.AMPA_E, EGA = p.GABAA_E, EGB = p.GABAB_E;
+    var fS, kl, kna, kk, km, el, sg, v, vn, vinf, vmid, n2, gna, gk, uA, uGa, uGb, gt, dr, m, h, n, c;
+    var spk = this.spk, ns = this.nspkMs;
+    // ---- PY
+    {
+      fS = 1e-3 / (p.PY_AREA * cm); kl = 1e3 * p.PY_GL / cm; kna = 1e3 * p.PY_GNA / cm; kk = 1e3 * p.PY_GK / cm; km = 1e3 * p.PY_GM / cm; el = p.PY_EL;
+      var wPP = p.G_PYPY / nn, wTP = p.G_TCPY / nw, wIa = p.G_INPY_A / nn, wIb = p.G_INPY_B / nn, mM;
+      sg = p.STIM_PY * stim / cm; tab = this.tab[0];
+      for (i = 0; i < N; i++) {
+        v = X[oPY + i];
+        if (v > TC_VMIN && v < TC_VMAXTAB) {
+          x = (v - TC_VMIN) * (1.0 / TC_DVTAB); if (x < 0.0) x = 0.0; if (x > TC_NVTAB - 1.000001) x = TC_NVTAB - 1.000001;
+          i0 = x | 0; f = x - i0; a = i0 * 8; b = a + 8;
+          for (k = 0; k < 8; k++) o[k] = tab[a + k] + f * (tab[b + k] - tab[a + k]);
+        } else tcRates(p, 0, v, o);
+        m = X[oPY + N + i]; h = X[oPY + 2 * N + i]; n = X[oPY + 3 * N + i]; mM = X[oPY + 4 * N + i];
+        m += o[1] * (o[0] - m); h += o[3] * (o[2] - h); n += o[5] * (o[4] - n); mM += o[7] * (o[6] - mM);
+        X[oPY + N + i] = m; X[oPY + 2 * N + i] = h; X[oPY + 3 * N + i] = n; X[oPY + 4 * N + i] = mM;
+        n2 = n * n;
+        gna = kna * m * m * m * h; gk = kk * n2 * n2 + km * mM;
+        uA = wPP * S_PYn[i] + wTP * S_TCw[i]; uGa = wIa * S_INa[i]; uGb = wIb * S_INb[i];
+        gt = kl + gna + gk + fS * (uA + uGa + uGb);
+        dr = kl * el + gna * ena + gk * ek + fS * (uA * EA + uGa * EGA + uGb * EGB) + sg + (idc ? idc[i] / cm : 0.0);
+        vinf = dr / gt; vn = vinf + (v - vinf) * Math.exp(-dt * gt);
+        X[oPY + i] = vn;
+        c = X[oPY + 6 * N + i];
+        if (v < thr && vn >= thr) {
+          A.nspk[0]++; if (ns < 4096) spk[ns++] = i;
+          if (c >= nrefr) c = 0.0; else c += 1.0;
+        } else if (c < 1e9) c += 1.0;
+        X[oPY + 6 * N + i] = c;
+      }
+    }
+    // ---- IN
+    {
+      fS = 1e-3 / (p.IN_AREA * cm); kl = 1e3 * p.IN_GL / cm; kna = 1e3 * p.IN_GNA / cm; kk = 1e3 * p.IN_GK / cm; el = p.IN_EL;
+      var wPI = p.G_PYIN / nn, wTI = p.G_TCIN / nw, cB;
+      sg = p.STIM_IN * stim / cm; tab = this.tab[1];
+      for (i = 0; i < N; i++) {
+        v = X[oIN + i];
+        if (v > TC_VMIN && v < TC_VMAXTAB) {
+          x = (v - TC_VMIN) * (1.0 / TC_DVTAB); if (x < 0.0) x = 0.0; if (x > TC_NVTAB - 1.000001) x = TC_NVTAB - 1.000001;
+          i0 = x | 0; f = x - i0; a = i0 * 6; b = a + 6;
+          for (k = 0; k < 6; k++) o[k] = tab[a + k] + f * (tab[b + k] - tab[a + k]);
+        } else tcRates(p, 1, v, o);
+        m = X[oIN + N + i]; h = X[oIN + 2 * N + i]; n = X[oIN + 3 * N + i];
+        m += o[1] * (o[0] - m); h += o[3] * (o[2] - h); n += o[5] * (o[4] - n);
+        X[oIN + N + i] = m; X[oIN + 2 * N + i] = h; X[oIN + 3 * N + i] = n;
+        n2 = n * n;
+        gna = kna * m * m * m * h; gk = kk * n2 * n2;
+        uA = wPI * S_PYn[i] + wTI * S_TCw[i];
+        gt = kl + gna + gk + fS * uA;
+        dr = kl * el + gna * ena + gk * ek + fS * uA * EA + sg + (idc ? idc[N + i] / cm : 0.0);
+        vinf = dr / gt; vn = vinf + (v - vinf) * Math.exp(-dt * gt);
+        X[oIN + i] = vn;
+        c = X[oIN + 7 * N + i]; cB = X[oIN + 8 * N + i];
+        if (v < thr && vn >= thr) {
+          A.nspk[1]++; if (ns < 4096) spk[ns++] = N + i;
+          if (c >= nrefr) c = 0.0; else c += 1.0;
+          cB = 0.0;
+        } else { if (c < 1e9) c += 1.0; if (cB < 1e9) cB += 1.0; }
+        X[oIN + 7 * N + i] = c; X[oIN + 8 * N + i] = cB;
+      }
+    }
+    var cainf = p.CA_INF, taur = p.CA_TAUR, cao = p.CA_OUT, cadrv = 1e4 / (2.0 * 96489.0 * p.CA_DEPTH), ecaF = this.eca, rt2f = this.rt2f;
+    var gT, kT, mT, hT, ca, eca, aT, ica, drv, cinf;
+    // ---- RE
+    {
+      fS = 1e-3 / (p.RE_AREA * cm); kl = 1e3 * p.RE_GL / cm; kna = 1e3 * p.RE_GNA / cm; kk = 1e3 * p.RE_GK / cm; el = p.RE_EL;
+      gT = p.RE_GT; kT = 1e3 * gT / cm;
+      var wTR = p.G_TCRE / nn, wPR = p.G_PYRE / nw, wRR = p.G_RERE / nn, cB2;
+      sg = p.STIM_RE * stim / cm; tab = this.tab[2];
+      for (i = 0; i < N; i++) {
+        v = X[oRE + i];
+        if (v > TC_VMIN && v < TC_VMAXTAB) {
+          x = (v - TC_VMIN) * (1.0 / TC_DVTAB); if (x < 0.0) x = 0.0; if (x > TC_NVTAB - 1.000001) x = TC_NVTAB - 1.000001;
+          i0 = x | 0; f = x - i0; a = i0 * 10; b = a + 10;
+          for (k = 0; k < 10; k++) o[k] = tab[a + k] + f * (tab[b + k] - tab[a + k]);
+        } else tcRates(p, 2, v, o);
+        m = X[oRE + N + i]; h = X[oRE + 2 * N + i]; n = X[oRE + 3 * N + i]; mT = X[oRE + 4 * N + i]; hT = X[oRE + 5 * N + i]; ca = X[oRE + 6 * N + i];
+        m += o[1] * (o[0] - m); h += o[3] * (o[2] - h); n += o[5] * (o[4] - n);
+        mT += o[7] * (o[6] - mT); hT += o[9] * (o[8] - hT);
+        X[oRE + N + i] = m; X[oRE + 2 * N + i] = h; X[oRE + 3 * N + i] = n; X[oRE + 4 * N + i] = mT; X[oRE + 5 * N + i] = hT;
+        n2 = n * n;
+        gna = kna * m * m * m * h; gk = kk * n2 * n2;
+        eca = rt2f * Math.log(cao / ca);                                         // IT2.mod: Nernst with the current cai
+        aT = mT * mT * hT;
+        ica = gT * aT * (v - eca);                                                // mA/cm2
+        drv = -cadrv * ica; if (drv < 0.0) drv = 0.0;
+        cinf = cainf + drv * taur; X[oRE + 6 * N + i] = cinf + (ca - cinf) * ecaF;
+        uA = wTR * S_TCn[i] + wPR * S_PYw[i]; uGa = wRR * S_REa[i];
+        gt = kl + gna + gk + kT * aT + fS * (uA + uGa);
+        dr = kl * el + gna * ena + gk * ek + kT * aT * eca + fS * (uA * EA + uGa * EGA) + sg + (idc ? idc[2 * N + i] / cm : 0.0);
+        vinf = dr / gt; vn = vinf + (v - vinf) * Math.exp(-dt * gt);
+        X[oRE + i] = vn;
+        c = X[oRE + 10 * N + i]; cB2 = X[oRE + 11 * N + i];
+        if (v < thr && vn >= thr) {
+          A.nspk[2]++; if (ns < 4096) spk[ns++] = 2 * N + i;
+          if (c >= nrefr) c = 0.0; else c += 1.0;
+          cB2 = 0.0;
+        } else { if (c < 1e9) c += 1.0; if (cB2 < 1e9) cB2 += 1.0; }
+        X[oRE + 10 * N + i] = c; X[oRE + 11 * N + i] = cB2;
+      }
+    }
+    // ---- TC
+    {
+      fS = 1e-3 / (p.TC_AREA * cm); kl = 1e3 * p.TC_GL / cm; kna = 1e3 * p.TC_GNA / cm; kk = 1e3 * p.TC_GK / cm; el = p.TC_EL;
+      gT = p.TC_GT; kT = 1e3 * gT / cm;
+      var ekl = p.TC_EKL, eh = p.TC_EH, k2 = p.IH_K2, cac = p.IH_CAC, k4 = p.IH_K4, Pc = p.IH_PC, ginc = p.IH_GINC;
+      var ihmode = p.IH_MODE, p1fix = p.IH_P1FIX, gh = this.gh, gkl = this.gkl;
+      var wPT = p.G_PYTC / nw, wRa = p.G_RETC_A / nn, wRb = p.G_RETC_B / nn, o1, o2, p1, xx, k1ca, k3p, c1, d1, d2, kh, kkl;
+      sg = p.STIM_TC * stim / cm; tab = this.tab[3];
+      for (i = 0; i < N; i++) {
+        v = X[oTC + i];
+        if (v > TC_VMIN && v < TC_VMAXTAB) {
+          x = (v - TC_VMIN) * (1.0 / TC_DVTAB); if (x < 0.0) x = 0.0; if (x > TC_NVTAB - 1.000001) x = TC_NVTAB - 1.000001;
+          i0 = x | 0; f = x - i0; a = i0 * 11; b = a + 11;
+          for (k = 0; k < 11; k++) o[k] = tab[a + k] + f * (tab[b + k] - tab[a + k]);
+        } else tcRates(p, 3, v, o);
+        m = X[oTC + N + i]; h = X[oTC + 2 * N + i]; n = X[oTC + 3 * N + i]; hT = X[oTC + 4 * N + i]; ca = X[oTC + 5 * N + i];
+        o1 = X[oTC + 6 * N + i]; o2 = X[oTC + 7 * N + i]; p1 = X[oTC + 8 * N + i];
+        m += o[1] * (o[0] - m); h += o[3] * (o[2] - h); n += o[5] * (o[4] - n);
+        hT += o[8] * (o[7] - hT);
+        if (ihmode === 0) {                                                       // Ih.mod kinetic scheme
+          xx = ca / cac; xx *= xx; xx *= xx;
+          k1ca = k2 * xx;
+          p1 = (p1 + dt * k1ca) / (1.0 + dt * (k1ca + k2));
+        } else p1 = p1fix;
+        k3p = k4 * (p1 / Pc); c1 = 1.0 - o1 - o2;
+        d1 = o[9] * c1 - o[10] * o1 - k3p * o1 + k4 * o2; d2 = k3p * o1 - k4 * o2;
+        o1 += dt * d1; o2 += dt * d2;
+        X[oTC + N + i] = m; X[oTC + 2 * N + i] = h; X[oTC + 3 * N + i] = n; X[oTC + 4 * N + i] = hT;
+        X[oTC + 6 * N + i] = o1; X[oTC + 7 * N + i] = o2; X[oTC + 8 * N + i] = p1;
+        n2 = n * n;
+        gna = kna * m * m * m * h; gk = kk * n2 * n2;
+        eca = rt2f * Math.log(cao / ca);
+        aT = o[6] * hT;                                                           // m_inf^2 h (IT.mod)
+        ica = gT * aT * (v - eca);
+        drv = -cadrv * ica; if (drv < 0.0) drv = 0.0;
+        cinf = cainf + drv * taur; X[oTC + 5 * N + i] = cinf + (ca - cinf) * ecaF;
+        kh = 1e3 * gh[i] / cm * (o1 + ginc * o2); kkl = fS * gkl[i];
+        uA = wPT * S_PYw[i]; uGa = wRa * S_REa[i]; uGb = wRb * S_REb[i];
+        gt = kl + gna + gk + kT * aT + kh + kkl + fS * (uA + uGa + uGb);
+        dr = kl * el + gna * ena + gk * ek + kT * aT * eca + kh * eh + kkl * ekl + fS * (uA * EA + uGa * EGA + uGb * EGB)
+           + sg + (idc ? idc[3 * N + i] / cm : 0.0);
+        vinf = dr / gt; vn = vinf + (v - vinf) * Math.exp(-dt * gt); vmid = 0.5 * (v + vn);
+        A.ea += uA * (vmid - EA); A.ega += uGa * (vmid - EGA); A.egb += uGb * (vmid - EGB);   // nA
+        X[oTC + i] = vn;
+        c = X[oTC + 10 * N + i];
+        if (v < thr && vn >= thr) {
+          A.nspk[3]++; if (ns < 4096) spk[ns++] = 3 * N + i;
+          if (c >= nrefr) c = 0.0; else c += 1.0;
+        } else if (c < 1e9) c += 1.0;
+        X[oTC + 10 * N + i] = c;
+      }
+    }
+    this.nspkMs = ns;
+  };
+  // One EEG sample (1 ms = 10 steps), as tc_run: EEG = sum over the TC cells of their AMPA + GABA_A + GABA_B synaptic
+  // currents (nA, outward positive), averaged over the ms. amp, nSince as in step(). The cells that spiked are left in
+  // this.spk[0 .. this.nspkMs - 1] and the counts per population in this.acc.nspk.
+  ThalamoCortical.prototype.stepMs = function (X, amp, nSince) {
+    var nsub = this.nsub, L = this.wave.length, k0 = (nSince === undefined || nSince === null) ? 1e9 : nSince * nsub;
+    var live = amp !== 0 && amp !== undefined && k0 < L && k0 > -nsub, A = this.acc;
+    A.ea = 0; A.ega = 0; A.egb = 0; A.nspk[0] = A.nspk[1] = A.nspk[2] = A.nspk[3] = 0; this.nspkMs = 0;
+    for (var k = 0; k < nsub; k++) {
+      var u = 0.0;
+      if (live) { var kk = k0 + k; if (kk >= 0 && kk < L) u = amp * this.wave[kk]; }
+      this.stepNet(X, u);
+    }
+    return (A.ea + A.ega + A.egb) * (1.0 / nsub);
+  };
+  ThalamoCortical.prototype.seizureIC = function () { return Float64Array.from(this.data.X); };
+  ThalamoCortical.prototype.restIC = function () { return null; };
+  ThalamoCortical.prototype.plane = function () { return null; };
+  // Share of the response library's replicate cycles that terminated for a pulse of this kind at this phase (rad) and
+  // amplitude: the phase's bin of 48 (bin b covers b .. b + 1 of 7.5 deg) and the nearest of the 50 amplitudes.
+  ThalamoCortical.prototype.libIndex = function (phase, amp) {
+    var D = this.data, b = Math.floor(wrap2pi(phase) / (2 * Math.PI) * D.nPhase) % D.nPhase;
+    var a = Math.min(Math.max(Math.round(amp / (D.ampMax / D.nAmp)) - 1, 0), D.nAmp - 1);
+    return b * D.nAmp + a;
+  };
+  ThalamoCortical.prototype.libCount = function (kind, phase, amp) { return this.data.lib[kind][this.libIndex(phase, amp)]; };
+  function b64bytes(s) {
+    var A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", map = new Int16Array(128), i, n = s.length;
+    for (i = 0; i < 64; i++) map[A.charCodeAt(i)] = i;
+    while (n > 0 && s.charAt(n - 1) === "=") n--;
+    var out = new Uint8Array(Math.floor(n * 3 / 4)), acc = 0, bits = 0, k = 0;
+    for (i = 0; i < n; i++) { acc = (acc << 6) | map[s.charCodeAt(i)]; bits += 6; if (bits >= 8) { bits -= 8; out[k++] = (acc >> bits) & 255; } }
+    return out;
+  }
+  // The network from the page's data block (written by tc_data.py): per-cell conductances, the stored seizure state,
+  // the EEG that led to it, the characterisation's numbers and the library's termination counts.
+  function networkFromData(D, opt) {
+    opt = opt || {};
+    var f64 = function (s) { return new Float64Array(b64bytes(s).buffer); }, f32 = function (s) { return new Float32Array(b64bytes(s).buffer); };
+    var data = { T: D.T, level: D.level, lcP2p: D.lcP2p, lcSd: D.lcSd, lcMean: D.lcMean, refractory: D.refractory, nRep: D.nRep,
+                 nPhase: D.nPhase, nAmp: D.nAmp, ampMax: D.ampMax, X: f64(D.X), eeg: f32(D.eeg), lib: {} };
+    ["biphasic", "monophasic"].forEach(function (kind) {
+      var s = D.lib[kind], u = new Uint8Array(s.length);
+      for (var i = 0; i < s.length; i++) u[i] = parseInt(s.charAt(i), 11);
+      data.lib[kind] = u;
+    });
+    var m = new ThalamoCortical({ gh: f64(D.gh), gkl: f64(D.gkl), kind: opt.kind, p1: opt.p1, gabaaPct: opt.gabaaPct });
+    m.data = data;
+    return m;
+  }
+  // The network's characterisation is not computed in the page: period, landmark level and cycle statistics are the
+  // Python plant's (thalamocortical.ThalamoCortical.characterise); the kept record is the stored EEG, which ends on the
+  // stored seizure state, with its landmarks (upward crossings at least `refractory` ms apart).
+  function characteriseNetwork(m) {
+    var D = m.data, e = D.eeg, lm = findLandmarks(e, D.level, D.refractory), lo = Infinity, hi = -Infinity;
+    for (var t = 0; t < e.length; t++) { if (e[t] < lo) lo = e[t]; if (e[t] > hi) hi = e[t]; }
+    return { ok: true, network: true, T: D.T, periodS: D.T / FS, f0: FS / D.T, level: D.level, lcP2p: D.lcP2p, lcSd: D.lcSd,
+             lcMean: D.lcMean, keepEeg: e, keepLm: lm, eegLo: lo, eegHi: hi, seizureIC: D.X, fpX: null, fpEeg: 0.0, bistable: true };
+  }
+
   // ---------------------------------------------------------------- integration (model_api.SeizureModel._rk4 / step)
   function rk4Work(n) { return { k1: new Float64Array(n), k2: new Float64Array(n), k3: new Float64Array(n), k4: new Float64Array(n), t: new Float64Array(n) }; }
   function rk4(m, X, u, w) {
@@ -591,6 +1020,7 @@ var SCcore = (function () {
   }
   // One EEG sample (1 ms). amp: pulse amplitude (0 = none); nSince: samples since pulse onset at the start of this step.
   function step(m, X, amp, nSince, w) {
+    if (m.network) return m.stepMs(X, amp, nSince);
     var nsub = m.nsub, L = m.wave.length, k0 = (nSince === undefined || nSince === null) ? 1e9 : nSince * nsub;
     var live = amp !== 0 && amp !== undefined && k0 < L && k0 > -nsub;
     for (var k = 0; k < nsub; k++) {
@@ -645,6 +1075,7 @@ var SCcore = (function () {
   // ---------------------------------------------------------------- characterisation (model_api.SeizureModel.characterise)
   // Burn 10 s from seizureIC, keep 6 s; landmark level crossed once per cycle; period; stored cycle; resting state.
   function characterise(m, opt) {
+    if (m.network) return characteriseNetwork(m);
     opt = opt || {};
     var nb = opt.nb || 10000, nk = opt.nk || 6000, n = m.n, ws = rk4Work(n), t, i;
     var X = m.seizureIC(), sic = Float64Array.from(X);
@@ -853,7 +1284,8 @@ var SCcore = (function () {
   }
 
   return { FS: FS, BLANK: BLANK, GATE_DEG: GATE_DEG, TERM_FRAC: TERM_FRAC, T_POST: T_POST,
-           Epileptor: Epileptor, NeuralMass: NeuralMass, pulseWave: pulseWave, rk4Work: rk4Work, step: step,
+           Epileptor: Epileptor, NeuralMass: NeuralMass, ThalamoCortical: ThalamoCortical, networkFromData: networkFromData,
+           tcRates: tcRates, pulseWave: pulseWave, rk4Work: rk4Work, step: step,
            pulseSamples: pulseSamples, findLandmarks: findLandmarks, windowAmp: windowAmp, ptp: ptp,
            timeToTermination: timeToTermination, outcome: outcome, rsuppWindows: rsuppWindows, characterise: characterise,
            rbarGauss: rbarGauss, circSdDeg: circSdDeg, Tracker: Tracker, trackerFor: trackerFor, wrap2pi: wrap2pi,
@@ -897,6 +1329,15 @@ var SCcore = (function () {
         if (pe <= 324.5) return ["rest and seizure coexist", "inside the bistable window" + (both ? "" : (Math.abs(v.B - 60) > 1e-9 ? " 59.2 ≤ B ≤ 61.0" : " 314.5 ≤ p ≤ 324.5")) + tail];
         return ["seizure only", "the resting state has lost its stability (subcritical Hopf)" + tail];
       }
+    },
+    thalamocortical: {
+      label: "Spiking network", unit: "µA/cm²", unitLong: "µA/cm² (current density into every thalamic cell)", chargeUnit: "nC/cm²",
+      pulseText: "1 ms per phase, leading phase hyperpolarising; a current into every thalamic cell (the 100 TC and the 100 RE cells).",
+      params: [],
+      planeNote: "Every spike of the 400 cells over the last 2 s: one row per cell, 100 rows per population. PY: pyramidal cells; IN: cortical interneurons; RE: thalamic reticular cells; TC: thalamocortical relay cells. The orange line marks a pulse, drawn over the thalamic cells that receive it.",
+      regime: function () {
+        return ["rest and seizure coexist", "this model runs at one setting, the one used in the project: cortical GABA<sub>A</sub> inhibition at 20% of its normal strength, and the calcium-dependent upregulation of the TC cells' I<sub>h</sub> held fixed (bound fraction p1 = 0.0095), which keeps the spike-and-wave rhythm going until a pulse stops it"];
+      }
     }
   };
   var PRESETS = [
@@ -913,21 +1354,38 @@ var SCcore = (function () {
     { model: "epileptor", par: { z: 3.8 }, kind: "biphasic", amp: 18.0, target: 94, title: "Epileptor near the offset edge (z = 3.8)",
       text: "18 a.u. at 94° terminates here; at z = 3.5 no phase terminates below 18.7 a.u. The cycle is slower (2.6 Hz)." },
     { model: "epileptor", par: { z: 3.5 }, kind: "biphasic", amp: 22.32, target: 94, snr: 1, source: "tracked", title: "Epileptor: tracked phase at SNR 1",
-      text: "The terminating case, timed by the tracker from a noisy EEG. It waits for the tracker to calibrate (about 6 s of model time)." }
+      text: "The terminating case, timed by the tracker from a noisy EEG. It waits for the tracker to calibrate (about 6 s of model time)." },
+    { model: "thalamocortical", par: {}, kind: "biphasic", amp: 24, target: 274, title: "Spiking network: a phase that terminates",
+      text: "24 µA/cm² at 274°, in the silent part of the wave shortly before the next discharge. In the recorded library all 10 pulses of this size at this phase ended the seizure." },
+    { model: "thalamocortical", par: {}, kind: "biphasic", amp: 24, target: 94, title: "Spiking network: same amplitude, a phase that fails",
+      text: "24 µA/cm² at 94°, during the discharge: the seizure continues. In the library no pulse of this size worked outside 230° to 295°." },
+    { model: "thalamocortical", par: {}, kind: "biphasic", amp: 60, target: 94, title: "Spiking network: a stronger pulse, same phase",
+      text: "60 µA/cm², the largest here, at 94°: still no termination. A stronger biphasic pulse does not widen the window; it moves it earlier (about 200° to 250° at this size)." },
+    { model: "thalamocortical", par: {}, kind: "monophasic", amp: 36, target: 210, title: "Spiking network: monophasic pulse",
+      text: "Monophasic, 36 µA/cm² at 210°. Without the opposite second phase the pulse works over a wider part of the wave: 21.5% of the recorded monophasic pulses terminated, against 6.5% of the biphasic ones." },
+    { model: "thalamocortical", par: {}, kind: "monophasic", amp: 36, target: 210, snr: 3, source: "tracked", title: "Spiking network: tracked phase at SNR 3",
+      text: "The monophasic case, timed by the tracker from a noisy EEG. On this model the tracked phase is off by about 30°, because the wave's shape varies from one wave to the next, so the pulse lands some tens of degrees from the target. The wide monophasic window usually tolerates that; the narrow biphasic one does not." }
   ];
 
   // ---------------------------------------------------------------- state
   var NBUF = 8192, WIN = 5000;
   var S = {
-    name: "neural_mass", models: { epileptor: new SC.Epileptor(), neural_mass: new SC.NeuralMass() },
-    par: { epileptor: { z: 3.5 }, neural_mass: { p: 320, B: 60 } },
-    amp: { epileptor: 20.88, neural_mass: 3.2 }, kind: "biphasic",
+    name: "neural_mass", models: { epileptor: new SC.Epileptor(), neural_mass: new SC.NeuralMass(), thalamocortical: null },
+    par: { epileptor: { z: 3.5 }, neural_mass: { p: 320, B: 60 }, thalamocortical: {} },
+    amp: { epileptor: 20.88, neural_mass: 3.2, thalamocortical: 24 }, kind: "biphasic",
     charCache: {}, rng: SC.mulberry32(20261112), snr: 30, noiseSd: 0, speed: 0.25, running: true,
     target: 45, source: "true", repeat: false, showFan: true, showFlow: true, zoom: true,
+    trkOut: [NaN, NaN], kickUntil: -Infinity,
     clean: new Float32Array(NBUF), noisy: new Float32Array(NBUF), tph: new Float32Array(NBUF), kph: new Float32Array(NBUF),
-    ksd: new Float32Array(NBUF), lms: [], pulses: [], hist: { epileptor: [], neural_mass: [] }, nPulse: 0
+    ksd: new Float32Array(NBUF), lms: [], pulses: [], hist: { epileptor: [], neural_mass: [], thalamocortical: [] }, nPulse: 0
   };
-  function M() { return S.models[S.name]; }
+  var RADIO = { neural_mass: "m-nm", epileptor: "m-epi", thalamocortical: "m-tc" };
+  function M() {
+    // the network is built when it is first chosen (rate tables and the stored state take a moment)
+    if (!S.models[S.name] && S.name === "thalamocortical") S.models.thalamocortical = SC.networkFromData(SCtcData, { kind: S.kind });
+    return S.models[S.name];
+  }
+  function isNet() { return S.name === "thalamocortical"; }
 
   // ---------------------------------------------------------------- characterisation and tracker
   function charKey() { var p = S.par[S.name]; return S.name + JSON.stringify(p); }
@@ -947,6 +1405,13 @@ var SCcore = (function () {
   function setupChar() {
     S.c = getChar();
     var c = S.c;
+    if (c.network) {
+      S.noiseSd = isFinite(S.snr) ? c.lcSd / Math.sqrt(S.snr) : 0;
+      S.lcPlane = null; S.restPlane = null;
+      S.ylo = -0.08 * c.eegHi; S.yhi = 1.06 * c.eegHi;            // rest is 0 nA: no synaptic current
+      buildTracker();
+      return;
+    }
     if (c.ok) {
       S.noiseSd = isFinite(S.snr) ? c.lcSd / Math.sqrt(S.snr) : 0;
       S.lcPlane = c.lcX.map(function (x) { return M().plane(x); });
@@ -984,9 +1449,33 @@ var SCcore = (function () {
   }
 
   // ---------------------------------------------------------------- (re)starting the model
+  function onCycleNet() {
+    // The network restarts on its stored seizure state. The trace's past is the EEG that led to that state (the last
+    // sample of the record is the present), with its landmarks, so the display, the pre-pulse window of R_supp and
+    // the tracker see the seizure's real past.
+    var c = S.c, e = c.keepEeg, n = e.length, off = S.t - (n - 1), lm = c.keepLm, k = 0, j;
+    S.X = M().seizureIC();
+    for (j = 0; j < n; j++) {
+      var s = off + j; if (s < 1) continue;
+      while (k + 1 < lm.length && lm[k + 1] <= j) k++;
+      var i = s % NBUF;
+      S.clean[i] = e[j]; S.noisy[i] = e[j] + (S.noiseSd > 0 ? S.noiseSd * SC.gaussian(S.rng) : 0);
+      S.tph[i] = lm[k] <= j ? SC.wrap2pi(TAU * (j - lm[k]) / c.T) : NaN; S.kph[i] = NaN; S.ksd[i] = NaN;
+    }
+    S.lms = []; lm.forEach(function (l) { if (off + l > S.t - WIN) S.lms.push(off + l); });
+    S.lastLm = off + lm[lm.length - 1]; S.interval = lm[lm.length - 1] - lm[lm.length - 2];
+    S.prevClean = e[n - 1]; S.nSeizure = 0; S.lmSincePulse = 0; S.trail = []; S.szStart = -Infinity; S.kickUntil = -Infinity;
+    M().idc = null; rasterClear();
+    // the tracker has been running too: pass it the last 5.6 s of that past (1.5 s to settle, 4 s to calibrate)
+    if (S.trk && n >= 5600) {
+      S.trkT0 = S.t - 5600;
+      for (var q = S.t - 5600 + 1; q <= S.t; q++) { var iq = q % NBUF; trackSample(S.noisy[iq], S.tph[iq], false, q, null); S.kph[iq] = S.trkOut[0]; S.ksd[iq] = S.trkOut[1]; }
+    }
+  }
   function onCycle() {
     // put the state on the stored seizure cycle at its first sample (just after a landmark)
     var c = S.c;
+    if (c.network) { onCycleNet(); return; }
     if (c.ok) {
       S.X = Float64Array.from(c.lcX[0]); S.lastLm = S.t - (Math.ceil(c.keepLm[0]) - c.keepLm[0]);
       // the past of the trace is the stored cycle (the state "was" on it): fill the buffers with it, so that the
@@ -1015,6 +1504,12 @@ var SCcore = (function () {
   function startSeizure() {
     var c = S.c;
     if (!c.ok) { msg("No seizure cycle exists at this parameter value, so a seizure cannot be started."); return; }
+    if (c.network) {
+      // as in the published code (Fspikewave.oc): 0.7 nA for 100 ms into five pyramidal cells
+      S.kickUntil = S.t + 100; S.kickT0 = S.t; S.nSeizure = 0;   // the trace's past stays what it was (rest, then the onset)
+      msg("Seizure started as in the published code: a current of 0.7 nA for 100 ms into five pyramidal cells (rows 12, 31, 50, 69 and 88 of PY).");
+      return;
+    }
     S.X = Float64Array.from(c.seizureIC); applyParams(); S.prevClean = M().eeg(S.X); S.nSeizure = 0; S.szStart = S.t;
     msg("Seizure started from the model's seizure initial state (as seizure_ic in the Python class).");
   }
@@ -1023,15 +1518,17 @@ var SCcore = (function () {
   function seizureOn() { return S.c.ok && S.t - S.lastLm < 2 * S.c.T; }
   function lastPulse() { return S.pulses.length ? S.pulses[S.pulses.length - 1] : null; }
   function tick() {
-    var m = M(), c = S.c, amp = 0, ns = null, np = SC.pulseSamples(m);
+    var m = M(), c = S.c, amp = 0, ns = null, np = SC.pulseSamples(m), net = !!m.network;
     if (S.pulse && S.t - S.pulse.t0 < np) { amp = S.pulse.amp; ns = S.t - S.pulse.t0; }
+    if (net) m.idc = S.t < S.kickUntil ? (S.kickIdc || (S.kickIdc = m.kickIdc())) : null;
     var e = SC.step(m, S.X, amp, ns, S.ws);
     S.t++;
+    if (net) rasterAdd(m);
     var y = e + (S.noiseSd > 0 ? S.noiseSd * SC.gaussian(S.rng) : 0);
     // landmarks of the noise-free EEG (true phase)
     if (c.ok && S.prevClean < c.level && e >= c.level) {
       var tl = S.t - 1 + (c.level - S.prevClean) / (e - S.prevClean);
-      if (tl - S.lastLm >= 0.2 * c.T) {
+      if (tl - S.lastLm >= (m.refractory || 0.2 * c.T)) {
         S.interval = tl - S.lastLm; S.lastLm = tl; S.lms.push(tl); S.lmSincePulse++;
         if (S.lms.length > 64) S.lms.shift();
       }
@@ -1041,16 +1538,7 @@ var SCcore = (function () {
     // tracker (predict only during the 15-ms blank after pulse onset)
     var lp = lastPulse(), blank = !!(lp && S.t > lp.t0 && S.t <= lp.t0 + SC.BLANK);
     var kph = NaN, ksd = NaN;
-    if (S.trk) {
-      S.trk.step(y, !blank);
-      ksd = S.trk.sdDeg();
-      if (S.trkMode === "settle" && S.t - S.trkT0 >= 1500) S.trkMode = "calib";
-      if (S.trkMode === "calib" && !isNaN(tph) && !blank && !(lp && S.t - lp.t0 < 2 * c.T)) {
-        S.cal.tp.push(tph); S.cal.raw.push(S.trk.phaseRaw()); S.cal.nu.push(S.trk.nu());
-        if (S.cal.tp.length >= 4000) { S.calInfo = S.trk.calibrate(S.cal.tp, S.cal.raw, S.cal.nu); S.trkMode = "on"; }
-      }
-      if (S.trkMode === "on") { kph = S.trk.phase(); ksd = S.trk.sdDeg(); }
-    }
+    if (S.trk) { trackSample(y, tph, blank, S.t, lp); kph = S.trkOut[0]; ksd = S.trkOut[1]; }
     var i = S.t % NBUF;
     S.clean[i] = e; S.noisy[i] = y; S.tph[i] = tph; S.kph[i] = kph; S.ksd[i] = ksd;
     // pulses under observation
@@ -1058,14 +1546,28 @@ var SCcore = (function () {
       var p = S.pulses[j];
       if (p.result) continue;
       p.post.push(e);
-      if (p.trail.length < 1200) p.trail.push(m.plane(S.X));
+      if (!net && p.trail.length < 1200) p.trail.push(m.plane(S.X));
       if (p.post.length >= SC.T_POST) finishPulse(p);
     }
-    if (S.trail) { S.trail.push(m.plane(S.X)); if (S.trail.length > 400) S.trail.shift(); }
+    if (S.trail && !net) { S.trail.push(m.plane(S.X)); if (S.trail.length > 400) S.trail.shift(); }
     // delivery
     if (S.manual) { S.manual = false; fire("manual"); }
     if (S.agn && S.t >= S.agn.tFire) { S.agn = null; fire("phase-agnostic"); }
     if (S.arm) armedStep(tph, kph, ksd);
+  }
+
+  // One sample of the tracker: predict only during the blank; settle 1.5 s, then collect 4 s of (true phase, raw phase)
+  // to set the offset and the uncertainty scale. Leaves [tracked phase, circular SD] in S.trkOut (phase NaN until calibrated).
+  function trackSample(y, tph, blank, t, lp) {
+    S.trk.step(y, !blank);
+    var ksd = S.trk.sdDeg(), kph = NaN;
+    if (S.trkMode === "settle" && t - S.trkT0 >= 1500) S.trkMode = "calib";
+    if (S.trkMode === "calib" && !isNaN(tph) && !blank && !(lp && t - lp.t0 < 2 * S.c.T)) {
+      S.cal.tp.push(tph); S.cal.raw.push(S.trk.phaseRaw()); S.cal.nu.push(S.trk.nu());
+      if (S.cal.tp.length >= 4000) { S.calInfo = S.trk.calibrate(S.cal.tp, S.cal.raw, S.cal.nu); S.trkMode = "on"; }
+    }
+    if (S.trkMode === "on") { kph = S.trk.phase(); ksd = S.trk.sdDeg(); }
+    S.trkOut[0] = kph; S.trkOut[1] = ksd;
   }
 
   function armedStep(tph, kph, ksd) {
@@ -1100,8 +1602,9 @@ var SCcore = (function () {
     if (lp && !lp.result) lp.contaminated = true;
     S.nPulse++; S.nSeizure++;
     var p = { n: S.nPulse, model: S.name, t0: S.t, mode: mode, amp: amp, kind: S.kind, width: m.width,
-              tph: S.tph[i], kph: S.kph[i], ksd: S.ksd[i], trkOn: S.trkMode === "on", c: c, pre: pre, post: [], trail: [m.plane(S.X)],
+              tph: S.tph[i], kph: S.kph[i], ksd: S.ksd[i], trkOn: S.trkMode === "on", c: c, pre: pre, post: [], trail: m.network ? [] : [m.plane(S.X)],
               result: null, nSeizure: S.nSeizure };
+    if (m.network && !isNaN(p.tph)) p.lib = m.libCount(S.kind, p.tph, amp);   // of the library's 10 recorded pulses in this cell
     S.pulses.push(p); if (S.pulses.length > 12) S.pulses.shift();
     S.pulse = { t0: S.t, amp: amp }; S.lmSincePulse = 0;
     updateResult();
@@ -1139,12 +1642,14 @@ var SCcore = (function () {
         clearTimeout(S.charTimer); S.charTimer = setTimeout(function () { setupChar(); updateRegime(); }, 200);
       });
     });
-    var b = document.createElement("button"); b.textContent = "Back to the operating point"; b.style.marginTop = "6px";
-    b.addEventListener("click", function () {
-      info.params.forEach(function (q) { S.par[S.name][q.key] = q.op; });
-      buildParamUI(); applyParams(); setupChar(); updateRegime();
-    });
-    host.appendChild(b);
+    if (info.params.length) {
+      var b = document.createElement("button"); b.textContent = "Back to the operating point"; b.style.marginTop = "6px";
+      b.addEventListener("click", function () {
+        info.params.forEach(function (q) { S.par[S.name][q.key] = q.op; });
+        buildParamUI(); applyParams(); setupChar(); updateRegime();
+      });
+      host.appendChild(b);
+    }
     $("planeNote").textContent = info.planeNote;
     planeOpts();
     updateRegime();
@@ -1208,7 +1713,8 @@ var SCcore = (function () {
     var r = p.result;
     el.className = "result " + (r.terminated ? "ok" : "bad");
     el.textContent = head + " → " + (r.terminated ? "terminated in " + r.tTerm.toFixed(2) + " s" : "not terminated") +
-      "; R_supp early " + fmtR(r.rsupp) + ", late " + fmtR(r.rsuppLate) + (p.contaminated ? " (another pulse followed within 2 s)" : "");
+      "; R_supp early " + fmtR(r.rsupp) + ", late " + fmtR(r.rsuppLate) + (p.contaminated ? " (another pulse followed within 2 s)" : "") +
+      (p.lib !== undefined ? ". In the recorded library, " + p.lib + " of 10 pulses of this size at this phase terminated." : "");
   }
 
   // ---------------------------------------------------------------- phase-plane extras
@@ -1232,6 +1738,7 @@ var SCcore = (function () {
     return out;
   }
   function updateFan(now) {
+    if (S.c.network) { S.fan = null; return; }                  // the network's answer comes from its recorded library
     if (!S.c.ok || S.charCache[charKey()] !== S.c) return;       // wait until the characterisation matches the sliders
     var key = fanKey();
     if (key === S.fanKey) return;
@@ -1366,9 +1873,19 @@ var SCcore = (function () {
     one(S.fan[best], true);
     ctx.globalAlpha = 1;
   }
+  var CAP_PLANE = '<span class="key"><span class="sw" style="border-color:var(--truth)"></span>seizure cycle</span><span class="key"><span class="sw dot" style="background:var(--ink)"></span>state</span><span class="key"><span class="sw" style="border-color:var(--stim)"></span>after a pulse</span>';
+  var CAP_RASTER = '<span class="key"><span class="sw dot" style="background:var(--ink);border-radius:0;width:3px;height:3px"></span>one spike of one cell</span><span class="key"><span class="sw" style="border-color:var(--stim)"></span>pulse (thalamic cells); start kick (5 PY cells)</span>';
+  var CAP_MAP = '<span class="key"><span class="sw dot" style="background:var(--ok)"></span>terminated</span><span class="key"><span class="sw dot" style="background:var(--bad)"></span>not</span><span>filled: biphasic, ring: monophasic</span>';
+  var CAP_MAP_LIB = '<span class="key"><span class="sw dot" style="background:var(--ok);opacity:0.5;border-radius:2px"></span>shading: share of recorded pulses that terminated</span>';
   function planeOpts() {
-    var epi = S.name === "epileptor", t = "";
+    var epi = S.name === "epileptor", net = isNet(), t = "";
     $("flowLab").hidden = !epi; $("zoomLab").hidden = !epi;
+    setText("planeCap", net ? CAP_RASTER : CAP_PLANE); setText("mapCap", CAP_MAP + (net && S.showFan ? CAP_MAP_LIB : ""));
+    $("plane").setAttribute("aria-label", net ? "Spike raster of the network's 400 cells, last 2 seconds" : "Phase plane of the model");
+    if (net) {
+      $("planeExtra").textContent = S.showFan ? "Where pulses lead: this model is too slow to try 36 pulses on the spot, so the answer comes from the project's library of recorded responses: 10 seizure waves × 48 phases × 50 amplitudes for each pulse shape, each followed for 2 s. The green band inside the dial's rim shows, for a pulse of the current size and shape, the share of those 10 recordings that ended the seizure at each phase. The shading of the outcome map shows the same for every amplitude." : "";
+      return;
+    }
     if (S.showFan && epi) t += "Where pulses lead: a pulse of the current size is tried from " + NFAN + " points around the loop. A ring marks where each one starts and a dot where it leaves the model, once the pulse is over and x1 is negative again. Green ends at rest, red returns to the seizure. The thick line is the full path for your target phase. ";
     if (S.showFan && !epi) t += "Where pulses lead: the first " + FAN_MS + " ms after a pulse of the current size, from " + NFAN + " points around the loop. Green paths end at rest, red ones return to the seizure; the thick one is nearest your target phase. ";
     if (epi && S.showFlow) t += "Grey arrows: the direction in which the model moves. Dashed line: the separatrix, which passes through the saddle (×). A state above it returns to the seizure and one below it goes to rest, so it divides the red dots from the green. Right of x1 = 0 the arrows are fainter because the motion there also depends on a third variable (x2), taken at its average over the seizure. ";
@@ -1455,12 +1972,22 @@ var SCcore = (function () {
     var o = CV.dial, ctx = o.ctx, w = o.w, h = o.h, C = S.col, cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 22;
     ctx.clearRect(0, 0, w, h);
     var ang = function (rad) { return rad - Math.PI / 2; };     // 0 at top, clockwise
+    var lib = isNet() && S.showFan, lr = lib ? 25 : 20;          // the network's library band lies just inside the rim
     ctx.strokeStyle = C.grid; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
     ctx.lineWidth = 1; ctx.strokeStyle = C.faint; ctx.fillStyle = C.muted; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     for (var d = 0; d < 360; d += 30) {
       var a = ang(d / DEG), r0 = R + 6, r1 = R + (d % 90 ? 9 : 12);
       ctx.beginPath(); ctx.moveTo(cx + r0 * Math.cos(a), cy + r0 * Math.sin(a)); ctx.lineTo(cx + r1 * Math.cos(a), cy + r1 * Math.sin(a)); ctx.stroke();
-      if (d % 90 === 0 && !(d === 180 && R < 110)) ctx.fillText(d + "°", cx + (R - 20) * Math.cos(a), cy + (R - 20) * Math.sin(a));
+      if (d % 90 === 0 && !(d === 180 && R < 110)) ctx.fillText(d + "°", cx + (R - lr) * Math.cos(a), cy + (R - lr) * Math.sin(a));
+    }
+    if (lib) {   // the library: share of the recorded pulses of this size that terminated, by phase
+      var mN = M(), DN = mN.data, cnt = DN.lib[S.kind], ai = mN.libIndex(0, S.amp[S.name]), da = TAU / DN.nPhase;
+      ctx.lineWidth = 4; ctx.strokeStyle = C.ok;
+      for (var bq = 0; bq < DN.nPhase; bq++) {
+        var nq = cnt[bq * DN.nAmp + ai]; if (!nq) continue;
+        ctx.globalAlpha = 0.15 + 0.75 * nq / DN.nRep; ctx.beginPath(); ctx.arc(cx, cy, R - 8, ang(bq * da), ang((bq + 1) * da)); ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.lineWidth = 1;
     }
     var i = S.t % NBUF, tph = S.tph[i], kph = S.kph[i], ksd = S.ksd[i];
     if (!isNaN(kph)) {   // tracked: arc of +- SD
@@ -1495,7 +2022,72 @@ var SCcore = (function () {
     return "";
   }
 
+  // The network's spike raster: a ring image, one column per RBIN ms and one row per cell (PY 0-99, IN 100-199,
+  // RE 200-299, TC 300-399), written as the model runs and drawn with the newest column at the right edge.
+  var RW = 500, RH = 400, RBIN = 4, RAST = null;
+  function rasterInk() {
+    var q = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec((S.col && S.col.ink) || ""), r = 31, g = 31, b = 30;
+    if (q) { r = parseInt(q[1], 16); g = parseInt(q[2], 16); b = parseInt(q[3], 16); }
+    return ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;       // one little-endian RGBA word
+  }
+  function rasterInit() {
+    var cv = document.createElement("canvas"); cv.width = RW; cv.height = RH;
+    var ctx = cv.getContext("2d"), img = ctx.createImageData(RW, RH);
+    RAST = { cv: cv, ctx: ctx, img: img, u32: new Uint32Array(img.data.buffer), col: 0, ink: rasterInk(), dirty: true };
+  }
+  function rasterClear() { if (!RAST) rasterInit(); RAST.u32.fill(0); RAST.col = Math.floor(S.t / RBIN) % RW; RAST.dirty = true; S.kickT0 = -Infinity; }
+  function rasterRecolor() {
+    if (!RAST) return;
+    var ink = rasterInk(), u = RAST.u32; RAST.ink = ink;
+    for (var k = 0; k < u.length; k++) if (u[k]) u[k] = ink;
+    RAST.dirty = true;
+  }
+  function rasterAdd(m) {
+    var R = RAST, col = Math.floor(S.t / RBIN) % RW, u = R.u32, k;
+    if (col !== R.col) { for (k = 0; k < RH; k++) u[k * RW + col] = 0; R.col = col; }
+    for (k = 0; k < m.nspkMs; k++) u[m.spk[k] * RW + col] = R.ink;
+    R.dirty = true;
+  }
+  function drawRaster() {
+    var o = CV.plane, ctx = o.ctx, w = o.w, h = o.h, C = S.col, R = RAST, dpr = window.devicePixelRatio || 1;
+    ctx.clearRect(0, 0, w, h);
+    if (!R) return;
+    var L = 30, top = 8, pw = w - L - 8, ph = h - top - 22, span = RW * RBIN, names = ["PY", "IN", "RE", "TC"], k;
+    if (R.dirty) { R.ctx.putImageData(R.img, 0, 0); R.dirty = false; }
+    var n1 = RW - 1 - R.col, xm = L + Math.round(n1 / RW * pw * dpr) / dpr;      // the ring's seam, on a whole device pixel
+    ctx.imageSmoothingEnabled = true;
+    if (n1 > 0) ctx.drawImage(R.cv, R.col + 1, 0, n1, RH, L, top, xm - L, ph);
+    ctx.drawImage(R.cv, 0, 0, R.col + 1, RH, xm, top, L + pw - xm, ph);
+    var xt = function (t) { return L + pw * (1 - (S.t - t) / span); };
+    // the start kick: 100 ms into five pyramidal cells
+    if (S.t - S.kickT0 < span) {
+      ctx.strokeStyle = C.stim; ctx.lineWidth = 2;
+      [11, 30, 49, 68, 87].forEach(function (cell) {
+        var y = top + (cell + 0.5) / RH * ph, x0 = Math.max(xt(S.kickT0), L), x1 = Math.max(xt(Math.min(S.kickT0 + 100, S.t)), L);
+        ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+      });
+    }
+    // pulses: a line over the thalamic cells (RE and TC), which receive the current
+    S.pulses.forEach(function (p) {
+      if (p.model !== S.name || S.t - p.t0 >= span) return;
+      var x = xt(p.t0); ctx.strokeStyle = C.stim; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, top + ph / 2); ctx.lineTo(x, top + ph); ctx.stroke();
+    });
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.strokeRect(L + 0.5, top + 0.5, pw - 1, ph - 1);
+    ctx.font = "11px system-ui, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "right";
+    for (k = 0; k < 4; k++) {
+      if (k) { var ys = Math.round(top + k / 4 * ph) + 0.5; ctx.strokeStyle = C.faint; ctx.beginPath(); ctx.moveTo(L, ys); ctx.lineTo(L + pw, ys); ctx.stroke(); }
+      ctx.fillStyle = C.muted; ctx.fillText(names[k], L - 6, top + (k + 0.5) / 4 * ph);
+    }
+    ctx.save(); ctx.translate(9, top + ph / 4); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.fillStyle = C.faint; ctx.fillText("cortex", 0, 0); ctx.restore();
+    ctx.save(); ctx.translate(9, top + 3 * ph / 4); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.fillStyle = C.faint; ctx.fillText("thalamus", 0, 0); ctx.restore();
+    ctx.fillStyle = C.faint; ctx.textAlign = "center";
+    for (k = 0; k <= 4; k++) {
+      var xk = L + k / 4 * pw; ctx.textAlign = k === 4 ? "right" : k === 0 ? "left" : "center";
+      ctx.fillText(k === 4 ? "now" : "−" + ((4 - k) * span / 4000).toFixed(1) + " s", k === 4 ? L + pw : xk, h - 9);
+    }
+  }
   function drawPlane() {
+    if (isNet()) { drawRaster(); return; }
     var o = CV.plane, ctx = o.ctx, w = o.w, h = o.h, C = S.col, b = S.pb, pad = 28;
     ctx.clearRect(0, 0, w, h);
     var X = function (v) { return pad + (v - b.x0) / (b.x1 - b.x0) * (w - pad - 8); };
@@ -1552,9 +2144,27 @@ var SCcore = (function () {
     ctx.save(); ctx.translate(12, 8 + (h - pad - 8) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(lab[1], 0, 0); ctx.restore();
   }
 
+  // The network's response library as a layer under the outcome map: one cell per phase bin and amplitude, green in
+  // proportion to the share of the 10 recorded pulses that terminated. Redrawn only when its inputs change.
+  function libLayer(m, w, h, cx, cy, R) {
+    var dpr = window.devicePixelRatio || 1, key = [S.kind, w, h, dpr, S.col.ok].join("|");
+    if (S.libKey !== key) {
+      var cv = S.libCv || (S.libCv = document.createElement("canvas")); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      var g = cv.getContext("2d"), D = m.data, cnt = D.lib[S.kind], da = TAU / D.nPhase;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = S.col.ok;
+      for (var b = 0; b < D.nPhase; b++) for (var a = 0; a < D.nAmp; a++) {
+        var n = cnt[b * D.nAmp + a]; if (!n) continue;
+        var r0 = (a + 0.5) / D.nAmp * R, r1 = Math.min((a + 1.5) / D.nAmp, 1) * R, a0 = b * da - Math.PI / 2, a1 = a0 + da;
+        g.globalAlpha = 0.07 + 0.5 * n / D.nRep; g.beginPath(); g.arc(cx, cy, r1, a0, a1); g.arc(cx, cy, r0, a1, a0, true); g.closePath(); g.fill();
+      }
+      S.libKey = key;
+    }
+    return S.libCv;
+  }
   function drawMap() {
     var o = CV.map, ctx = o.ctx, w = o.w, h = o.h, C = S.col, cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 22, m = M();
     ctx.clearRect(0, 0, w, h);
+    if (m.network && S.showFan) ctx.drawImage(libLayer(m, w, h, cx, cy, R), 0, 0, w, h);
     ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.font = "10.5px system-ui, sans-serif"; ctx.fillStyle = C.faint; ctx.textAlign = "left"; ctx.textBaseline = "middle";
     for (var k = 1; k <= 4; k++) { ctx.beginPath(); ctx.arc(cx, cy, R * k / 4, 0, TAU); ctx.stroke(); ctx.fillText((m.ampMax * k / 4).toFixed(k === 4 ? 0 : 1), cx + 3, cy - R * k / 4 + 7); }
     for (var d = 0; d < 360; d += 45) { var a = d / DEG - Math.PI / 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a)); ctx.stroke(); }
@@ -1566,6 +2176,10 @@ var SCcore = (function () {
       ctx.beginPath(); ctx.arc(cx + rr * Math.cos(a), cy + rr * Math.sin(a), 4, 0, TAU);
       if (p.kind === "biphasic") { ctx.fillStyle = col; ctx.fill(); } else { ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.stroke(); }
     });
+    if (m.network) {   // where the next timed pulse would land: the target phase at the current amplitude
+      var ra = S.amp[S.name] / m.ampMax * R, ta = S.target / DEG - Math.PI / 2, qx = cx + ra * Math.cos(ta), qy = cy + ra * Math.sin(ta);
+      ctx.strokeStyle = C.stim; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(qx - 5, qy); ctx.lineTo(qx + 5, qy); ctx.moveTo(qx, qy - 5); ctx.lineTo(qx, qy + 5); ctx.stroke();
+    }
     ctx.fillStyle = C.faint; ctx.textAlign = "right"; ctx.fillText(INFO[S.name].unit, w - 4, h - 8);
   }
 
@@ -1576,7 +2190,15 @@ var SCcore = (function () {
     var c = S.c, on = seizureOn();
     var st = !c.ok ? "<b>No seizure cycle</b> at this parameter value"
       : on ? "<b>Seizure ongoing</b>" : "<b>No seizure wave</b> for " + ((S.t - S.lastLm) / 1000).toFixed(1) + " s (at rest)";
-    setText("status", st + " · model time " + ((S.t - S.tStart) / 1000).toFixed(1) + " s" + (S.running ? "" : " · paused"));
+    var slow = S.running && isNet() && S.rate !== undefined && S.rate < 0.85 * S.speed
+      ? " · running at " + S.rate.toFixed(2) + "× (as fast as this device computes the network)" : "";
+    setText("status", st + " · model time " + ((S.t - S.tStart) / 1000).toFixed(1) + " s" + (S.running ? "" : " · paused") + slow);
+    var li = "";
+    if (isNet()) {
+      var nl = M().libCount(S.kind, S.target / DEG, S.amp[S.name]);
+      li = "Recorded library: at the target phase (its 7.5° bin) and this amplitude, <b>" + nl + " of 10</b> " + S.kind + " pulses ended the seizure.";
+    }
+    setText("libInfo", li);
     var f = on && isFinite(S.interval) ? (1000 / S.interval).toFixed(2) + " Hz" : "–";
     setText("freq", "Measured seizure frequency: <b>" + f + "</b> (spacing of the last two landmarks of the noise-free EEG)" +
       (c.ok ? "; stored cycle " + c.f0.toFixed(2) + " Hz." : "."));
@@ -1588,7 +2210,8 @@ var SCcore = (function () {
         " Riccati iterations" + (tr.riccatiConverged ? "" : " (NOT converged)") + ". ";
       if (S.trkMode === "settle") ti += "Settling (" + Math.max(0, (1500 - (S.t - S.trkT0)) / 1000).toFixed(1) + " s) before calibrating its phase offset.";
       else if (S.trkMode === "calib") ti += "Calibrating the phase offset against the true phase: " + (S.cal.tp.length / 1000).toFixed(1) + " of 4.0 s collected" + (seizureOn() ? "." : " (paused: no seizure wave).");
-      else ti += "Calibrated: offset " + (S.calInfo.offset * DEG).toFixed(0) + "°, phase error SD on the calibration record " + S.calInfo.errSdDeg.toFixed(1) + "°, uncertainty scale " + S.calInfo.sdScale.toFixed(2) + ".";
+      else ti += "Calibrated: offset " + (S.calInfo.offset * DEG).toFixed(0) + "°, phase error SD on the calibration record " + S.calInfo.errSdDeg.toFixed(1) + "°, uncertainty scale " + S.calInfo.sdScale.toFixed(2) + "." +
+        (isNet() ? " On this model the error over a long run is about 30°, more than the 4 s of calibration show, because the waves differ from one to the next." : "");
     }
     setText("trkInfo", ti);
     var am = "";
@@ -1605,7 +2228,16 @@ var SCcore = (function () {
   function frame(ts) {
     if (lastTs === null) lastTs = ts;
     var dt = Math.min(ts - lastTs, 100); lastTs = ts; S.frameDt = dt;
-    if (S.running) { acc += dt * S.speed; var n = Math.min(Math.floor(acc), 400); acc -= Math.floor(acc); for (var k = 0; k < n; k++) tick(); }
+    if (S.running) {
+      acc += dt * S.speed; var n = Math.min(Math.floor(acc), 400), k = 0; acc -= Math.floor(acc);
+      if (isNet()) {
+        // the network costs about 0.3-1 ms of computing per model ms: stop after 12 ms, so the page stays responsive,
+        // and let model time fall behind the chosen speed if it must (the status line then says how fast it runs)
+        var tb = performance.now();
+        while (k < n) { tick(); k++; if (performance.now() - tb > 12) break; }
+        if (dt > 0) S.rate = S.rate === undefined ? S.speed : S.rate + (k / dt - S.rate) * Math.min(1, dt / 600);
+      } else { for (; k < n; k++) tick(); S.rate = undefined; }
+    }
     try {
       if (CV.eeg.w > 60 && CV.eeg.h > 60) drawEEG();
       if (Math.min(CV.dial.w, CV.dial.h) > 60) drawDial();
@@ -1618,11 +2250,11 @@ var SCcore = (function () {
 
   // ---------------------------------------------------------------- switching model, presets
   function switchModel(name) {
-    S.name = name; $(name === "epileptor" ? "m-epi" : "m-nm").checked = true;
+    S.name = name; $(RADIO[name]).checked = true; S.rate = undefined;
     fullReset(); buildParamUI(); buildAmpUI(); rebuildTable(); updateResult();
   }
   function applyPreset(P) {
-    S.name = P.model; $(P.model === "epileptor" ? "m-epi" : "m-nm").checked = true;
+    S.name = P.model; $(RADIO[P.model]).checked = true; S.rate = undefined;
     S.par[P.model] = Object.assign({}, P.par); S.kind = P.kind; $(P.kind === "biphasic" ? "k-bi" : "k-mono").checked = true;
     S.snr = P.snr || 30; $("snr").value = String(S.snr);
     S.source = P.source || "true"; $(S.source === "true" ? "s-true" : "s-trk").checked = true;
@@ -1638,8 +2270,9 @@ var SCcore = (function () {
   function init() {
     colors(); resizeAll();
     var mq = window.matchMedia("(prefers-color-scheme: dark)");
-    if (mq.addEventListener) mq.addEventListener("change", colors);
-    if (window.MutationObserver) new MutationObserver(colors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    var recolor = function () { colors(); rasterRecolor(); };
+    if (mq.addEventListener) mq.addEventListener("change", recolor);
+    if (window.MutationObserver) new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     if (window.ResizeObserver) new ResizeObserver(resizeAll).observe(document.body); else window.addEventListener("resize", resizeAll);
     document.querySelectorAll('input[name=model]').forEach(function (r) { r.addEventListener("change", function () { $("preset").value = ""; setText("presetText", ""); switchModel(r.value); }); });
     function syncPause() { var b = $("pause"); b.textContent = S.running ? "Pause" : "Resume"; b.setAttribute("aria-pressed", !S.running); }
@@ -1663,6 +2296,7 @@ var SCcore = (function () {
     $("startSz").addEventListener("click", startSeizure);
     $("clearHist").addEventListener("click", function () { S.hist[S.name] = []; rebuildTable(); });
     $("showFan").addEventListener("change", function () { S.showFan = this.checked; planeOpts(); });
+    $("startSz").title = "Start the seizure again after it has stopped";
     $("showFlow").addEventListener("change", function () { S.showFlow = this.checked; planeOpts(); });
     $("zoomPlane").addEventListener("change", function () { S.zoom = this.checked; setupPlaneBounds(); });
     window.addEventListener("keydown", function (ev) {
