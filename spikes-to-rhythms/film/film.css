@@ -1,0 +1,15 @@
+/* Player page of the film.  The canvas is always 1920 x 1080; the page scales it to fit. */
+html, body { margin: 0; min-height: 100%; background: #0b0b0b; color: #f3f2ec; font-family: 'Libre Franklin', system-ui, sans-serif; }
+.stage { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
+canvas { display: block; width: min(100vw, calc((100vh - 64px) * 16 / 9)); height: auto; aspect-ratio: 16 / 9; background: #0b0b0b; cursor: pointer; }
+.bar { display: flex; gap: 16px; align-items: center; width: min(100vw, calc((100vh - 64px) * 16 / 9)); box-sizing: border-box; padding: 0 16px; height: 64px; font-size: 14px; color: #bdbbb2; }
+.bar button { font: inherit; font-weight: 600; color: #0b0b0b; background: #f3f2ec; border: 0; border-radius: 999px; padding: 8px 18px; min-width: 84px; cursor: pointer; }
+.bar button:focus-visible, .bar a:focus-visible, .bar input:focus-visible { outline: 2px solid #338ced; outline-offset: 3px; }
+.bar input { flex: 1; accent-color: #f3f2ec; min-width: 80px; }
+.bar span { font-family: 'IBM Plex Mono', ui-monospace, monospace; white-space: nowrap; }
+.bar a { color: #f3f2ec; white-space: nowrap; }
+@media (max-width: 620px) { .bar a { display: none; } }
+/* frame capture (explainer/build/render_video.mjs opens the page with ?capture) */
+body.capture .stage { display: block; min-height: 0; }
+body.capture .bar { display: none; }
+body.capture canvas { width: 1920px; height: 1080px; cursor: default; }

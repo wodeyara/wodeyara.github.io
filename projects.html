@@ -1,111 +1,111 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Side Projects · Anirudh Wodeyar</title>
-  <meta name="description" content="Side projects by Anirudh Wodeyar — data explorers, visual experiments, and things built out of curiosity rather than for publication." />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232f6fb0'/><text x='50' y='68' font-size='52' font-family='Georgia,serif' fill='white' text-anchor='middle'>AW</text></svg>" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Side Projects · Anirudh Wodeyar</title>
+<meta name="description" content="Side projects by Anirudh Wodeyar — data explorers, visual experiments, and things built out of curiosity rather than for publication." />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#151513" />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23151513'/><text x='50' y='68' font-size='52' font-family='Georgia,serif' font-style='italic' fill='%23ece8df' text-anchor='middle'>AW</text></svg>" />
+<script src="site.js"></script>
 </head>
-<body>
-  <header class="site-header">
-    <nav class="nav-inner">
-      <a class="brand" href="index.html">Anirudh Wodeyar</a>
-      <input type="checkbox" id="nav-toggle" class="nav-toggle" />
-      <label for="nav-toggle" class="nav-toggle-label" aria-label="Toggle menu"><span></span></label>
-      <ul class="nav-links">
-        <li><a href="index.html#about">About</a></li>
-        <li><a href="index.html#research">Research</a></li>
-        <li><a href="index.html#publications">Publications</a></li>
-        <li><a href="blog.html">Blog</a></li>
-        <li><a href="projects.html" aria-current="page">Side Projects</a></li>
-        <li><a href="index.html#contact">Contact</a></li>
-        <li><a href="cv.pdf">CV</a></li>
-      </ul>
-    </nav>
-  </header>
+<body class="on-wall sub">
 
-  <main>
-    <section class="projects">
-      <h2>Side Projects</h2>
-      <p class="section-lead">
-        Things I have built out of curiosity rather than for publication — data explorers,
-        visual experiments, and the occasional attempt to make an idea something you can
-        actually poke at.
-      </p>
+<a class="skip mono" href="#main">Skip to the projects</a>
 
-      <!-- ===================== SEIZURE STIMULATION ===================== -->
-      <article class="project">
-        <h3><a href="https://www.anirudhwodeyar.com/seizure-stimulation/" target="_blank" rel="noopener noreferrer">Phase-locked stimulation of a simulated seizure</a></h3>
-        <p class="project-meta">Interactive simulation · 2026</p>
-        <p>
-          Three published seizure models — the Epileptor (Jirsa et al. 2014), the Wendling et al.
-          (2002) neural mass and the thalamocortical spiking network of Destexhe (1998) — run live
-          in the browser. Choose a phase of the seizure wave, an
-          amplitude and a pulse shape, deliver one brief pulse, and see whether the seizure stops.
-          The same pulse that ends a seizure at one phase does nothing at another, and you can
-          time it from the true phase or from a phase tracked out of a noisy EEG.
-        </p>
-        <p class="muted">
-          A simulation for research, not a clinical tool.
-        </p>
-      </article>
+<nav class="rail" id="index" aria-label="Index">
+  <p class="name"><a href="index.html">Anirudh Wodeyar</a></p>
+  <p class="role mono">Assistant Professor of<br />Statistical Learning<br />Maastricht University</p>
+  <ol class="mono">
+    <li><a href="index.html#rhythms"><span>01</span><span>Rhythms in real time</span></a></li>
+    <li><a href="index.html#networks"><span>02</span><span>Brain networks</span></a></li>
+    <li><a href="index.html#sleep"><span>03</span><span>Sleep and epilepsy</span></a></li>
+    <li><a href="index.html#stroke"><span>04</span><span>Stroke</span></a></li>
+    <li class="gap"><a href="index.html#writing"><span>05</span><span>Writing</span></a></li>
+    <li><a class="active" aria-current="true" href="index.html#projects"><span>06</span><span>Side projects</span></a></li>
+    <li><a href="index.html#photographs"><span>07</span><span>Photographs</span></a></li>
+    <li class="gap"><a href="index.html#info"><span>08</span><span>Info, contact, CV</span></a></li>
+  </ol>
+</nav>
 
-      <!-- ===================== FERTILITY EXPLORER ===================== -->
-      <article class="project">
-        <h3><a href="https://www.anirudhwodeyar.com/fertilityAcrossWorld/" target="_blank" rel="noopener noreferrer">Unexplained fertility explorer</a></h3>
-        <p class="project-meta">Interactive data explorer · 2026</p>
-        <p>
-          Pick the factors you think should explain fertility — GDP per capita, female schooling,
-          labour-force participation, contraceptive prevalence, child mortality, urbanisation,
-          connectivity — and the app fits a simple model of fertility rate on your selection and
-          maps what it fails to explain, country by country. It also includes a new, experimental
-          predictor I am calling the <strong>Possibility Index</strong>: a rough measure of the
-          opportunity a place seems to offer, built from amenity density, connectivity, population
-          density, and net migration. There is a US-state view too, fit as its own separate model.
-        </p>
-        <p class="muted">
-          More on why I built it in the <a href="post.html?p=fertility-explorer">blog post</a>.
-        </p>
-      </article>
+<div class="topbar"><b>Anirudh Wodeyar</b><a class="mono" href="#index">index &uarr;</a></div>
 
-      <!-- ===================== TIME PERCEPTION VIDEO ===================== -->
-      <article class="project">
-        <h3><a href="https://vimeo.com/559961383" target="_blank" rel="noopener noreferrer">Time Silently/Saliently Decaying</a></h3>
-        <p class="project-meta">Video experiment · 2021</p>
-        <p>
-          A short video about the felt duration of time. Both halves have identical content and
-          identical length, but in the first half the most salient parts of each frame have been
-          stripped out (using the SaliencyToolbox, then handled with considerable artistic
-          licence). As you watch, pay attention to how long each half <em>feels</em>. Not a
-          controlled demonstration — an invitation to notice something.
-        </p>
-        <div class="video-embed">
-          <iframe
-            src="https://player.vimeo.com/video/559961383"
-            title="Time Silently/Saliently Decaying"
-            frameborder="0"
-            allow="autoplay; fullscreen; picture-in-picture"
-            allowfullscreen
-            referrerpolicy="strict-origin-when-cross-origin"></iframe>
-        </div>
-      </article>
-    </section>
-  </main>
+<main class="wall page" id="main">
+  <header class="page-head"><span class="mono">06</span><h1>Side projects</h1></header>
+  <p class="lead">
+    Things I have built out of curiosity rather than for publication — data explorers,
+    visual experiments, and the occasional attempt to make an idea something you can
+    actually poke at.
+  </p>
 
-  <footer class="site-footer">
-    <p>© <span id="year"></span> Anirudh Wodeyar · Built with plain HTML &amp; CSS, hosted on GitHub Pages.</p>
-  </footer>
+  <article class="project">
+    <h2><a href="https://www.anirudhwodeyar.com/spikes-to-rhythms/">A rhythm that keeps itself alive</a></h2>
+    <p class="project-meta">Explainer with a live model and a film · 2026</p>
+    <p>
+      A small simulated cortical circuit learns its way into a collective rhythm, about 14
+      cycles a second, and the rhythm then preserves the synapses that make it possible.
+      Scramble the timing of the circuit&rsquo;s activity and leave everything else alone, and in
+      all 24 circuits the synapses fade until the rhythm cannot return. Freeze the synapses
+      during the same scramble and all 24 keep it. I built it as a test case for Stuart
+      Kauffman&rsquo;s <em>adjacent possible</em>: a new possibility lasts only if it keeps its own
+      conditions in place. The page walks through the experiments, lets you run the scramble
+      yourself on a live model, and has a four-minute film.
+    </p>
+    <p class="muted">A rate model of eight populations, not a brain.</p>
+  </article>
 
-  <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-    // Close the mobile menu after tapping a link.
-    document.querySelectorAll('.nav-links a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        document.getElementById('nav-toggle').checked = false;
-      });
-    });
-  </script>
+  <article class="project">
+    <h2><a href="https://www.anirudhwodeyar.com/seizure-stimulation/">Phase-locked stimulation of a simulated seizure</a></h2>
+    <p class="project-meta">Interactive simulation · 2026</p>
+    <p>
+      Three published seizure models — the Epileptor (Jirsa et al. 2014), the Wendling et al.
+      (2002) neural mass and the thalamocortical spiking network of Destexhe (1998) — run live
+      in the browser. Choose a phase of the seizure wave, an amplitude and a pulse shape, deliver one brief pulse, and see whether the seizure stops.
+      The same pulse that ends a seizure at one phase does nothing at another, and you can
+      time it from the true phase or from a phase tracked out of a noisy EEG.
+    </p>
+    <p class="muted">A simulation for research, not a clinical tool.</p>
+  </article>
+
+  <article class="project">
+    <h2><a href="https://www.anirudhwodeyar.com/fertilityAcrossWorld/">Unexplained fertility explorer</a></h2>
+    <p class="project-meta">Interactive data explorer · 2026</p>
+    <p>
+      Pick the factors you think should explain fertility — GDP per capita, female schooling,
+      labour-force participation, contraceptive prevalence, child mortality, urbanisation,
+      connectivity — and the app fits a simple model of fertility rate on your selection and
+      maps what it fails to explain, country by country. It also includes a new, experimental
+      predictor I am calling the <strong>Possibility Index</strong>: a rough measure of the
+      opportunity a place seems to offer, built from amenity density, connectivity, population
+      density, and net migration. There is a US-state view too, fit as its own separate model.
+    </p>
+    <p class="muted">More on why I built it in the <a href="post.html?p=fertility-explorer">blog post</a>.</p>
+  </article>
+
+  <article class="project">
+    <h2><a href="https://vimeo.com/559961383">Time Silently/Saliently Decaying</a></h2>
+    <p class="project-meta">Video experiment · 2021</p>
+    <p>
+      A short video about the felt duration of time. Both halves have identical content and
+      identical length, but in the first half the most salient parts of each frame have been
+      stripped out (using the SaliencyToolbox, then handled with considerable artistic
+      licence). As you watch, pay attention to how long each half <em>feels</em>. Not a
+      controlled demonstration — an invitation to notice something.
+    </p>
+    <div class="video-embed">
+      <iframe
+        src="https://player.vimeo.com/video/559961383"
+        title="Time Silently/Saliently Decaying"
+        loading="lazy"
+        allow="autoplay; fullscreen; picture-in-picture"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </article>
+</main>
+
+<footer class="mono">&copy; <span id="year"></span> Anirudh Wodeyar · Built with plain HTML &amp; CSS, hosted on GitHub Pages.</footer>
 </body>
 </html>

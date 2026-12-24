@@ -1,0 +1,4 @@
+# Keep working files out of the published site.
+exclude:
+  - docs
+  - tools

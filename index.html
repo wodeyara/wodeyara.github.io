@@ -1,364 +1,231 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anirudh Wodeyar</title>
-  <meta name="description" content="Anirudh Wodeyar — Assistant Professor of Statistical Learning at Maastricht University. Real-time statistical and signal-processing methods to track, model and move brain rhythms, with applications in epilepsy, Parkinson's disease, sleep and stroke." />
-  <meta name="author" content="Anirudh Wodeyar" />
-
-  <!-- Open Graph (controls how the page looks when shared on social media) -->
-  <meta property="og:title" content="Anirudh Wodeyar" />
-  <meta property="og:description" content="Statistics, signal processing, and neuroscience: methods to understand brain oscillations." />
-  <meta property="og:type" content="website" />
-
-  <link rel="stylesheet" href="style.css" />
-  <!-- Simple inline favicon (the "AW" tab icon). No extra file needed. -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232f6fb0'/><text x='50' y='68' font-size='52' font-family='Georgia,serif' fill='white' text-anchor='middle'>AW</text></svg>" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Anirudh Wodeyar</title>
+<meta name="description" content="Anirudh Wodeyar — Assistant Professor of Statistical Learning at Maastricht University. Real-time statistical and signal-processing methods to track, model and move brain rhythms, with applications in epilepsy, Parkinson's disease, sleep and stroke." />
+<meta name="author" content="Anirudh Wodeyar" />
+<meta property="og:title" content="Anirudh Wodeyar" />
+<meta property="og:description" content="Statistics, signal processing, and neuroscience: methods to understand brain oscillations." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://www.anirudhwodeyar.com/photos/og.jpg" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#151513" />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23151513'/><text x='50' y='68' font-size='52' font-family='Georgia,serif' font-style='italic' fill='%23ece8df' text-anchor='middle'>AW</text></svg>" />
+<script src="site.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <nav class="nav-inner">
-      <a class="brand" href="#top">Anirudh Wodeyar</a>
-      <input type="checkbox" id="nav-toggle" class="nav-toggle" />
-      <label for="nav-toggle" class="nav-toggle-label" aria-label="Toggle menu"><span></span></label>
-      <ul class="nav-links">
-        <li><a href="#about">About</a></li>
-        <li><a href="#research">Research</a></li>
-        <li><a href="#publications">Publications</a></li>
-        <li><a href="blog.html">Blog</a></li>
-        <li><a href="projects.html">Side Projects</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li><a href="cv.pdf">CV</a></li>
-      </ul>
-    </nav>
-  </header>
 
-  <main>
-    <!-- ===================== HERO / HEADER ===================== -->
-    <section id="top" class="hero">
-      <img
-        class="avatar"
-        src="profile.jpg"
-        alt="Anirudh Wodeyar"
-        onerror="this.outerHTML='&lt;div class=&quot;avatar avatar-fallback&quot;&gt;AW&lt;/div&gt;'"
-      />
-      <div class="intro">
-        <h1>Anirudh Wodeyar</h1>
-        <p class="tagline">Assistant Professor of Statistical Learning</p>
-        <p class="affil">Department of Advanced Computing Sciences · Maastricht University</p>
-        <p class="areas">Statistics &nbsp;·&nbsp; Signal Processing &nbsp;·&nbsp; Neuroscience</p>
-        <div class="links">
-          <a class="pill" href="mailto:ani.wodeyar@maastrichtuniversity.nl">Email</a>
-          <a class="pill" href="https://scholar.google.com/citations?user=1SWN6CoAAAAJ" target="_blank" rel="noopener">Google&nbsp;Scholar</a>
-          <a class="pill" href="https://www.researchgate.net/profile/Anirudh-Wodeyar" target="_blank" rel="noopener">ResearchGate</a>
-          <a class="pill" href="https://bsky.app/profile/aniwodeyar.bsky.social" target="_blank" rel="noopener">BlueSky</a>
-          <a class="pill" href="cv.pdf">CV</a>
-        </div>
-      </div>
-    </section>
+<a class="skip mono" href="#main">Skip to the work</a>
 
-    <!-- ===================== ABOUT ===================== -->
-    <section id="about">
-      <h2>About</h2>
-      <p>
-        My research goal is to give people back agency. Epilepsy and Parkinson's disease take it
-        away: seizures and epileptic spikes interrupt a life without warning, and altered rhythms
-        in deep brain structures erode motor control. Getting that agency back means tracking the
-        dynamics the brain is governed by accurately enough to move them, and to move them
-        somewhere better. I am an Assistant Professor of Statistical Learning in the Department of
-        Advanced Computing Sciences at Maastricht University, where I build the statistical and
-        signal-processing tools that make this possible.
-      </p>
-      <p>
-        <strong>Tracking rhythms in real time.</strong> I introduced a state-space approach to
-        real-time phase estimation (<em>eLife</em>, 2021). It treats each brain rhythm as a latent
-        state with per-sample uncertainty, instead of something to filter out of the signal.
-        Independent groups have since adopted it, benchmarked against it or extended it. I then
-        showed that phase is not uniquely defined for real signals, so closed-loop use needs
-        uncertainty estimates (<em>eNeuro</em>, 2023). I am now extending this into a general
-        framework, the State-Space Model of Rhythms. Its first extension detects beta bursts in
-        Parkinson's disease sample by sample (IEEE EMBC 2026, oral presentation).
-      </p>
-      <p>
-        <strong>Resolving how rhythms drive one another.</strong> I develop methods that infer
-        brain networks: a connectome-constrained graphical lasso for MEG, and a generative
-        structure–function model of stroke damage. With my students I extended this to sparse
-        event data. Group-lasso point-process models infer directed epileptic spike networks to
-        help localise where seizures start (EUSIPCO 2026).
-      </p>
-      <p>
-        <strong>Methods that change what others can measure.</strong> Analytic tools I contributed
-        helped establish low-frequency oscillations as a biomarker of injury and recovery after
-        stroke (<em>Stroke</em>, 2020), my most-cited work. I showed that thalamic epileptic spikes
-        disrupt sleep spindles (<em>Brain</em>, 2024). I also showed that a cascade of sleep rhythms
-        supporting motor memory is hijacked by epileptic spikes (<em>PNAS</em>, 2026). This work was
-        recognised with the American Epilepsy Society Young Investigator Award (2024), an AES
-        Fellowship (2023) and an Epilepsy Foundation New England Blue Skies award as co-PI (2023).
-      </p>
-      <p>
-        <strong>Teaching and mentoring.</strong> I coordinate quantitative courses across three
-        bachelor's programmes (Data Science &amp; AI, Computer Science, Brain Science). I bring
-        students in as collaborators rather than assistants. They have first-authored work at
-        EUSIPCO, BNAIC and FENS, several came back to do their master's theses with me.
-      </p>
-      <p>
-        <strong>Open science.</strong> I treat released code as part of the result, because a
-        real-time method nobody can inspect cannot be trusted. I publish open access wherever I
-        can, and I write for a general audience about technology and society, including a piece in
-        <a href="https://www.thehindu.com/sci-tech/science/giant-artificial-intelligence-high-modernism-diversity/article66896382.ece" target="_blank" rel="noopener"><em>The Hindu</em></a>
-        on what we lose with "giant AI".
-      </p>
-      <p>
-        Before Maastricht, I was a postdoctoral researcher at Boston University and at
-        Massachusetts General Hospital / Harvard Medical School, after a PhD at UC Irvine with
-        Ramesh Srinivasan.
-      </p>
-    </section>
+<nav class="rail" id="index" aria-label="Index">
+  <h1>Anirudh Wodeyar</h1>
+  <p class="role mono">Assistant Professor of<br />Statistical Learning<br />Maastricht University</p>
+  <ol class="mono">
+    <li><a href="#rhythms"><span>01</span><span>Rhythms in real time</span></a></li>
+    <li><a href="#networks"><span>02</span><span>Brain networks</span></a></li>
+    <li><a href="#sleep"><span>03</span><span>Sleep and epilepsy</span></a></li>
+    <li><a href="#stroke"><span>04</span><span>Stroke</span></a></li>
+    <li class="gap"><a href="#writing"><span>05</span><span>Writing</span></a></li>
+    <li><a href="#projects"><span>06</span><span>Side projects</span></a></li>
+    <li><a href="#photographs"><span>07</span><span>Photographs</span></a></li>
+    <li class="gap"><a href="#info"><span>08</span><span>Info, contact, CV</span></a></li>
+  </ol>
+</nav>
 
-    <!-- ===================== RESEARCH ===================== -->
-    <section id="research">
-      <h2>Research</h2>
-      <p class="section-lead">
-        My research sits at the intersection of <strong>systems neuroscience</strong> and
-        <strong>real-time signal processing</strong>, with recurring themes of oscillations,
-        networks, epilepsy and sleep. A few directions I am currently excited about:
-      </p>
+<section class="hero" id="top">
+  <img src="photos/clouds-1400.jpg" srcset="photos/clouds-1400.jpg 1400w, photos/clouds-2000.jpg 2000w" sizes="100vw" width="1400" height="1049" alt="Light breaking through a gap in dark clouds" fetchpriority="high" />
+  <p class="statement">Watching and understanding brain dynamics to <em>heal oscillopathies.</em></p>
+  <a class="down mono" href="#rhythms">&darr; the work</a>
+  <p class="label mono">Breach<br />photograph by the author</p>
+</section>
 
-      <div class="cards">
-        <article class="card">
-          <h3>The difficulty of estimating networks from time-series</h3>
-          <p>
-            Estimating networks is critical across a range of fields but especially in neuroscience. 
-            Our current work looks at how we can estimate networks from point-processes such as those that 
-            represent epileptic spike events. 
-          </p>
-        </article>
+<div class="topbar"><b>Anirudh Wodeyar</b><a class="mono" href="#index">index &uarr;</a></div>
 
-        <article class="card">
-          <h3>State-space modeling for non-sinusoidal and bursty rhythms</h3>
-          <p>
-            By modeling oscillations as damped harmonic oscillators with time-varying
-            frequencies driven by noise, a state-space framework lets us track — in real time —
-            rhythms that are poorly represented as simple band-limited oscillations.
-          </p>
-        </article>
+<main class="wall" id="main">
 
-        <article class="card">
-          <h3>Constraints from sleep oscillations</h3>
-          <p>
-            Sleep rhythms have been implicated in overnight memory consolidation. How can we
-            quantify this in a way that gives explanatory power to the rhythms themselves,
-            rather than only to the neuronal spikes that support them?
-          </p>
-        </article>
-      </div>
-    </section>
+  <section class="room" id="rhythms">
+    <header><span class="mono">01</span><h2><span id="research"></span><span id="publications"></span>Tracking rhythms in real time</h2></header>
+    <figure class="hang narrow rise">
+      <div class="print"><img src="photos/road-800.jpg" srcset="photos/road-800.jpg 800w, photos/road-1600.jpg 1600w" sizes="(max-width: 880px) 92vw, 38vw" width="600" height="800" loading="lazy" decoding="async" alt="A cyclist riding away down a chalk track beside a green field, under broken cloud" /></div>
+      <figcaption class="mono">Cadence</figcaption>
+    </figure>
+    <div class="rise">
+      <p class="lead">Each brain rhythm is a latent state with its own uncertainty, sample by sample, <em>not something to filter out of the signal.</em> Phase is not uniquely defined for real signals, so anything closed-loop needs to know how sure it is.</p>
+      <ol class="cat">
+        <li class="has-more"><span class="yr">2026</span><div><a class="t" href="https://doi.org/10.64898/2026.05.19.726185">Real-time sub-cycle oscillatory beta burst detection</a><span class="v">IEEE EMBC · conference, oral</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who"><strong>Wodeyar A</strong>, Karel J, Peeters R.</p><p>Adds a switching layer to the state-space rhythm model so that beta bursts in Parkinson's disease can be detected within a single cycle, as the data arrive.</p></details></div></li>
+        <li class="has-more"><span class="yr">2025</span><div><span class="t">Real-time navigational intent detection from hippocampal EEG: a proof of concept</span><span class="v">BNAIC · conference, student-led</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who">Savvides N, Bonizzi P, Herff C, <strong>Wodeyar A</strong>.</p><p>A student-led proof of concept that decodes where a person intends to navigate from hippocampal EEG in real time.</p></details></div></li>
+        <li class="has-more"><span class="yr">2023</span><div><a class="t" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10626504/">Different methods to estimate the phase of neural rhythms agree but only during times of low uncertainty</a><span class="v">eNeuro</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who"><strong>Wodeyar A</strong>, Marshall FA, Chu CJ, Eden UT, Kramer MA.</p><p>Shows that phase is not uniquely defined for real signals: standard estimators disagree whenever uncertainty is high, so closed-loop use needs uncertainty estimates.</p></details></div></li>
+        <li class="has-more"><span class="yr">2021</span><div><a class="t" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8536256/">A state-space modeling approach to real-time phase estimation</a><span class="v">eLife</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who"><strong>Wodeyar A</strong>, Schatza M, Widge AS, Eden UT, Kramer MA.</p><p>Introduces the state-space phase estimator: each rhythm is tracked as a latent oscillator, giving its phase sample by sample, with uncertainty and without windowing.</p></details></div></li>
+      </ol>
+    </div>
+  </section>
 
-     <!-- ===================== PUBLICATIONS ===================== -->
-    <section id="publications">
-      <h2>Publications</h2>
-      <p class="section-lead">
-        My work grouped by theme, newest first within each group. For citation counts, see my
-        <a href="https://scholar.google.com/citations?user=1SWN6CoAAAAJ" target="_blank" rel="noopener">Google&nbsp;Scholar profile</a>.
-        <span class="muted">(My name is in <strong>bold</strong>; titles link to the freely available version where there is one.)</span>
-      </p>
+  <section class="room flip" id="networks">
+    <header><span class="mono">02</span><h2>Inferring brain networks</h2></header>
+    <figure class="hang rise">
+      <div class="print"><img src="photos/branches-800.jpg" srcset="photos/branches-800.jpg 800w, photos/branches-1600.jpg 1600w" sizes="(max-width: 880px) 92vw, 38vw" width="800" height="599" loading="lazy" decoding="async" alt="A low hill white with snow, framed by dark conifers and bare birches under a clear sky" /></div>
+      <figcaption class="mono">Hush</figcaption>
+    </figure>
+    <div class="rise">
+      <p class="lead">Which region drives which? A connectome-constrained graphical lasso for MEG, a generative model of stroke damage, and point-process models that infer <em>directed networks from sparse epileptic spikes</em> to help localise where seizures start.</p>
+      <ol class="cat">
+        <li class="has-more"><span class="yr">2026</span><div><a class="t" href="https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0001342.pdf">Directed epileptic spike network inference with group-lasso regularised point-process GLMs</a><span class="v">EUSIPCO · conference, student-led</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who">Delfo Furno LL, Kelly L, Tsikhanovich G, Savvides N, Pradas A, Sankar S, Gommer E, Karel J, <strong>Wodeyar A</strong>.</p><p>Student-led work that infers directed networks from sparse epileptic spike trains more accurately than Granger-causality baselines, to help localise where seizures start.</p></details></div></li>
+        <li class="has-more"><span class="yr">2022</span><div><a class="t" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11117092/">Structural connectome constrained graphical lasso for MEG partial coherence</a><span class="v">Network Neuroscience</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who"><strong>Wodeyar A</strong>, Srinivasan R.</p><p>Uses the brain's anatomical wiring as a constraint in a graphical lasso to estimate direct (partial) coherence between MEG sources.</p></details></div></li>
+        <li class="has-more"><span class="yr">2020</span><div><a class="t" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7781612/">Damage to the structural connectome reflected in resting-state fMRI functional connectivity</a><span class="v">Network Neuroscience</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who"><strong>Wodeyar A</strong>, Cassidy JM, Cramer SC, Srinivasan R.</p><p>A generative structure–function model showing how stroke damage to the structural connectome shows up in resting-state fMRI connectivity.</p></details></div></li>
+        <li class="has-more"><span class="yr">2018</span><div><a class="t" href="https://doi.org/10.1101/409615">Network structure during encoding predicts working memory performance</a><span class="v">bioRxiv · preprint</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who"><strong>Wodeyar A</strong>, Srinivasan R.</p><p>Shows that the structure of EEG functional networks while items are being encoded predicts how well they are later held in working memory.</p></details></div></li>
+        <li class="has-more"><span class="yr">2017</span><div><span class="t">Functional connectivity using complex-Gaussian graphical models of EEG</span><span class="v">manuscript</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who"><strong>Wodeyar A</strong>, Srinivasan R.</p><p>Graphical models for complex-valued EEG Fourier coefficients that separate direct from indirect functional connections.</p></details></div></li>
+      </ol>
+    </div>
+  </section>
 
-      <!-- ---------- Real-time tracking of rhythms ---------- -->
-      <div class="pub-group">
-        <h3>Tracking rhythms in real time</h3>
-        <ol class="pub-list">
-          <li>
-            <span class="pub-badge">Conference</span>
-            <span class="pub-title"><a href="https://doi.org/10.64898/2026.05.19.726185" target="_blank" rel="noopener">Real-time sub-cycle oscillatory beta burst detection.</a></span>
-            <span class="pub-authors"><strong>Wodeyar A</strong>, Karel J, Peeters R.</span>
-            <span class="pub-venue">IEEE EMBC 2026 (oral presentation).</span>
-            <span class="pub-summary">Adds a switching layer to the state-space rhythm model so that beta bursts in Parkinson's disease can be detected within a single cycle, as the data arrive.</span>
-          </li>
-          <li>
-            <span class="pub-badge">Conference</span>
-            <span class="pub-title">Real-time navigational intent detection from hippocampal EEG: a proof of concept.</span>
-            <span class="pub-authors">Savvides N, Bonizzi P, Herff C, <strong>Wodeyar A</strong>.</span>
-            <span class="pub-venue">37th Benelux Conference on Artificial Intelligence (BNAIC), 2025.</span>
-            <span class="pub-summary">A student-led proof of concept that decodes where a person intends to navigate from hippocampal EEG in real time.</span>
-          </li>
-          <li>
-            <span class="pub-title"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10626504/" target="_blank" rel="noopener">Different methods to estimate the phase of neural rhythms agree but only during times of low uncertainty.</a></span>
-            <span class="pub-authors"><strong>Wodeyar A</strong>, Marshall FA, Chu CJ, Eden UT, Kramer MA.</span>
-            <span class="pub-venue">eNeuro, 10(11), 2023.</span>
-            <span class="pub-summary">Shows that phase is not uniquely defined for real signals: standard estimators disagree whenever uncertainty is high, so closed-loop use needs uncertainty estimates.</span>
-          </li>
-          <li>
-            <span class="pub-title"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8536256/" target="_blank" rel="noopener">A state-space modeling approach to real-time phase estimation.</a></span>
-            <span class="pub-authors"><strong>Wodeyar A</strong>, Schatza M, Widge AS, Eden UT, Kramer MA.</span>
-            <span class="pub-venue">eLife, 10:e68803, 2021.</span>
-            <span class="pub-summary">Introduces the state-space phase estimator: each rhythm is tracked as a latent oscillator, giving its phase sample by sample, with uncertainty and without windowing.</span>
-          </li>
-        </ol>
-      </div>
+  <section class="room" id="sleep">
+    <header><span class="mono">03</span><h2>Sleep rhythms and epilepsy</h2></header>
+    <figure class="hang rise">
+      <div class="print"><img src="photos/leaves-800.jpg" srcset="photos/leaves-800.jpg 800w, photos/leaves-1600.jpg 1600w" sizes="(max-width: 880px) 92vw, 38vw" width="800" height="539" loading="lazy" decoding="async" alt="Long leaves furred with frost in blue light" /></div>
+      <figcaption class="mono">Dormant</figcaption>
+    </figure>
+    <div class="rise">
+      <p class="lead">Slow oscillations, spindles and ripples form a cascade across brain regions that supports motor memory. <em>Epileptic spikes hijack it.</em></p>
+      <ol class="cat">
+        <li class="has-more"><span class="yr">2026</span><div><a class="t" href="https://www.pnas.org/doi/10.1073/pnas.2517454123">A hierarchical cascade of sleep rhythms supports motor memory and is hijacked by epileptic spikes in human epilepsy</a><span class="v">PNAS · AES Young Investigator Award</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who"><strong>Wodeyar A</strong>, Chinappen D, Kwon H, Shi W, Richardson RM, Kramer MA, Chu CJ.</p><p>Shows that slow oscillations, spindles and ripples form a cascade across brain regions that supports motor memory, and that epileptic spikes hijack it. Recognised with the AES Young Investigator Award.</p></details></div></li>
+        <li class="has-more"><span class="yr">2025</span><div><a class="t" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12290992/">Thalamic engagement by epileptic spikes as a mechanism for widespread slow oscillation–spindle decoupling</a><span class="v">Epilepsia</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who"><strong>Wodeyar A</strong>, Kramer MA, Chu CJ.</p><p>Shows that when a thalamic epileptic spike coincides with a cortical slow oscillation, thalamic spindles are suppressed, across epilepsy types and ages.</p></details></div></li>
+        <li class="has-more"><span class="yr">2025</span><div><a class="t" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12820947/">Auditory-evoked changes in slow oscillations and spindles correlate with memory consolidation in children with epilepsy and controls</a><span class="v">Clinical Neurophysiology</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who">Kwon H, Chinappen DM, <strong>Wodeyar A</strong>, Kinard EA, Goodman SK, Shi W, Baxter BS, Manoach DS, Kramer MA, Chu CJ.</p><p>Sound played during sleep changes slow oscillations and spindles, and the size of those changes tracks overnight memory consolidation in children with and without epilepsy.</p></details></div></li>
+        <li class="has-more"><span class="yr">2024</span><div><a class="t" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11492493/">Thalamic epileptic spikes disrupt sleep spindles in patients with epileptic encephalopathy</a><span class="v">Brain</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who"><strong>Wodeyar A</strong>, Chinappen D, Mylonas D, Baxter B, Manoach DS, Eden UT, Kramer MA, Chu CJ.</p><p>Uses point-process models of thalamic and cortical recordings to show that epileptic spikes in the thalamus disrupt the sleep spindles thought to support memory.</p></details></div></li>
+      </ol>
+    </div>
+  </section>
 
-      <!-- ---------- Networks ---------- -->
-      <div class="pub-group">
-        <h3>Inferring brain networks</h3>
-        <ol class="pub-list">
-          <li>
-            <span class="pub-badge">Conference</span>
-            <span class="pub-title"><a href="https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0001342.pdf" target="_blank" rel="noopener">Directed epileptic spike network inference with group-lasso regularised point-process GLMs.</a></span>
-            <span class="pub-authors">Delfo Furno LL, Kelly L, Tsikhanovich G, Savvides N, Pradas A, Sankar S, Gommer E, Karel J, <strong>Wodeyar A</strong>.</span>
-            <span class="pub-venue">34th European Signal Processing Conference (EUSIPCO), Bruges, 2026.</span>
-            <span class="pub-summary">Student-led work that infers directed networks from sparse epileptic spike trains more accurately than Granger-causality baselines, to help localise where seizures start.</span>
-          </li>
-          <li>
-            <span class="pub-title"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11117092/" target="_blank" rel="noopener">Structural connectome constrained graphical lasso for MEG partial coherence.</a></span>
-            <span class="pub-authors"><strong>Wodeyar A</strong>, Srinivasan R.</span>
-            <span class="pub-venue">Network Neuroscience, 6(4):1219–1242, 2022.</span>
-            <span class="pub-summary">Uses the brain's anatomical wiring as a constraint in a graphical lasso to estimate direct (partial) coherence between MEG sources.</span>
-          </li>
-          <li>
-            <span class="pub-title"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7781612/" target="_blank" rel="noopener">Damage to the structural connectome reflected in resting-state fMRI functional connectivity.</a></span>
-            <span class="pub-authors"><strong>Wodeyar A</strong>, Cassidy JM, Cramer SC, Srinivasan R.</span>
-            <span class="pub-venue">Network Neuroscience, 4(4):1197–1218, 2020.</span>
-            <span class="pub-summary">A generative structure–function model showing how stroke damage to the structural connectome shows up in resting-state fMRI connectivity.</span>
-          </li>
-          <li>
-            <span class="pub-badge preprint">Preprint</span>
-            <span class="pub-title"><a href="https://doi.org/10.1101/409615" target="_blank" rel="noopener">Network structure during encoding predicts working memory performance.</a></span>
-            <span class="pub-authors"><strong>Wodeyar A</strong>, Srinivasan R.</span>
-            <span class="pub-venue">bioRxiv, 2018.</span>
-            <span class="pub-summary">Shows that the structure of EEG functional networks while items are being encoded predicts how well they are later held in working memory.</span>
-          </li>
-          <li>
-            <span class="pub-badge preprint">Manuscript</span>
-            <span class="pub-title">Functional connectivity using complex-Gaussian graphical models of EEG.</span>
-            <span class="pub-authors"><strong>Wodeyar A</strong>, Srinivasan R.</span>
-            <span class="pub-venue">2017.</span>
-            <span class="pub-summary">Graphical models for complex-valued EEG Fourier coefficients that separate direct from indirect functional connections.</span>
-          </li>
-        </ol>
-      </div>
+  <section class="room flip" id="stroke">
+    <header><span class="mono">04</span><h2>Stroke injury and recovery</h2></header>
+    <figure class="hang rise">
+      <div class="print"><img src="photos/valley-800.jpg" srcset="photos/valley-800.jpg 800w, photos/valley-1600.jpg 1600w" sizes="(max-width: 880px) 92vw, 38vw" width="800" height="538" loading="lazy" decoding="async" alt="Light falling through cloud onto a green slope and a pond in an old quarry" /></div>
+      <figcaption class="mono">Regrowth</figcaption>
+    </figure>
+    <div class="rise">
+      <p class="lead">Low-frequency oscillations turned out to be a marker of both <em>the injury a stroke causes and the recovery that follows.</em> My most-cited work, built on tools for reading networks out of EEG.</p>
+      <ol class="cat">
+        <li class="has-more"><span class="yr">2025</span><div><a class="t" href="https://doi.org/10.1101/2025.10.08.25337630">Structural and EEG motor networks distinguish level of motor impairment after stroke</a><span class="v">medRxiv · preprint</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who">Zhou Z, <strong>Wodeyar A</strong>, Cramer SC, Srinivasan R.</p><p>Combines structural and EEG motor-network measures to tell apart patients with different levels of motor impairment after stroke.</p></details></div></li>
+        <li class="has-more"><span class="yr">2022</span><div><a class="t" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8810838/">Sensory stimulation-based protection from impending stroke following MCA occlusion is correlated with desynchronization of widespread spontaneous local field potentials</a><span class="v">Scientific Reports</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who">Rasheed W, <strong>Wodeyar A</strong>, Srinivasan R, Frostig RD.</p><p>In an animal model, sensory stimulation that protects against an impending stroke goes together with desynchronised cortical activity.</p></details></div></li>
+        <li class="has-more"><span class="yr">2021</span><div><a class="t" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8559506/">Coherent neural oscillations inform early stroke motor recovery</a><span class="v">Human Brain Mapping</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who">Cassidy JM, <strong>Wodeyar A</strong>, Srinivasan R, Cramer SC.</p><p>EEG coherence in the motor network in the first days after stroke helps predict how much motor function patients recover.</p></details></div></li>
+        <li class="has-more"><span class="yr">2020</span><div><a class="t" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7188582/">Low-frequency oscillations are a biomarker of injury and recovery after stroke</a><span class="v">Stroke</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who">Cassidy JM, <strong>Wodeyar A</strong>, Wu J, Kaur K, Masuda AK, Srinivasan R, Cramer SC.</p><p>Establishes low-frequency EEG oscillations as a marker of both the injury caused by stroke and the recovery that follows.</p></details></div></li>
+        <li class="has-more"><span class="yr">2020</span><div><a class="t" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7722868/">Rapid development of strong, persistent, spatiotemporally extensive cortical synchrony and underlying oscillations following acute MCA focal ischemia</a><span class="v">Scientific Reports</span><details><summary><span class="vh">Authors and summary</span></summary><p class="who">Wann EG, <strong>Wodeyar A</strong>, Srinivasan R, Frostig RD.</p><p>In an animal model, an acute ischemic stroke quickly produces strong, long-lasting synchrony and oscillations across wide areas of cortex.</p></details></div></li>
+      </ol>
+    </div>
+  </section>
 
-      <!-- ---------- Sleep and epilepsy ---------- -->
-      <div class="pub-group">
-        <h3>Sleep rhythms and epilepsy</h3>
-        <ol class="pub-list">
-          <li>
-            <span class="pub-title"><a href="https://www.pnas.org/doi/10.1073/pnas.2517454123" target="_blank" rel="noopener">A hierarchical cascade of sleep rhythms supports motor memory and is hijacked by epileptic spikes in human epilepsy.</a></span>
-            <span class="pub-authors"><strong>Wodeyar A</strong>, Chinappen D, Kwon H, Shi W, Richardson RM, Kramer MA, Chu CJ.</span>
-            <span class="pub-venue">PNAS, 123(27):e2517454123, 2026. <a href="https://doi.org/10.1101/2025.05.06.652436" target="_blank" rel="noopener">Free preprint</a></span>
-            <span class="pub-summary">Shows that slow oscillations, spindles and ripples form a cascade across brain regions that supports motor memory, and that epileptic spikes hijack it. Recognised with the AES Young Investigator Award.</span>
-          </li>
-          <li>
-            <span class="pub-title"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12290992/" target="_blank" rel="noopener">Thalamic engagement by epileptic spikes as a mechanism for widespread slow oscillation–spindle decoupling.</a></span>
-            <span class="pub-authors"><strong>Wodeyar A</strong>, Kramer MA, Chu CJ.</span>
-            <span class="pub-venue">Epilepsia, 66(7):2600, 2025.</span>
-            <span class="pub-summary">Shows that when a thalamic epileptic spike coincides with a cortical slow oscillation, thalamic spindles are suppressed, across epilepsy types and ages.</span>
-          </li>
-          <li>
-            <span class="pub-title"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12820947/" target="_blank" rel="noopener">Auditory-evoked changes in slow oscillations and spindles correlate with memory consolidation in children with epilepsy and controls.</a></span>
-            <span class="pub-authors">Kwon H, Chinappen DM, <strong>Wodeyar A</strong>, Kinard EA, Goodman SK, Shi W, Baxter BS, Manoach DS, Kramer MA, Chu CJ.</span>
-            <span class="pub-venue">Clinical Neurophysiology, 2025.</span>
-            <span class="pub-summary">Sound played during sleep changes slow oscillations and spindles, and the size of those changes tracks overnight memory consolidation in children with and without epilepsy.</span>
-          </li>
-          <li>
-            <span class="pub-title"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11492493/" target="_blank" rel="noopener">Thalamic epileptic spikes disrupt sleep spindles in patients with epileptic encephalopathy.</a></span>
-            <span class="pub-authors"><strong>Wodeyar A</strong>, Chinappen D, Mylonas D, Baxter B, Manoach DS, Eden UT, Kramer MA, Chu CJ.</span>
-            <span class="pub-venue">Brain, 147(8):2803–2816, 2024.</span>
-            <span class="pub-summary">Uses point-process models of thalamic and cortical recordings to show that epileptic spikes in the thalamus disrupt the sleep spindles thought to support memory.</span>
-          </li>
-        </ol>
-      </div>
+  <section class="room" id="writing">
+    <header><span class="mono">05</span><h2>Writing</h2></header>
+    <figure class="hang narrow rise">
+      <div class="print"><img src="photos/tree-800.jpg" srcset="photos/tree-800.jpg 800w, photos/tree-1600.jpg 1600w" sizes="(max-width: 880px) 92vw, 38vw" width="614" height="800" loading="lazy" decoding="async" alt="A bare tree in silhouette against fog, black and white" /></div>
+      <figcaption class="mono">Ink</figcaption>
+    </figure>
+    <div class="rise">
+      <p class="lead">Notes on my own papers, written for people outside the field, and the occasional piece on technology and society.</p>
+      <ol class="cat" id="post-rows">
+        <li><span class="yr"></span><div><a class="t" href="blog.html">All posts</a><span class="v">blog</span></div></li>
+      </ol>
+      <h3 class="sublabel mono">Elsewhere</h3>
+      <ol class="cat">
+        <li><span class="yr">2023</span><div><a class="t" href="https://www.thehindu.com/sci-tech/science/giant-artificial-intelligence-high-modernism-diversity/article66896382.ece">What we lose when we work with a &lsquo;giant AI&rsquo; like ChatGPT</a><span class="v">The Hindu · opinion</span></div></li>
+        <li><span class="yr">2019</span><div><span class="t">Linking structure to function in resting state macroscale neural activity</span><span class="v">PhD thesis · UC Irvine</span></div></li>
+      </ol>
+      <p class="more mono"><a href="blog.html">All posts, with summaries &rarr;</a></p>
+    </div>
+  </section>
 
-      <!-- ---------- Stroke ---------- -->
-      <div class="pub-group">
-        <h3>Stroke injury and recovery</h3>
-        <ol class="pub-list">
-          <li>
-            <span class="pub-badge preprint">Preprint</span>
-            <span class="pub-title"><a href="https://doi.org/10.1101/2025.10.08.25337630" target="_blank" rel="noopener">Structural and EEG motor networks distinguish level of motor impairment after stroke.</a></span>
-            <span class="pub-authors">Zhou Z, <strong>Wodeyar A</strong>, Cramer SC, Srinivasan R.</span>
-            <span class="pub-venue">medRxiv, 2025.</span>
-            <span class="pub-summary">Combines structural and EEG motor-network measures to tell apart patients with different levels of motor impairment after stroke.</span>
-          </li>
-          <li>
-            <span class="pub-title"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8810838/" target="_blank" rel="noopener">Sensory stimulation-based protection from impending stroke following MCA occlusion is correlated with desynchronization of widespread spontaneous local field potentials.</a></span>
-            <span class="pub-authors">Rasheed W, <strong>Wodeyar A</strong>, Srinivasan R, Frostig RD.</span>
-            <span class="pub-venue">Scientific Reports, 12(1):1744, 2022.</span>
-            <span class="pub-summary">In an animal model, sensory stimulation that protects against an impending stroke goes together with desynchronised cortical activity.</span>
-          </li>
-          <li>
-            <span class="pub-title"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8559506/" target="_blank" rel="noopener">Coherent neural oscillations inform early stroke motor recovery.</a></span>
-            <span class="pub-authors">Cassidy JM, <strong>Wodeyar A</strong>, Srinivasan R, Cramer SC.</span>
-            <span class="pub-venue">Human Brain Mapping, 42(17):5636–5647, 2021.</span>
-            <span class="pub-summary">EEG coherence in the motor network in the first days after stroke helps predict how much motor function patients recover.</span>
-          </li>
-          <li>
-            <span class="pub-title"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7188582/" target="_blank" rel="noopener">Low-frequency oscillations are a biomarker of injury and recovery after stroke.</a></span>
-            <span class="pub-authors">Cassidy JM, <strong>Wodeyar A</strong>, Wu J, Kaur K, Masuda AK, Srinivasan R, Cramer SC.</span>
-            <span class="pub-venue">Stroke, 51(5):1442–1450, 2020.</span>
-            <span class="pub-summary">Establishes low-frequency EEG oscillations as a marker of both the injury caused by stroke and the recovery that follows.</span>
-          </li>
-          <li>
-            <span class="pub-title"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7722868/" target="_blank" rel="noopener">Rapid development of strong, persistent, spatiotemporally extensive cortical synchrony and underlying oscillations following acute MCA focal ischemia.</a></span>
-            <span class="pub-authors">Wann EG, <strong>Wodeyar A</strong>, Srinivasan R, Frostig RD.</span>
-            <span class="pub-venue">Scientific Reports, 10(1):21441, 2020.</span>
-            <span class="pub-summary">In an animal model, an acute ischemic stroke quickly produces strong, long-lasting synchrony and oscillations across wide areas of cortex.</span>
-          </li>
-        </ol>
-      </div>
+  <section class="room flip" id="projects">
+    <header><span class="mono">06</span><h2>Side projects</h2></header>
+    <figure class="hang rise">
+      <div class="print"><img src="photos/sculpture-800.jpg" srcset="photos/sculpture-800.jpg 800w, photos/sculpture-1600.jpg 1600w" sizes="(max-width: 880px) 92vw, 38vw" width="800" height="599" loading="lazy" decoding="async" alt="Rust-red and stone sculptures on a lit lawn, seen from under dark trees" /></div>
+      <figcaption class="mono">Trove</figcaption>
+    </figure>
+    <div class="rise">
+      <p class="lead">Things built out of curiosity rather than for publication, mostly attempts to make an idea something you can poke at.</p>
+      <ol class="cat">
+        <li><span class="yr">2026</span><div><a class="t" href="https://www.anirudhwodeyar.com/spikes-to-rhythms/">A rhythm that keeps itself alive</a><span class="v">explainer, live model and film</span></div></li>
+        <li><span class="yr">2026</span><div><a class="t" href="https://www.anirudhwodeyar.com/seizure-stimulation/">Phase-locked stimulation of a simulated seizure</a><span class="v">interactive simulation</span></div></li>
+        <li><span class="yr">2026</span><div><a class="t" href="https://www.anirudhwodeyar.com/fertilityAcrossWorld/">Unexplained fertility explorer</a><span class="v">interactive data explorer</span></div></li>
+        <li><span class="yr">2021</span><div><a class="t" href="https://vimeo.com/559961383">Time Silently/Saliently Decaying</a><span class="v">video experiment</span></div></li>
+      </ol>
+      <p class="more mono"><a href="projects.html">About these projects &rarr;</a></p>
+    </div>
+  </section>
 
-      <!-- ---------- Thesis and public writing ---------- -->
-      <div class="pub-group">
-        <h3>Thesis and public writing</h3>
-        <ol class="pub-list">
-          <li>
-            <span class="pub-badge">Opinion</span>
-            <span class="pub-title"><a href="https://www.thehindu.com/sci-tech/science/giant-artificial-intelligence-high-modernism-diversity/article66896382.ece" target="_blank" rel="noopener">What we lose when we work with a 'giant AI' like ChatGPT.</a></span>
-            <span class="pub-authors"><strong>Wodeyar A</strong>.</span>
-            <span class="pub-venue">The Hindu, 28 May 2023.</span>
-            <span class="pub-summary">Argues that building large language models top-down flattens the local knowledge that knowledge work depends on, and that we need many differently incentivised models rather than one giant one.</span>
-          </li>
-          <li>
-            <span class="pub-badge">PhD thesis</span>
-            <span class="pub-title">Linking structure to function in resting state macroscale neural activity.</span>
-            <span class="pub-authors"><strong>Wodeyar A</strong>.</span>
-            <span class="pub-venue">University of California, Irvine, 2019.</span>
-            <span class="pub-summary">How the brain's anatomical wiring shapes the large-scale functional networks measured at rest.</span>
-          </li>
-        </ol>
-      </div>
-    </section>
+  <section class="room" id="photographs">
+    <header><span class="mono">07</span><h2>Photographs</h2></header>
+    <div class="salon">
+      <figure class="a rise">
+        <div class="print"><img src="photos/court-800.jpg" srcset="photos/court-800.jpg 800w, photos/court-1600.jpg 1600w" sizes="(max-width: 880px) 92vw, 55vw" width="800" height="450" loading="lazy" decoding="async" alt="An adult and a small child with rackets on an orange clay court under a slate storm sky" /></div>
+        <figcaption class="mono">Brink</figcaption>
+      </figure>
+      <figure class="b rise">
+        <div class="print"><img src="photos/doors-800.jpg" srcset="photos/doors-800.jpg 800w, photos/doors-1600.jpg 1600w" sizes="(max-width: 880px) 92vw, 38vw" width="571" height="800" loading="lazy" decoding="async" alt="A yucca in flower, blazing white in the sun in front of an orange shutter" /></div>
+        <figcaption class="mono">Flare</figcaption>
+      </figure>
+      <figure class="c rise">
+        <div class="print"><img src="photos/wall-800.jpg" srcset="photos/wall-800.jpg 800w, photos/wall-1600.jpg 1600w" sizes="(max-width: 880px) 92vw, 38vw" width="800" height="599" loading="lazy" decoding="async" alt="A blue-painted wall under a concrete and steel walkway, its colour repeated in a puddle and on the steps" /></div>
+        <figcaption class="mono">Spill</figcaption>
+      </figure>
+      <figure class="d rise">
+        <div class="print"><img src="photos/clouds-800.jpg" srcset="photos/clouds-800.jpg 800w, photos/clouds-1600.jpg 1600w" sizes="(max-width: 880px) 92vw, 38vw" width="800" height="599" loading="lazy" decoding="async" alt="Light breaking through a gap in dark clouds" /></div>
+        <figcaption class="mono">Breach</figcaption>
+      </figure>
+    </div>
+    <p class="more mono"><a href="https://instagram.com/anirudhw">More on Instagram, @anirudhw &rarr;</a></p>
+  </section>
 
-    <!-- ===================== CONTACT ===================== -->
-    <section id="contact">
-      <h2>Contact</h2>
-      <p class="section-lead">
-        I am always happy to talk about oscillations, real-time methods, and potential
-        collaborations or student projects.
-      </p>
-      <ul class="contact-list">
-        <li><span class="contact-label">Email</span><a href="mailto:ani.wodeyar@maastrichtuniversity.nl">ani.wodeyar@maastrichtuniversity.nl</a></li>
-        <li><span class="contact-label">Office</span><span>Department of Advanced Computing Sciences, Maastricht University</span></li>
-        <li><span class="contact-label">Scholar</span><a href="https://scholar.google.com/citations?user=1SWN6CoAAAAJ" target="_blank" rel="noopener">Google Scholar</a></li>
-        <li><span class="contact-label">ResearchGate</span><a href="https://www.researchgate.net/profile/Anirudh-Wodeyar" target="_blank" rel="noopener">researchgate.net/profile/Anirudh-Wodeyar</a></li>
-        <li><span class="contact-label">BlueSky</span><a href="https://bsky.app/profile/aniwodeyar.bsky.social" target="_blank" rel="noopener">@aniwodeyar</a></li>
-        <li><span class="contact-label">Photography</span><a href="https://instagram.com/anirudhw" target="_blank" rel="noopener">@anirudhw on Instagram</a></li>
-      </ul>
-    </section>
-  </main>
+  <section class="room flip info" id="info">
+    <header><span class="mono">08</span><h2><span id="about"></span><span id="contact"></span>Info</h2></header>
+    <figure class="hang portrait rise">
+      <div class="print"><img src="photos/portrait-800.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Anirudh Wodeyar" /></div>
+      <figcaption class="mono">The author</figcaption>
+    </figure>
+    <div class="rise">
+      <p class="lead">My research goal is to give people back agency. Epilepsy and Parkinson&rsquo;s disease take it away.</p>
+      <p>I am an Assistant Professor of Statistical Learning in the Department of Advanced Computing Sciences at Maastricht University, where I build the statistical and signal-processing tools that make it possible to track the brain&rsquo;s dynamics, and to move them somewhere better.</p>
+      <p>Before Maastricht I was a postdoctoral researcher at Boston University and at Massachusetts General Hospital / Harvard Medical School, after a PhD at UC Irvine with Ramesh Srinivasan.</p>
+      <p>I coordinate quantitative courses across three bachelor&rsquo;s programmes and bring students in as collaborators rather than assistants. I am always happy to talk about oscillations, real-time methods, and student projects.</p>
+      <dl>
+        <div><dt>email</dt><dd><a href="mailto:ani.wodeyar@maastrichtuniversity.nl">ani.wodeyar@maastrichtuniversity.nl</a></dd></div>
+        <div><dt>cv</dt><dd><a href="cv.pdf">Curriculum vitae, PDF</a></dd></div>
+        <div><dt>scholar</dt><dd><a href="https://scholar.google.com/citations?user=1SWN6CoAAAAJ">Google Scholar</a></dd></div>
+        <div><dt>researchgate</dt><dd><a href="https://www.researchgate.net/profile/Anirudh-Wodeyar">Anirudh-Wodeyar</a></dd></div>
+        <div><dt>bluesky</dt><dd><a href="https://bsky.app/profile/aniwodeyar.bsky.social">@aniwodeyar</a></dd></div>
+        <div><dt>office</dt><dd>Department of Advanced Computing Sciences, Maastricht University</dd></div>
+      </dl>
+    </div>
+  </section>
 
-  <footer class="site-footer">
-    <p>© <span id="year"></span> Anirudh Wodeyar · Built with plain HTML &amp; CSS, hosted on GitHub Pages.</p>
-  </footer>
+</main>
 
-  <script>
-    // Fill the current year in the footer automatically.
-    document.getElementById('year').textContent = new Date().getFullYear();
-    // Close the mobile menu after clicking a link.
-    document.querySelectorAll('.nav-links a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        document.getElementById('nav-toggle').checked = false;
+<footer class="mono">&copy; <span id="year"></span> Anirudh Wodeyar · Built with plain HTML &amp; CSS, hosted on GitHub Pages.</footer>
+
+<script>
+  // Writing room: list the blog posts from posts/posts.json, as blog.html does.
+  // If this fails, the "All posts" row already in the page stays.
+  (function () {
+    var rows = document.getElementById('post-rows');
+    if (!rows || location.protocol === 'file:') return;
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
       });
-    });
-  </script>
+    }
+    fetch('posts/posts.json')
+      .then(function (r) { if (!r.ok) throw new Error('no list'); return r.json(); })
+      .then(function (posts) {
+        if (!posts || !posts.length) return;
+        rows.innerHTML = posts.map(function (p) {
+          return '<li><span class="yr">' + esc(String(p.date || '').slice(0, 4)) + '</span><div>' +
+            '<a class="t" href="post.html?p=' + encodeURIComponent(p.slug) + '">' + esc(p.title) + '</a>' +
+            '<span class="v">blog</span></div></li>';
+        }).join('');
+      })
+      .catch(function () {});
+  })();
+</script>
 </body>
 </html>
