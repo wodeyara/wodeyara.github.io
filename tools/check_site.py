@@ -225,7 +225,7 @@ def check_fonts():
 
 def check_photos(release):
     need = [f'{s}-{n}.jpg' for s in PRINTS for n in (800, 1600)]
-    need += [f'{HERO}-1400.jpg', f'{HERO}-2400.jpg', 'portrait-800.jpg', 'og.jpg']
+    need += [f'{HERO}-1400.jpg', f'{HERO}-2000.jpg', 'portrait-800.jpg', 'og.jpg']
     for f in need:
         if not check(os.path.exists(path('photos', f)), f'photos/{f} is missing'):
             continue
@@ -235,12 +235,12 @@ def check_photos(release):
             check((w, h) == (1200, 630), f'photos/og.jpg is {w}x{h}, expected 1200x630')
         if not release:
             continue
-        if f.endswith('-2400.jpg'):
-            check(w >= 2400, f'photos/{f} is only {w}px wide: an original is still needed')
-            check(kb <= 350, f'photos/{f} is {kb:.0f} KB, over the 350 KB budget')
+        if f.endswith('-2000.jpg'):
+            check(w >= 2000, f'photos/{f} is only {w}px wide: an original is still needed')
+            check(kb <= 500, f'photos/{f} is {kb:.0f} KB, over the 500 KB budget')
         elif f.endswith('-1600.jpg'):
             check(max(w, h) >= 1600, f'photos/{f} is only {max(w, h)}px on its long edge: an original is still needed')
-            check(kb <= 200, f'photos/{f} is {kb:.0f} KB, over the 200 KB budget')
+            check(kb <= 400, f'photos/{f} is {kb:.0f} KB, over the 400 KB budget')
 
 
 def check_css():

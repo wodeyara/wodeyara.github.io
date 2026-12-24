@@ -78,8 +78,8 @@ A full-viewport photograph with a dark gradient at the left and bottom so text
 stays legible. On it:
 
 - top left, the index (see below);
-- bottom left, one line: "Tracking the brain's rhythms closely enough to *move
-  them.*";
+- bottom left, one line: "Watching and understanding brain dynamics to
+  *heal oscillopathies.*";
 - below that, "↓ the work", which scrolls to the first room;
 - bottom right, the photograph's caption.
 
@@ -178,8 +178,8 @@ is no opening photograph.
 
 | Use | File needed | Served as |
 |---|---|---|
-| Opening photograph | original, landscape, at least 2400px wide | 2400px and 1400px JPEG, under 350 KB |
-| Room prints | original, at least 1600px on the long edge | 1600px and 800px JPEG, under 200 KB each |
+| Opening photograph | original, landscape, at least 2000px wide once its border is trimmed | 2000px and 1400px JPEG, under 500 KB |
+| Room prints | original, at least 1600px on the long edge | 1600px and 800px JPEG, under 400 KB each |
 | Portrait | existing `profile.jpg` (2048px) | 800px JPEG |
 
 Files live in `photos/`. Each image has a written description for screen
@@ -192,9 +192,9 @@ does not go live until originals replace them. Ani picks the opening photograph
 then; the clay court is a strong alternative to the clouds once a large file
 exists.
 
-Captions are "Title, month year" in mono. The mock-up's titles are descriptive
-and its dates are Instagram posting dates; Ani corrects them when sending
-originals.
+Captions are one evocative word in mono, with no date (changed 2026-12-24, when
+Ani sent the originals). The clouds open the site. Borders baked into the files
+are trimmed by `tools/make_photos.py`.
 
 ## Small screens
 
